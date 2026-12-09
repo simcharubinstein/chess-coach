@@ -1,6 +1,7 @@
 import os
 import io
 import time
+import json
 import base64
 import requests
 import chess
@@ -16,6 +17,7 @@ load_dotenv()
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LOCAL_DIR = os.path.expanduser("~/chess_coach")
 
+
 def resolve_asset(rel_name):
     p1 = os.path.join(BASE_DIR, rel_name)
     if os.path.exists(p1):
@@ -23,11 +25,13 @@ def resolve_asset(rel_name):
     p2 = os.path.join(LOCAL_DIR, rel_name)
     return p2
 
+
 def clean_api_key(raw_val):
     if not raw_val:
         return ""
     s = str(raw_val).strip().strip('"').strip("'").strip("“").strip("”")
     return "".join(ch for ch in s if ord(ch) < 128 and not ch.isspace())
+
 
 icon_path = resolve_asset("icon.png")
 page_icon = icon_path if os.path.exists(icon_path) else "♔"
@@ -39,16 +43,13 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-board_component = components.declare_component(
-    "rubinstein_board",
-    path=resolve_asset("board_comp")
-)
 
 def get_base64_image(image_path):
     if image_path and os.path.exists(image_path):
         with open(image_path, "rb") as img_file:
             return base64.b64encode(img_file.read()).decode()
     return None
+
 
 hero_b64 = get_base64_image(resolve_asset("hero.png"))
 
@@ -345,6 +346,7 @@ if "prompt_box_nonce" not in st.session_state:
 if "fen_error_msg" not in st.session_state:
     st.session_state.fen_error_msg = ""
 
+
 def parse_position_input(raw_text):
     text = raw_text.strip()
     if not text:
@@ -369,9 +371,11 @@ def parse_position_input(raw_text):
         pass
     return None, None, "הטקסט שהודבק אינו FEN או PGN תקין. בדוק שלא חסרים תווים בסוף."
 
+
 def is_transient_503_or_overload(err_str):
     low = err_str.lower()
     return any(token in low for token in ["503", "unavailable", "overloaded", "resource_exhausted", "429", "deadline"])
+
 
 def describe_board_explicitly(fen):
     try:
@@ -408,6 +412,7 @@ def describe_board_explicitly(fen):
         f"מהלכים חוקיים אפשריים כעת: {', '.join(legal_moves[:30])}."
     )
 
+
 def uci_line_to_san(fen, uci_moves_str):
     try:
         b = chess.Board(fen)
@@ -424,6 +429,7 @@ def uci_line_to_san(fen, uci_moves_str):
     except Exception:
         return uci_moves_str
 
+
 def get_lichess_eval(fen):
     token = clean_api_key(os.getenv("LICHESS_TOKEN"))
     headers = {"Authorization": f"Bearer {token}"} if token else {}
@@ -436,6 +442,218 @@ def get_lichess_eval(fen):
     except Exception:
         pass
     return None
+
+
+def build_embedded_board_html(fen_str, white_pct_val, eval_label_val):
+    safe_fen = json.dumps(fen_str)
+    safe_pct = max(5, min(95, int(white_pct_val)))
+    safe_eval = json.dumps(str(eval_label_val))
+    return f"""
+<!DOCTYPE html>
+<html translate="no">
+<head>
+  <meta name="google" content="notranslate">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <style>
+    body {{
+      background: #FFFFFF;
+      margin: 0;
+      padding: 6px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: 'Assistant', sans-serif;
+    }}
+    .board-stage {{
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      direction: ltr;
+    }}
+    #myBoard {{
+      width: 410px;
+      border: 1px solid #1A2430;
+    }}
+    .eval-bar-wrap {{
+      width: 24px;
+      border: 1px solid #1A2430;
+      display: flex;
+      flex-direction: column;
+      background: #1A2430;
+      position: relative;
+      overflow: hidden;
+    }}
+    .eval-white-fill {{
+      background: #F6F3EC;
+      width: 100%;
+      transition: height 0.25s ease;
+    }}
+    .eval-black-fill {{
+      background: #1A2430;
+      flex: 1;
+      width: 100%;
+    }}
+    .eval-badge {{
+      margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #1A2430;
+      background: #F6F3EC;
+      border: 1px solid #1A2430;
+      padding: 4px 10px;
+      direction: ltr;
+    }}
+    .controls-row {{
+      display: flex;
+      gap: 8px;
+      width: 410px;
+      margin-top: 10px;
+      direction: ltr;
+    }}
+    .nav-btn {{
+      flex: 1;
+      background: #1A2430;
+      color: #FFFFFF;
+      border: 1px solid #1A2430;
+      padding: 8px 12px;
+      font-family: 'Assistant', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }}
+    .nav-btn:hover:not(:disabled) {{
+      background: #E14658;
+      border-color: #E14658;
+    }}
+    .nav-btn:disabled {{
+      opacity: 0.35;
+      cursor: not-allowed;
+    }}
+    .fen-readout {{
+      margin-top: 8px;
+      width: 410px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: #5A6572;
+      word-break: break-all;
+      text-align: left;
+      direction: ltr;
+    }}
+  </style>
+</head>
+<body>
+  <div class="board-stage">
+    <div class="eval-bar-wrap">
+      <div class="eval-black-fill"></div>
+      <div class="eval-white-fill" id="whiteFill" style="height: {safe_pct}%;"></div>
+    </div>
+    <div id="myBoard"></div>
+  </div>
+  <div class="controls-row">
+    <button type="button" class="nav-btn" id="btnForward">מסע קדימה</button>
+    <button type="button" class="nav-btn" id="btnBack">מסע אחורה</button>
+  </div>
+  <div class="eval-badge" id="evalLabel">STOCKFISH EVAL: {safe_eval}</div>
+  <div class="fen-readout" id="fenText"></div>
+
+  <script>
+    var START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    var initFen = {safe_fen};
+    var game = new Chess();
+    if (!game.load(initFen)) {{
+      game = new Chess(START_FEN);
+      initFen = START_FEN;
+    }}
+    var historyStack = [initFen];
+    var historyIndex = 0;
+    var board = null;
+
+    function refreshMeta() {{
+      var el = document.getElementById("fenText");
+      if (el) el.innerText = "FEN: " + game.fen();
+      var backBtn = document.getElementById("btnBack");
+      var fwdBtn = document.getElementById("btnForward");
+      if (backBtn) backBtn.disabled = (historyIndex <= 0);
+      if (fwdBtn) fwdBtn.disabled = (historyIndex >= historyStack.length - 1);
+    }}
+
+    function pushFen(fenStr) {{
+      if (historyStack[historyIndex] !== fenStr) {{
+        historyStack = historyStack.slice(0, historyIndex + 1);
+        historyStack.push(fenStr);
+        historyIndex = historyStack.length - 1;
+      }}
+      refreshMeta();
+    }}
+
+    function onDragStart(source, piece) {{
+      if (game.game_over()) return false;
+      if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
+          (game.turn() === 'b' && piece.search(/^w/) !== -1)) {{
+        return false;
+      }}
+    }}
+
+    function onDrop(source, target) {{
+      var move = game.move({{
+        from: source,
+        to: target,
+        promotion: 'q'
+      }});
+      if (move === null) return 'snapback';
+      pushFen(game.fen());
+    }}
+
+    function onSnapEnd() {{
+      if (board) board.position(game.fen());
+    }}
+
+    document.getElementById("btnBack").addEventListener("click", function() {{
+      if (historyIndex > 0) {{
+        historyIndex -= 1;
+        var nextGame = new Chess();
+        if (nextGame.load(historyStack[historyIndex])) {{
+          game = nextGame;
+          if (board) board.position(game.fen(), false);
+          refreshMeta();
+        }}
+      }}
+    }});
+
+    document.getElementById("btnForward").addEventListener("click", function() {{
+      if (historyIndex < historyStack.length - 1) {{
+        historyIndex += 1;
+        var nextGame = new Chess();
+        if (nextGame.load(historyStack[historyIndex])) {{
+          game = nextGame;
+          if (board) board.position(game.fen(), false);
+          refreshMeta();
+        }}
+      }}
+    }});
+
+    $(document).ready(function() {{
+      board = Chessboard('myBoard', {{
+        draggable: true,
+        position: game.fen(),
+        onDragStart: onDragStart,
+        onDrop: onDrop,
+        onSnapEnd: onSnapEnd,
+        pieceTheme: function(piece) {{
+          return 'https://lichess1.org/assets/piece/cburnett/' + piece + '.svg';
+        }}
+      }});
+      refreshMeta();
+    }});
+  </script>
+</body>
+</html>
+"""
+
 
 col_board_side, col_coach_side = st.columns([1.05, 1.25], gap="large")
 
@@ -475,23 +693,12 @@ with col_board_side:
     </div>
     """, unsafe_allow_html=True)
 
-    dynamic_board_key = f"rubinstein_board_{st.session_state.board_sync_nonce}"
-    board_state = board_component(
-        fen=st.session_state.current_fen,
-        white_pct=white_bar_pct,
-        eval_str=eval_display_str,
-        key=dynamic_board_key,
-        height=550
+    board_html = build_embedded_board_html(
+        st.session_state.current_fen,
+        white_bar_pct,
+        eval_display_str
     )
-
-    if isinstance(board_state, dict) and "fen" in board_state:
-        new_board_fen = board_state["fen"]
-        if new_board_fen and new_board_fen != st.session_state.current_fen:
-            st.session_state.current_fen = new_board_fen
-            st.session_state.fen_error_msg = ""
-            st.session_state.current_pgn = board_state.get("pgn", "")
-            st.session_state.fen_box_nonce += 1
-            st.rerun()
+    components.html(board_html, height=565, scrolling=False)
 
     depth_val = eval_data.get("depth", "LIVE") if eval_data else "AI"
     st.markdown(f"""
