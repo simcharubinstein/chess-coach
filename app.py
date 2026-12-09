@@ -1,6 +1,7 @@
 import os
 import io
 import time
+import datetime
 import base64
 import requests
 import chess
@@ -369,6 +370,16 @@ if "prompt_box_nonce" not in st.session_state:
     st.session_state.prompt_box_nonce = 0
 if "fen_error_msg" not in st.session_state:
     st.session_state.fen_error_msg = ""
+if "chesscom_games" not in st.session_state:
+    st.session_state.chesscom_games = []
+if "chesscom_error" not in st.session_state:
+    st.session_state.chesscom_error = ""
+if "loaded_game_fens" not in st.session_state:
+    st.session_state.loaded_game_fens = []
+if "loaded_game_ply" not in st.session_state:
+    st.session_state.loaded_game_ply = 0
+if "saved_games" not in st.session_state:
+    st.session_state.saved_games = []
 
 def parse_position_input(raw_text):
     text = raw_text.strip()
@@ -543,6 +554,45 @@ with col_board_side:
         </div>
         """, unsafe_allow_html=True)
 
+    st.markdown("""
+    <div class="section-tag" style="margin-top:16px;">
+        <span>📜 רשימת המסעים על הלוח</span>
+        <span>MOVES LOG</span>
+    </div>
+    """, unsafe_allow_html=True)
+
+    if st.session_state.current_pgn:
+        st.code(st.session_state.current_pgn, language=None)
+        if st.button("💾 שמור רצף מסעים לניתוח"):
+            ts = datetime.datetime.now().strftime("%d.%m %H:%M")
+            entry = {
+                "title": f"משחק מתאריך {ts}",
+                "pgn": st.session_state.current_pgn,
+                "fen": st.session_state.current_fen
+            }
+            if not any(g["pgn"] == entry["pgn"] for g in st.session_state.saved_games):
+                st.session_state.saved_games.insert(0, entry)
+            st.success("רשימת המסעים נשמרה! תוכל לנתח אותה עכשיו או לטעון בהמשך.")
+    else:
+        st.caption("בצע מסעים על הלוח — הרשימה תירשם כאן אוטומטית.")
+
+    if st.session_state.saved_games:
+        with st.expander(f"📂 משחקים שמורים ({len(st.session_state.saved_games)})", expanded=False):
+            sel_saved = st.selectbox(
+                "בחר משחק שמור:",
+                options=range(len(st.session_state.saved_games)),
+                format_func=lambda i: st.session_state.saved_games[i]["title"],
+                key="saved_game_select"
+            )
+            if st.button("טען משחק שמור ללוח"):
+                chosen = st.session_state.saved_games[sel_saved]
+                st.session_state.current_fen = chosen["fen"]
+                st.session_state.current_pgn = chosen["pgn"]
+                st.session_state.fen_error_msg = ""
+                st.session_state.board_sync_nonce += 1
+                st.session_state.fen_box_nonce += 1
+                st.rerun()
+
 with col_coach_side:
     st.markdown("""
     <div class="section-tag">
@@ -616,11 +666,18 @@ with col_coach_side:
         placeholder="לדוגמה: למה הצעת את המסע הזה? מה קורה אם השחור מגיב ב-g6 או ב-Qh4?"
     )
 
-    send_btn = st.button("שלח למאמן / נתח עמדה")
+    col_btn_send, col_btn_blunder = st.columns([1, 1], gap="small")
+    with col_btn_send:
+        send_btn = st.button("שלח למאמן / נתח עמדה")
+    with col_btn_blunder:
+        blunder_btn = st.button("🔍 נתח טעויות גסות וחולשות היריב")
 
-    if send_btn:
+    if send_btn or blunder_btn:
         clean_q = user_question.strip() if user_question else ""
-        display_q = clean_q if clean_q else "ניתוח אסטרטגי וטקטי מקיף של העמדה הנוכחית על הלוח"
+        if blunder_btn:
+            display_q = clean_q if clean_q else "ניתוח טעויות גסות מרשימת המסעים, חולשות וחוזקות היריב, ואיך לשנות את המצב"
+        else:
+            display_q = clean_q if clean_q else "ניתוח אסטרטגי וטקטי מקיף של העמדה הנוכחית על הלוח"
 
         st.session_state.chat_messages.append({
             "role": "user",
@@ -648,8 +705,21 @@ with col_coach_side:
                     history_lines.append(f"[{role_label}]: {clipped}")
                 history_block = "\n\n".join(history_lines) if history_lines else "אין הודעות קודמות בשיחה זו."
 
-                is_followup = len(recent_history) > 0 and bool(clean_q)
-                if is_followup:
+                is_followup = len(recent_history) > 0 and bool(clean_q) and not blunder_btn
+                if blunder_btn:
+                    task_instructions = """נתח את רצף המסעים שנשמר (`current_pgn`) ואת העמדה הנוכחית על הלוח, וכתוב דו״ח ברור בעברית הכולל 4 חלקים:
+### 1. היכן הייתה הטעות הגסה (Blunder) ולמה
+זהה מתוך רצף המסעים איזה מסע (או מסעים) היה טעות גסה או שגיאה קריטית, הסבר בדיוק למה הוא הזיק (טקטית או אסטרטגית), ומה היה המסע הנכון לשחק במקומו.
+
+### 2. החולשות של היריב
+פרט את נקודות התורפה של היריב כרגע (מבנה רגלים, משבצות חלשות, מלך חשוף, כלים לא מוגנים או לא מפותחים).
+
+### 3. החוזקות של היריב
+מהם היתרונות והאיומים של היריב כרגע שאסור להתעלם מהם.
+
+### 4. מה עלינו לעשות כדי לשנות את הסיטואציה וכיצד להתמודד
+תוכנית פעולה מעשית: אילו כלים כדאי להחליף או לשמור, איך לנטרל את החוזקות של היריב, ואיך לתקוף את החולשות שלו או לשפר את המצב."""
+                elif is_followup:
                     task_instructions = "ענה בצורה ממוקדת, ברורה ומעמיקה על שאלת ההמשך בהתייחס לשיחה ולעמדה שעל הלוח כעת, ובמידת הצורך פרט וריאציות מדויקות ותוכניות לשני הצדדים."
                 else:
                     task_instructions = """כתוב דו״ח מסודר בעברית הכולל:
