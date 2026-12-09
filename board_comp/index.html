@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html translate="no">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google" content="notranslate">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -23,8 +24,44 @@
       direction: ltr;
     }
     #myBoard {
-      width: 430px;
+      width: min(430px, calc(100vw - 48px));
       border: 1px solid #1A2430;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .square-55d63 {
+      position: relative;
+    }
+    .selected-sq {
+      box-shadow: inset 0 0 0 3px #E14658 !important;
+      background-color: rgba(225, 70, 88, 0.22) !important;
+    }
+    .legal-dot::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 28%;
+      height: 28%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(26, 36, 48, 0.38);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .legal-capture::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 82%;
+      height: 82%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 4px solid rgba(225, 70, 88, 0.72);
+      box-sizing: border-box;
+      pointer-events: none;
+      z-index: 5;
     }
     .eval-bar-wrap {
       width: 24px;
@@ -59,9 +96,15 @@
     .controls-row {
       display: flex;
       gap: 8px;
-      width: 430px;
+      width: min(430px, calc(100vw - 48px));
       margin-top: 10px;
       direction: ltr;
+    }
+    @media (max-width: 520px) {
+      .board-stage { gap: 8px; }
+      .eval-bar-wrap { width: 16px; }
+      .nav-btn { padding: 10px 8px; font-size: 0.9rem; }
+      .eval-badge { font-size: 0.78rem; padding: 4px 8px; }
     }
     .nav-btn {
       flex: 1;
@@ -119,6 +162,45 @@
     var board = null;
     var historyStack = [START_FEN];
     var historyIndex = 0;
+    var selectedSquare = null;
+
+    function clearHighlights() {
+      $('#myBoard .square-55d63').removeClass('selected-sq legal-dot legal-capture');
+    }
+
+    function highlightLegalMoves(square) {
+      clearHighlights();
+      selectedSquare = square;
+      $('#myBoard .square-' + square).addClass('selected-sq');
+      var moves = game.moves({ square: square, verbose: true });
+      for (var i = 0; i < moves.length; i++) {
+        var m = moves[i];
+        var sqEl = $('#myBoard .square-' + m.to);
+        if (m.captured) {
+          sqEl.addClass('legal-capture');
+        } else {
+          sqEl.addClass('legal-dot');
+        }
+      }
+    }
+
+    function executeMove(fromSq, toSq) {
+      var move = game.move({
+        from: fromSq,
+        to: toSq,
+        promotion: 'q'
+      });
+      if (move === null) return false;
+      selectedSquare = null;
+      clearHighlights();
+      if (board) board.position(game.fen(), false);
+      pushHistoryFen(game.fen());
+      sendValueToStreamlit({
+        fen: game.fen(),
+        pgn: game.pgn()
+      });
+      return true;
+    }
 
     function updateNavButtons() {
       var backBtn = document.getElementById("btnBack");
@@ -142,9 +224,13 @@
           (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
         return false;
       }
+      highlightLegalMoves(source);
     }
 
     function onDrop(source, target) {
+      if (source === target) {
+        return 'snapback';
+      }
       var move = game.move({
         from: source,
         to: target,
@@ -152,6 +238,8 @@
       });
       if (move === null) return 'snapback';
 
+      selectedSquare = null;
+      clearHighlights();
       pushHistoryFen(game.fen());
       sendValueToStreamlit({
         fen: game.fen(),
@@ -197,8 +285,10 @@
       }
     });
 
+    var isTouchDevice = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
     var config = {
-      draggable: true,
+      draggable: !isTouchDevice,
       position: START_FEN,
       onDragStart: onDragStart,
       onDrop: onDrop,
@@ -208,11 +298,46 @@
       }
     };
 
+    function syncHeight() {
+      var h = Math.max(380, document.body.scrollHeight + 14);
+      setFrameHeight(h);
+    }
+
     $(document).ready(function() {
       board = Chessboard('myBoard', config);
       updateNavButtons();
-      setFrameHeight(550);
+      syncHeight();
       postMsg("streamlit:componentReady", { apiVersion: 1 });
+
+      $('#myBoard').on('click', '.square-55d63', function() {
+        if (game.game_over()) return;
+        var sq = $(this).attr('data-square');
+        if (!sq) return;
+
+        if (selectedSquare) {
+          if (selectedSquare === sq) {
+            selectedSquare = null;
+            clearHighlights();
+            return;
+          }
+          if (executeMove(selectedSquare, sq)) {
+            return;
+          }
+        }
+
+        var piece = game.get(sq);
+        if (piece && piece.color === game.turn()) {
+          highlightLegalMoves(sq);
+        } else {
+          selectedSquare = null;
+          clearHighlights();
+        }
+      });
+    });
+
+    window.addEventListener("resize", function() {
+      if (board) board.resize();
+      syncHeight();
     });
 
     window.addEventListener("message", function(event) {
@@ -227,6 +352,8 @@
         document.getElementById("evalLabel").innerText = "STOCKFISH EVAL: " + args.eval_str;
       }
       if (args.fen && args.fen !== game.fen()) {
+        selectedSquare = null;
+        clearHighlights();
         if (args.fen === START_FEN) {
           historyStack = [START_FEN];
           historyIndex = 0;
@@ -242,7 +369,7 @@
           }
         }
       }
-      setFrameHeight(550);
+      syncHeight();
     });
   </script>
 </body>
