@@ -9,8 +9,6 @@ import chess.pgn
 import streamlit as st
 import streamlit.components.v1 as components
 from dotenv import load_dotenv
-from google import genai
-from google.genai import types
 
 load_dotenv()
 
@@ -378,6 +376,35 @@ def is_transient_503_or_overload(err_str):
         "503", "500", "502", "504", "unavailable",
         "overloaded", "resource_exhausted", "429", "deadline"
     ])
+
+
+def call_gemini_rest(model_name, prompt_text, api_key):
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+    params = {"key": api_key}
+    headers = {"Content-Type": "application/json"}
+    payload = {
+        "contents": [
+            {
+                "parts": [{"text": prompt_text}]
+            }
+        ]
+    }
+    if "pro" in model_name:
+        payload["generationConfig"] = {
+            "thinkingConfig": {"thinkingBudget": 4096}
+        }
+    res = requests.post(url, params=params, headers=headers, json=payload, timeout=90)
+    if res.status_code != 200:
+        raise RuntimeError(f"HTTP {res.status_code}: {res.text}")
+    data = res.json()
+    candidates = data.get("candidates", [])
+    if not candidates:
+        raise RuntimeError(f"Empty response: {data}")
+    parts = candidates[0].get("content", {}).get("parts", [])
+    texts = [p.get("text", "") for p in parts if "text" in p and not p.get("thought")]
+    if not texts:
+        texts = [p.get("text", "") for p in parts if "text" in p]
+    return "\n".join(texts).strip()
 
 
 def describe_board_explicitly(fen):
@@ -851,7 +878,6 @@ with col_coach_side:
 ### 4. וריאציות מפתח ואיומים טקטיים
 הסבר את הרעיון האסטרטגי והטקטי מאחורי המשכי המנוע המובילים והאיומים המיידיים בעמדה."""
 
-                client = genai.Client(api_key=api_key)
                 prompt = f"""אתה מאמן שחמט ברמת רב-אמן (Grandmaster) הכותב בעברית תקנית, עשירה, אלגנטית ומדויקת, ומנהל דו-שיח רציף עם התלמיד שלך.
 
 כללי ברזל שאסור להפר לעולם:
@@ -874,29 +900,17 @@ with col_coach_side:
 
 {task_instructions}"""
 
-                models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
+                models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
                 success = False
                 last_err = ""
                 max_attempts = 6
                 for m_name in models_to_try:
                     for attempt in range(1, max_attempts + 1):
                         try:
-                            if "pro" in m_name:
-                                response = client.models.generate_content(
-                                    model=m_name,
-                                    contents=prompt,
-                                    config=types.GenerateContentConfig(
-                                        thinking_config=types.ThinkingConfig(thinking_budget=4096)
-                                    )
-                                )
-                            else:
-                                response = client.models.generate_content(
-                                    model=m_name,
-                                    contents=prompt
-                                )
+                            answer_text = call_gemini_rest(m_name, prompt, api_key)
                             st.session_state.chat_messages.append({
                                 "role": "assistant",
-                                "content": response.text
+                                "content": answer_text
                             })
                             success = True
                             break
@@ -915,7 +929,7 @@ with col_coach_side:
                 if not success:
                     st.session_state.chat_messages.append({
                         "role": "assistant",
-                        "content": f"⚠️ השרת עמוס כרגע, נסה לשלוח שוב בעוד מספר שניות. ({last_err})"
+                        "content": f"⚠️ לא התקבלה תשובה מהשרת: {last_err}"
                     })
 
         st.session_state.prompt_box_nonce += 1
