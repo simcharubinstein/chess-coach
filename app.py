@@ -375,8 +375,8 @@ def parse_position_input(raw_text):
 def is_transient_503_or_overload(err_str):
     low = err_str.lower()
     return any(token in low for token in [
-        "503", "500", "502", "504", "unavailable", "overloaded",
-        "resource_exhausted", "429", "deadline", "try again", "busy", "high demand"
+        "503", "500", "502", "504", "unavailable",
+        "overloaded", "resource_exhausted", "429", "deadline"
     ])
 
 
@@ -902,22 +902,21 @@ with col_coach_side:
                             break
                         except Exception as e:
                             last_err = str(e)
-                            if attempt < max_attempts:
+                            if is_transient_503_or_overload(last_err) and attempt < max_attempts:
                                 status_placeholder.info(
-                                    f"השרת עמוס ({m_name}) — מנסה שוב בעוד 2 שניות (ניסיון {attempt}/{max_attempts})..."
+                                    f"שגיאת עומס זמנית ({m_name}) — מנסה שוב בעוד 2 שניות (ניסיון {attempt}/{max_attempts})..."
                                 )
                                 time.sleep(2)
-                            else:
-                                break
+                                continue
+                            break
                     if success:
                         break
                 status_placeholder.empty()
                 if not success:
                     st.session_state.chat_messages.append({
                         "role": "assistant",
-                        "content": f"⚠️ השרת עמוס כרגע (לאחר עד 6 ניסיונות), נסה לשלוח שוב בעוד מספר שניות. ({last_err})"
+                        "content": f"⚠️ השרת עמוס כרגע, נסה לשלוח שוב בעוד מספר שניות. ({last_err})"
                     })
 
         st.session_state.prompt_box_nonce += 1
         st.rerun()
-
