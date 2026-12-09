@@ -1,5 +1,6 @@
 import os
 import io
+import re
 import time
 import datetime
 import base64
@@ -386,24 +387,60 @@ def parse_position_input(raw_text):
     if not text:
         return None, None, "נא להדביק מחרוזת FEN או מהלכי PGN."
     try:
-        b = chess.Board(text)
+        b = chess.Board(" ".join(text.split()))
         return b.fen(), "", None
     except ValueError:
         pass
-    try:
-        pgn_io = io.StringIO(text)
-        game = chess.pgn.read_game(pgn_io)
-        if game is not None:
-            b = game.board()
-            moves_san = []
-            for m in game.mainline_moves():
-                moves_san.append(b.san(m))
-                b.push(m)
-            if moves_san:
-                return b.fen(), " ".join(moves_san), None
-    except Exception:
-        pass
+
+    candidates = [text]
+    stripped_headers = re.sub(r'\[[^\]]*\]', ' ', text).strip()
+    if stripped_headers and stripped_headers != text:
+        candidates.append(stripped_headers)
+
+    for cand in candidates:
+        try:
+            game = chess.pgn.read_game(io.StringIO(cand))
+            if game is not None:
+                b = game.board()
+                moves_parts = []
+                for m in game.mainline_moves():
+                    if b.turn == chess.WHITE:
+                        moves_parts.append(f"{b.fullmove_number}.{b.san(m)}")
+                    else:
+                        if not moves_parts:
+                            moves_parts.append(f"{b.fullmove_number}...{b.san(m)}")
+                        else:
+                            moves_parts.append(b.san(m))
+                    b.push(m)
+                if moves_parts:
+                    return b.fen(), " ".join(moves_parts), None
+        except Exception:
+            pass
+
     return None, None, "הטקסט שהודבק אינו FEN או PGN תקין. בדוק שלא חסרים תווים בסוף."
+
+def build_positions_from_pgn(raw_text):
+    text = raw_text.strip()
+    candidates = [text, re.sub(r'\[[^\]]*\]', ' ', text).strip()]
+    for cand in candidates:
+        if not cand:
+            continue
+        try:
+            game = chess.pgn.read_game(io.StringIO(cand))
+            if game is not None:
+                b = game.board()
+                positions = [(b.fen(), "עמדת פתיחה")]
+                for m in game.mainline_moves():
+                    dot = "." if b.turn == chess.WHITE else "..."
+                    move_num = b.fullmove_number
+                    san = b.san(m)
+                    b.push(m)
+                    positions.append((b.fen(), f"{move_num}{dot} {san}"))
+                if len(positions) > 1:
+                    return positions
+        except Exception:
+            pass
+    return []
 
 def is_transient_503_or_overload(err_str):
     low = err_str.lower()
@@ -602,21 +639,62 @@ with col_coach_side:
     """, unsafe_allow_html=True)
 
     fen_widget_key = f"fen_input_box_{st.session_state.fen_box_nonce}"
-    pasted_val = st.text_input(
-        "הדבק עמדת FEN (או PGN) — מתעדכן אוטומטית על הלוח:",
+    pasted_val = st.text_area(
+        "הדבק עמדת FEN או PGN מלא:",
         value=st.session_state.current_fen,
+        height=82,
         key=fen_widget_key,
-        placeholder="הדבק כאן מחרוזת FEN מלאה ולחץ Enter או הקלק מחוץ לשדה..."
+        placeholder="הדבק כאן מחרוזת FEN או PGN מלא (כולל כותרות ומהלכים)..."
     )
 
-    if pasted_val.strip() and pasted_val.strip() != st.session_state.current_fen:
+    if st.button("טען FEN / PGN ללוח") or (pasted_val.strip() and pasted_val.strip() != st.session_state.current_fen):
         parsed_fen, parsed_pgn, err_msg = parse_position_input(pasted_val)
         if err_msg:
             st.session_state.fen_error_msg = err_msg
-        elif parsed_fen and parsed_fen != st.session_state.current_fen:
+        elif parsed_fen:
             st.session_state.fen_error_msg = ""
             st.session_state.current_fen = parsed_fen
             st.session_state.current_pgn = parsed_pgn or ""
+            positions = build_positions_from_pgn(pasted_val) if parsed_pgn else []
+            st.session_state.loaded_game_fens = positions
+            st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+            st.session_state.board_sync_nonce += 1
+            st.session_state.fen_box_nonce += 1
+            st.rerun()
+
+    uploaded_pgn = st.file_uploader("או העלה קובץ PGN (.pgn / .txt):", type=["pgn", "txt"], key="pgn_file_uploader")
+    if uploaded_pgn is not None:
+        file_sig = f"{uploaded_pgn.name}_{uploaded_pgn.size}"
+        if st.session_state.get("last_uploaded_pgn_sig") != file_sig:
+            raw_pgn_bytes = uploaded_pgn.read().decode("utf-8", errors="ignore")
+            parsed_fen, parsed_pgn, err_msg = parse_position_input(raw_pgn_bytes)
+            st.session_state.last_uploaded_pgn_sig = file_sig
+            if err_msg:
+                st.session_state.fen_error_msg = err_msg
+            elif parsed_fen:
+                st.session_state.fen_error_msg = ""
+                st.session_state.current_fen = parsed_fen
+                st.session_state.current_pgn = parsed_pgn or ""
+                positions = build_positions_from_pgn(raw_pgn_bytes) if parsed_pgn else []
+                st.session_state.loaded_game_fens = positions
+                st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+                st.session_state.board_sync_nonce += 1
+                st.session_state.fen_box_nonce += 1
+                st.rerun()
+
+    if st.session_state.loaded_game_fens:
+        max_ply = len(st.session_state.loaded_game_fens) - 1
+        cur_ply = min(st.session_state.loaded_game_ply, max_ply)
+        new_ply = st.slider(
+            f"ניווט במהלך המשחק ({st.session_state.loaded_game_fens[cur_ply][1]}):",
+            min_value=0,
+            max_value=max_ply,
+            value=cur_ply,
+            key="pgn_ply_slider"
+        )
+        if new_ply != cur_ply:
+            st.session_state.loaded_game_ply = new_ply
+            st.session_state.current_fen = st.session_state.loaded_game_fens[new_ply][0]
             st.session_state.board_sync_nonce += 1
             st.session_state.fen_box_nonce += 1
             st.rerun()
@@ -805,3 +883,46 @@ with col_coach_side:
 
         st.session_state.prompt_box_nonce += 1
         st.rerun()
+
+components.html("""
+<script>
+(function() {
+  const doc = window.parent.document;
+  function findButtonByText(text) {
+    const btns = doc.querySelectorAll('button');
+    for (const b of btns) {
+      if (b.innerText && b.innerText.includes(text)) return b;
+    }
+    return null;
+  }
+  function bindEnter(ta, btnText) {
+    if (!ta || ta.dataset.enterBound === '1') return;
+    ta.dataset.enterBound = '1';
+    ta.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        ta.blur();
+        setTimeout(function() {
+          const btn = findButtonByText(btnText);
+          if (btn) btn.click();
+        }, 80);
+      }
+    });
+  }
+  function attachAll() {
+    const textareas = doc.querySelectorAll('textarea');
+    textareas.forEach(function(ta) {
+      const label = ta.getAttribute('aria-label') || '';
+      if (label.includes('FEN') || label.includes('PGN')) {
+        bindEnter(ta, 'טען FEN / PGN ללוח');
+      } else if (label.includes('כתוב למאמן')) {
+        bindEnter(ta, 'שלח למאמן');
+      }
+    });
+  }
+  attachAll();
+  const obs = new MutationObserver(attachAll);
+  obs.observe(doc.body, { childList: true, subtree: true });
+})();
+</script>
+""", height=0)
