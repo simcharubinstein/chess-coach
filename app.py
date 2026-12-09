@@ -374,7 +374,10 @@ def parse_position_input(raw_text):
 
 def is_transient_503_or_overload(err_str):
     low = err_str.lower()
-    return any(token in low for token in ["503", "unavailable", "overloaded", "resource_exhausted", "429", "deadline"])
+    return any(token in low for token in [
+        "503", "500", "502", "504", "unavailable", "overloaded",
+        "resource_exhausted", "429", "deadline", "try again", "busy", "high demand"
+    ])
 
 
 def describe_board_explicitly(fen):
@@ -874,11 +877,9 @@ with col_coach_side:
                 models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
                 success = False
                 last_err = ""
+                max_attempts = 6
                 for m_name in models_to_try:
-                    attempt = 0
-                    max_attempts = 6
-                    while attempt < max_attempts:
-                        attempt += 1
+                    for attempt in range(1, max_attempts + 1):
                         try:
                             if "pro" in m_name:
                                 response = client.models.generate_content(
@@ -901,19 +902,22 @@ with col_coach_side:
                             break
                         except Exception as e:
                             last_err = str(e)
-                            if is_transient_503_or_overload(last_err) and attempt < max_attempts:
-                                status_placeholder.info(f"שגיאת עומס זמנית (503) ב-{m_name} — מנסה שוב בעוד 2 שניות (ניסיון {attempt}/{max_attempts})...")
+                            if attempt < max_attempts:
+                                status_placeholder.info(
+                                    f"השרת עמוס ({m_name}) — מנסה שוב בעוד 2 שניות (ניסיון {attempt}/{max_attempts})..."
+                                )
                                 time.sleep(2)
-                                continue
-                            break
+                            else:
+                                break
                     if success:
                         break
                 status_placeholder.empty()
                 if not success:
                     st.session_state.chat_messages.append({
                         "role": "assistant",
-                        "content": f"⚠️ השרת עמוס כרגע, נסה לשלוח שוב בעוד מספר שניות. ({last_err})"
+                        "content": f"⚠️ השרת עמוס כרגע (לאחר עד 6 ניסיונות), נסה לשלוח שוב בעוד מספר שניות. ({last_err})"
                     })
 
         st.session_state.prompt_box_nonce += 1
         st.rerun()
+
