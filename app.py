@@ -314,11 +314,20 @@ div.stButton > button:hover {
 
 #MainMenu, footer, header {visibility: hidden;}
 @media (max-width: 768px) {
-    .block-container { padding-left: 0.9rem !important; padding-right: 0.9rem !important; padding-top: 0.8rem !important; }
-    .editorial-hero { grid-template-columns: 1fr; }
-    .hero-text-pane { padding: 20px; border-left: none; border-bottom: 1px solid var(--ink-navy); }
-    .hero-headline { font-size: 1.75rem; }
-    .maison-logo { font-size: 1.3rem; }
+    html, body, .stApp { overflow-x: hidden !important; }
+    .block-container { padding-left: 0.75rem !important; padding-right: 0.75rem !important; padding-top: 0.6rem !important; padding-bottom: 2rem !important; }
+    .maison-topbar { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 0; margin-bottom: 14px; }
+    .maison-logo { font-size: 1.35rem; }
+    .maison-meta { font-size: 0.7rem; }
+    .editorial-hero { grid-template-columns: 1fr; margin-bottom: 18px; }
+    .hero-text-pane { padding: 18px 16px; border-left: none; border-bottom: 1px solid var(--ink-navy); }
+    .hero-headline { font-size: 1.6rem; margin-bottom: 8px; }
+    .hero-desc { font-size: 0.96rem; line-height: 1.55; }
+    .hero-art-pane { max-height: 180px; overflow: hidden; }
+    .section-tag { font-size: 0.72rem; margin-bottom: 10px; }
+    .pv-editorial { font-size: 0.8rem; padding: 8px 2px; gap: 8px; }
+    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 1rem !important; line-height: 1.75 !important; }
+    div.stButton > button { padding: 0.7rem 1rem !important; }
 }
 </style>
 """
