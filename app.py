@@ -84,12 +84,27 @@ css_styles = """
 
 html, body, [class*="css"], .stApp {
     font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    background-color: var(--bg-canvas) !important;
     color: var(--ink-primary) !important;
 }
 
+.stApp {
+    background-color: #0F172A !important;
+    background-image:
+        radial-gradient(circle at 18% 15%, rgba(37, 99, 235, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(5, 150, 105, 0.14), transparent 45%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.86) 0%, rgba(15, 23, 42, 0.93) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='60' height='60' fill='%231E293B'/%3E%3Crect x='60' width='60' height='60' fill='%23334155'/%3E%3Crect y='60' width='60' height='60' fill='%23334155'/%3E%3Crect x='60' y='60' width='60' height='60' fill='%231E293B'/%3E%3C/svg%3E") !important;
+    background-size: auto, auto, auto, 120px 120px !important;
+    background-attachment: fixed !important;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    height: 2rem !important;
+}
+
 .block-container {
-    padding-top: 1.2rem !important;
+    padding-top: 2.4rem !important;
     padding-bottom: 3rem !important;
     padding-left: 2rem !important;
     padding-right: 2rem !important;
@@ -199,11 +214,13 @@ html, body, [class*="css"], .stApp {
 }
 
 [data-testid="stColumn"] {
-    background-color: var(--bg-surface) !important;
-    border: 1px solid var(--border-hairline) !important;
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.65) !important;
     border-radius: 16px !important;
     padding: 20px 22px !important;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+    box-shadow: 0 16px 40px rgba(2, 6, 23, 0.28) !important;
 }
 
 [data-testid="stColumn"] [data-testid="stColumn"] {
@@ -834,50 +851,6 @@ with col_coach_side:
     </div>
     """, unsafe_allow_html=True)
 
-    fen_widget_key = f"fen_input_box_{st.session_state.fen_box_nonce}"
-    pasted_val = st.text_area(
-        "הדבק עמדת FEN או PGN מלא:",
-        value=st.session_state.current_fen,
-        height=82,
-        key=fen_widget_key,
-        placeholder="הדבק כאן מחרוזת FEN או PGN מלא (כולל כותרות ומהלכים)..."
-    )
-
-    if st.button("טען FEN / PGN ללוח") or (pasted_val.strip() and pasted_val.strip() != st.session_state.current_fen):
-        parsed_fen, parsed_pgn, err_msg = parse_position_input(pasted_val)
-        if err_msg:
-            st.session_state.fen_error_msg = err_msg
-        elif parsed_fen:
-            st.session_state.fen_error_msg = ""
-            st.session_state.current_fen = parsed_fen
-            st.session_state.current_pgn = parsed_pgn or ""
-            positions = build_positions_from_pgn(pasted_val) if parsed_pgn else []
-            st.session_state.loaded_game_fens = positions
-            st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
-            st.session_state.board_sync_nonce += 1
-            st.session_state.fen_box_nonce += 1
-            st.rerun()
-
-    uploaded_pgn = st.file_uploader("או העלה קובץ PGN (.pgn / .txt):", type=["pgn", "txt"], key="pgn_file_uploader")
-    if uploaded_pgn is not None:
-        file_sig = f"{uploaded_pgn.name}_{uploaded_pgn.size}"
-        if st.session_state.get("last_uploaded_pgn_sig") != file_sig:
-            raw_pgn_bytes = uploaded_pgn.read().decode("utf-8", errors="ignore")
-            parsed_fen, parsed_pgn, err_msg = parse_position_input(raw_pgn_bytes)
-            st.session_state.last_uploaded_pgn_sig = file_sig
-            if err_msg:
-                st.session_state.fen_error_msg = err_msg
-            elif parsed_fen:
-                st.session_state.fen_error_msg = ""
-                st.session_state.current_fen = parsed_fen
-                st.session_state.current_pgn = parsed_pgn or ""
-                positions = build_positions_from_pgn(raw_pgn_bytes) if parsed_pgn else []
-                st.session_state.loaded_game_fens = positions
-                st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
-                st.session_state.board_sync_nonce += 1
-                st.session_state.fen_box_nonce += 1
-                st.rerun()
-
     if st.session_state.loaded_game_fens:
         max_ply = len(st.session_state.loaded_game_fens) - 1
         cur_ply = min(st.session_state.loaded_game_ply, max_ply)
@@ -895,30 +868,6 @@ with col_coach_side:
             st.session_state.fen_box_nonce += 1
             st.rerun()
 
-    if st.session_state.fen_error_msg:
-        st.error(st.session_state.fen_error_msg)
-
-    col_reset_b, col_clear_chat_b = st.columns([1, 1], gap="small")
-    with col_reset_b:
-        if st.button("אפס לעמדת פתיחה"):
-            st.session_state.current_fen = START_FEN
-            st.session_state.fen_error_msg = ""
-            st.session_state.current_pgn = ""
-            st.session_state.board_sync_nonce += 1
-            st.session_state.fen_box_nonce += 1
-            st.rerun()
-    with col_clear_chat_b:
-        if st.button("נקה היסטוריית צ׳אט"):
-            st.session_state.chat_messages = []
-            st.rerun()
-
-    st.markdown("""
-    <div class="panel-heading" style="margin-top:20px;">
-        <span>היסטוריית השיחה</span>
-        <span class="panel-meta">Active Thread</span>
-    </div>
-    """, unsafe_allow_html=True)
-
     if st.session_state.chat_messages:
         for idx, msg in enumerate(st.session_state.chat_messages):
             if msg["role"] == "user":
@@ -930,21 +879,83 @@ with col_coach_side:
                 with st.chat_message("assistant"):
                     st.markdown(msg["content"])
     else:
-        st.caption("השיחה פתוחה — כתוב למאמן על העמדה שעל הלוח או לחץ על שליחה לניתוח מקיף. כל תשובה שתקבל תישאר פתוחה להמשך התכתבות.")
+        st.caption("השיחה פתוחה — הזז כלים על הלוח משמאל, כתוב למאמן כאן או לחץ על שליחה לניתוח מקיף.")
 
     prompt_widget_key = f"user_chat_input_{st.session_state.prompt_box_nonce}"
     user_question = st.text_area(
-        "כתוב למאמן (שאלת המשך על תשובה קודמת או ניתוח עמדה):",
-        height=105,
+        "כתוב למאמן (שאלת המשך או ניתוח עמדה):",
+        height=96,
         key=prompt_widget_key,
-        placeholder="לדוגמה: למה הצעת את המסע הזה? מה קורה אם השחור מגיב ב-g6 או ב-Qh4?"
+        placeholder="לדוגמה: מה התוכנית הטובה ביותר ללבן כאן? למה כדאי לשחק g4?"
     )
 
     col_btn_send, col_btn_blunder = st.columns([1, 1], gap="small")
     with col_btn_send:
-        send_btn = st.button("שלח למאמן / נתח עמדה", type="primary")
+        send_btn = st.button("שלח למאמן / נתח עמדה", type="primary", use_container_width=True)
     with col_btn_blunder:
-        blunder_btn = st.button("נתח טעויות גסות וחולשות היריב")
+        blunder_btn = st.button("נתח טעויות גסות וחולשות היריב", use_container_width=True)
+
+    with st.expander("טעינת משחק או עמדה (FEN / PGN / קובץ)", expanded=False):
+        fen_widget_key = f"fen_input_box_{st.session_state.fen_box_nonce}"
+        pasted_val = st.text_area(
+            "הדבק עמדת FEN או PGN מלא:",
+            value=st.session_state.current_fen,
+            height=82,
+            key=fen_widget_key,
+            placeholder="הדבק כאן מחרוזת FEN או PGN מלא (כולל כותרות ומהלכים)..."
+        )
+
+        if st.button("טען FEN / PGN ללוח", use_container_width=True) or (pasted_val.strip() and pasted_val.strip() != st.session_state.current_fen):
+            parsed_fen, parsed_pgn, err_msg = parse_position_input(pasted_val)
+            if err_msg:
+                st.session_state.fen_error_msg = err_msg
+            elif parsed_fen:
+                st.session_state.fen_error_msg = ""
+                st.session_state.current_fen = parsed_fen
+                st.session_state.current_pgn = parsed_pgn or ""
+                positions = build_positions_from_pgn(pasted_val) if parsed_pgn else []
+                st.session_state.loaded_game_fens = positions
+                st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+                st.session_state.board_sync_nonce += 1
+                st.session_state.fen_box_nonce += 1
+                st.rerun()
+
+        uploaded_pgn = st.file_uploader("או העלה קובץ PGN (.pgn / .txt):", type=["pgn", "txt"], key="pgn_file_uploader")
+        if uploaded_pgn is not None:
+            file_sig = f"{uploaded_pgn.name}_{uploaded_pgn.size}"
+            if st.session_state.get("last_uploaded_pgn_sig") != file_sig:
+                raw_pgn_bytes = uploaded_pgn.read().decode("utf-8", errors="ignore")
+                parsed_fen, parsed_pgn, err_msg = parse_position_input(raw_pgn_bytes)
+                st.session_state.last_uploaded_pgn_sig = file_sig
+                if err_msg:
+                    st.session_state.fen_error_msg = err_msg
+                elif parsed_fen:
+                    st.session_state.fen_error_msg = ""
+                    st.session_state.current_fen = parsed_fen
+                    st.session_state.current_pgn = parsed_pgn or ""
+                    positions = build_positions_from_pgn(raw_pgn_bytes) if parsed_pgn else []
+                    st.session_state.loaded_game_fens = positions
+                    st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+                    st.session_state.board_sync_nonce += 1
+                    st.session_state.fen_box_nonce += 1
+                    st.rerun()
+
+    if st.session_state.fen_error_msg:
+        st.error(st.session_state.fen_error_msg)
+
+    col_reset_b, col_clear_chat_b = st.columns([1, 1], gap="small")
+    with col_reset_b:
+        if st.button("אפס לעמדת פתיחה", use_container_width=True):
+            st.session_state.current_fen = START_FEN
+            st.session_state.fen_error_msg = ""
+            st.session_state.current_pgn = ""
+            st.session_state.board_sync_nonce += 1
+            st.session_state.fen_box_nonce += 1
+            st.rerun()
+    with col_clear_chat_b:
+        if st.button("נקה היסטוריית צ׳אט", use_container_width=True):
+            st.session_state.chat_messages = []
+            st.rerun()
 
     if send_btn or blunder_btn:
         clean_q = user_question.strip() if user_question else ""
