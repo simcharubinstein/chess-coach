@@ -23,12 +23,48 @@
       gap: 12px;
       direction: ltr;
     }
-    #myBoard {
+    .board-wrap {
+      position: relative;
       width: min(430px, calc(100vw - 48px));
+    }
+    #myBoard {
+      width: 100%;
       border: 1px solid #1A2430;
       user-select: none;
       -webkit-user-select: none;
     }
+    #arrowOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .promo-bar {
+      display: none;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 10px;
+      background: #F6F3EC;
+      border: 1px solid #1A2430;
+      align-items: center;
+      justify-content: center;
+      direction: rtl;
+    }
+    .promo-bar.active { display: flex; }
+    .promo-btn {
+      background: #1A2430;
+      color: #FFFFFF;
+      border: none;
+      padding: 5px 12px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      font-family: 'Assistant', sans-serif;
+      font-weight: 700;
+    }
+    .promo-btn:hover { background: #E14658; }
     .square-55d63 {
       position: relative;
     }
@@ -103,7 +139,7 @@
     @media (max-width: 520px) {
       .board-stage { gap: 8px; }
       .eval-bar-wrap { width: 16px; }
-      .nav-btn { padding: 10px 8px; font-size: 0.9rem; }
+      .nav-btn { padding: 10px 6px; font-size: 0.85rem; }
       .eval-badge { font-size: 0.78rem; padding: 4px 8px; }
     }
     .nav-btn {
@@ -111,10 +147,10 @@
       background: #1A2430;
       color: #FFFFFF;
       border: 1px solid #1A2430;
-      padding: 8px 12px;
+      padding: 8px 10px;
       font-family: 'Assistant', sans-serif;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
     }
     .nav-btn:hover:not(:disabled) {
@@ -133,10 +169,21 @@
       <div class="eval-black-fill"></div>
       <div class="eval-white-fill" id="whiteFill" style="height: 50%;"></div>
     </div>
-    <div id="myBoard"></div>
+    <div class="board-wrap">
+      <div id="myBoard"></div>
+      <svg id="arrowOverlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+    </div>
+  </div>
+  <div class="promo-bar" id="promoBar">
+    <span>הכתרה:</span>
+    <button type="button" class="promo-btn" data-piece="q">♕ מלכה</button>
+    <button type="button" class="promo-btn" data-piece="r">♖ צריח</button>
+    <button type="button" class="promo-btn" data-piece="b">♗ רץ</button>
+    <button type="button" class="promo-btn" data-piece="n">♘ פרש</button>
   </div>
   <div class="controls-row">
     <button type="button" class="nav-btn" id="btnForward">מסע קדימה</button>
+    <button type="button" class="nav-btn" id="btnFlip">הפוך לוח ⇅</button>
     <button type="button" class="nav-btn" id="btnBack">מסע אחורה</button>
   </div>
   <div class="eval-badge" id="evalLabel">EVAL: 0.0</div>
@@ -163,6 +210,35 @@
     var historyStack = [START_FEN];
     var historyIndex = 0;
     var selectedSquare = null;
+    var currentOrientation = 'white';
+    var currentBestMove = '';
+    var pendingPromotion = null;
+
+    function sqToCenter(sq) {
+      var fileIdx = sq.charCodeAt(0) - 97;
+      var rankIdx = parseInt(sq[1], 10) - 1;
+      var x = currentOrientation === 'white' ? (fileIdx + 0.5) * 12.5 : (7 - fileIdx + 0.5) * 12.5;
+      var y = currentOrientation === 'white' ? (7 - rankIdx + 0.5) * 12.5 : (rankIdx + 0.5) * 12.5;
+      return { x: x, y: y };
+    }
+
+    function drawBestArrow(uci) {
+      var svg = document.getElementById('arrowOverlay');
+      if (!svg) return;
+      if (!uci || uci.length < 4) {
+        svg.innerHTML = '';
+        return;
+      }
+      var p1 = sqToCenter(uci.slice(0, 2));
+      var p2 = sqToCenter(uci.slice(2, 4));
+      var dx = p2.x - p1.x;
+      var dy = p2.y - p1.y;
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var endX = p2.x - (dx / len) * 2.2;
+      var endY = p2.y - (dy / len) * 2.2;
+      svg.innerHTML = '<defs><marker id="ah" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(225,70,88,0.85)"/></marker></defs>' +
+        '<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + endX + '" y2="' + endY + '" stroke="rgba(225,70,88,0.82)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#ah)" />';
+    }
 
     function clearHighlights() {
       $('#myBoard .square-55d63').removeClass('selected-sq legal-dot legal-capture');
@@ -184,14 +260,23 @@
       }
     }
 
-    function executeMove(fromSq, toSq) {
+    function isPromotionMove(fromSq, toSq) {
+      var p = game.get(fromSq);
+      if (!p || p.type !== 'p') return false;
+      var rank = toSq[1];
+      return (p.color === 'w' && rank === '8') || (p.color === 'b' && rank === '1');
+    }
+
+    function finishMove(fromSq, toSq, promoPiece) {
       var move = game.move({
         from: fromSq,
         to: toSq,
-        promotion: 'q'
+        promotion: promoPiece || 'q'
       });
       if (move === null) return false;
       selectedSquare = null;
+      pendingPromotion = null;
+      document.getElementById('promoBar').classList.remove('active');
       clearHighlights();
       if (board) board.position(game.fen(), false);
       pushHistoryFen(game.fen());
@@ -200,6 +285,19 @@
         pgn: game.pgn()
       });
       return true;
+    }
+
+    function executeMove(fromSq, toSq) {
+      if (isPromotionMove(fromSq, toSq)) {
+        var testMoves = game.moves({ square: fromSq, verbose: true }).filter(function(m) { return m.to === toSq; });
+        if (testMoves.length > 0) {
+          pendingPromotion = { from: fromSq, to: toSq };
+          document.getElementById('promoBar').classList.add('active');
+          syncHeight();
+          return true;
+        }
+      }
+      return finishMove(fromSq, toSq, 'q');
     }
 
     function updateNavButtons() {
@@ -285,6 +383,22 @@
       }
     });
 
+    document.getElementById("btnFlip").addEventListener("click", function() {
+      currentOrientation = (currentOrientation === 'white') ? 'black' : 'white';
+      if (board) board.orientation(currentOrientation);
+      var bar = document.getElementById('evalBar');
+      if (bar) bar.style.flexDirection = (currentOrientation === 'white') ? 'column' : 'column-reverse';
+      drawBestArrow(currentBestMove);
+    });
+
+    document.querySelectorAll('.promo-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (pendingPromotion) {
+          finishMove(pendingPromotion.from, pendingPromotion.to, btn.getAttribute('data-piece'));
+        }
+      });
+    });
+
     var isTouchDevice = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
 
     var config = {
@@ -337,6 +451,7 @@
 
     window.addEventListener("resize", function() {
       if (board) board.resize();
+      drawBestArrow(currentBestMove);
       syncHeight();
     });
 
@@ -351,8 +466,14 @@
       if (args.eval_str) {
         document.getElementById("evalLabel").innerText = "STOCKFISH EVAL: " + args.eval_str;
       }
+      if (typeof args.best_move === "string") {
+        currentBestMove = args.best_move;
+        drawBestArrow(currentBestMove);
+      }
       if (args.fen && args.fen !== game.fen()) {
         selectedSquare = null;
+        pendingPromotion = null;
+        document.getElementById('promoBar').classList.remove('active');
         clearHighlights();
         if (args.fen === START_FEN) {
           historyStack = [START_FEN];
