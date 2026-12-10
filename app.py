@@ -1,12 +1,15 @@
 import os
 import io
 import re
+import json
 import time
+import shutil
 import datetime
 import base64
 import requests
 import chess
 import chess.pgn
+import chess.engine
 import streamlit as st
 import streamlit.components.v1 as components
 from dotenv import load_dotenv
@@ -379,8 +382,28 @@ if "loaded_game_fens" not in st.session_state:
     st.session_state.loaded_game_fens = []
 if "loaded_game_ply" not in st.session_state:
     st.session_state.loaded_game_ply = 0
+SAVED_GAMES_FILE = os.path.join(BASE_DIR, "saved_games.json")
+
+def load_saved_games():
+    try:
+        if os.path.exists(SAVED_GAMES_FILE):
+            with open(SAVED_GAMES_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, list):
+                    return data
+    except Exception:
+        pass
+    return []
+
+def persist_saved_games(games_list):
+    try:
+        with open(SAVED_GAMES_FILE, "w", encoding="utf-8") as f:
+            json.dump(games_list[:50], f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
 if "saved_games" not in st.session_state:
-    st.session_state.saved_games = []
+    st.session_state.saved_games = load_saved_games()
 
 def parse_position_input(raw_text):
     text = raw_text.strip()
@@ -510,16 +533,115 @@ def get_lichess_eval(fen):
         pass
     return None
 
+def find_stockfish_binary():
+    for candidate in [
+        shutil.which("stockfish"),
+        "/usr/games/stockfish",
+        "/usr/local/bin/stockfish",
+        "/opt/homebrew/bin/stockfish"
+    ]:
+        if candidate and os.path.exists(candidate):
+            return candidate
+    return None
+
+def get_local_stockfish_eval(fen, time_sec=0.3):
+    sf_path = find_stockfish_binary()
+    if not sf_path:
+        return None
+    try:
+        board = chess.Board(fen)
+        with chess.engine.SimpleEngine.popen_uci(sf_path) as engine:
+            info_list = engine.analyse(board, chess.engine.Limit(time=time_sec), multipv=3)
+            if not isinstance(info_list, list):
+                info_list = [info_list]
+            pvs = []
+            max_depth = 0
+            for item in info_list:
+                pv_moves = [m.uci() for m in item.get("pv", [])]
+                if not pv_moves:
+                    continue
+                score = item.get("score")
+                pv_entry = {"moves": " ".join(pv_moves)}
+                if score:
+                    w_score = score.white()
+                    if w_score.is_mate():
+                        pv_entry["mate"] = w_score.mate()
+                    else:
+                        pv_entry["cp"] = w_score.score()
+                max_depth = max(max_depth, item.get("depth", 0))
+                pvs.append(pv_entry)
+            if pvs:
+                return {"depth": max_depth or "SF", "pvs": pvs}
+    except Exception:
+        pass
+    return None
+
+def get_engine_eval(fen):
+    cloud = get_lichess_eval(fen)
+    if cloud and cloud.get("pvs"):
+        return cloud
+    return get_local_stockfish_eval(fen)
+
+def find_pgn_blunders(pgn_text, max_plies=40):
+    sf_path = find_stockfish_binary()
+    if not sf_path or not pgn_text:
+        return ""
+    try:
+        game = chess.pgn.read_game(io.StringIO(pgn_text))
+        if game is None:
+            return ""
+        board = game.board()
+        moves = list(game.mainline_moves())
+        if not moves:
+            return ""
+        start_idx = max(0, len(moves) - max_plies)
+        for m in moves[:start_idx]:
+            board.push(m)
+        swings = []
+        with chess.engine.SimpleEngine.popen_uci(sf_path) as engine:
+            prev_info = engine.analyse(board, chess.engine.Limit(time=0.08))
+            prev_cp = prev_info["score"].white().score(mate_score=10000)
+            best_prev = prev_info.get("pv", [None])[0]
+            for m in moves[start_idx:]:
+                mover_is_white = (board.turn == chess.WHITE)
+                move_num = board.fullmove_number
+                dot = "." if mover_is_white else "..."
+                san = board.san(m)
+                best_san = board.san(best_prev) if (best_prev and best_prev in board.legal_moves) else ""
+                board.push(m)
+                cur_info = engine.analyse(board, chess.engine.Limit(time=0.08))
+                cur_cp = cur_info["score"].white().score(mate_score=10000)
+                if prev_cp is not None and cur_cp is not None:
+                    drop = (prev_cp - cur_cp) if mover_is_white else (cur_cp - prev_cp)
+                    if drop >= 120:
+                        swings.append((drop, f"{move_num}{dot} {san}", prev_cp / 100, cur_cp / 100, best_san))
+                prev_cp = cur_cp
+                best_prev = cur_info.get("pv", [None])[0]
+        swings.sort(key=lambda x: x[0], reverse=True)
+        if not swings:
+            return "בדיקת Stockfish לא מצאה נפילת ציון חדה מעל 1.2 רגלים במהלך המשחק."
+        lines = []
+        for _, mv_lbl, before_sc, after_sc, alt_san in swings[:3]:
+            alt_txt = f" (המסע המומלץ היה `{alt_san}`)" if alt_san else ""
+            lines.append(f"- `{mv_lbl}`: הציון זז מ-{before_sc:+.2f} ל-{after_sc:+.2f}{alt_txt}")
+        return "\n".join(lines)
+    except Exception:
+        return ""
+
 col_board_side, col_coach_side = st.columns([1.05, 1.25], gap="large")
 
-eval_data = get_lichess_eval(st.session_state.current_fen)
+eval_data = get_engine_eval(st.session_state.current_fen)
 
 white_bar_pct = 50
 eval_display_str = "0.0"
 formatted_pvs = []
+top_best_uci = ""
 
 if eval_data and "pvs" in eval_data and len(eval_data["pvs"]) > 0:
     top_pv = eval_data["pvs"][0]
+    pv_tokens = top_pv.get("moves", "").split()
+    if pv_tokens:
+        top_best_uci = pv_tokens[0]
     if "cp" in top_pv:
         cp = top_pv["cp"]
         eval_display_str = f"{cp/100:+.2f}"
@@ -553,6 +675,7 @@ with col_board_side:
         fen=st.session_state.current_fen,
         white_pct=white_bar_pct,
         eval_str=eval_display_str,
+        best_move=top_best_uci,
         key=dynamic_board_key,
         height=550
     )
@@ -609,6 +732,7 @@ with col_board_side:
             }
             if not any(g["pgn"] == entry["pgn"] for g in st.session_state.saved_games):
                 st.session_state.saved_games.insert(0, entry)
+                persist_saved_games(st.session_state.saved_games)
             st.success("רשימת המסעים נשמרה! תוכל לנתח אותה עכשיו או לטעון בהמשך.")
     else:
         st.caption("בצע מסעים על הלוח — הרשימה תירשם כאן אוטומטית.")
@@ -629,6 +753,12 @@ with col_board_side:
                 st.session_state.board_sync_nonce += 1
                 st.session_state.fen_box_nonce += 1
                 st.rerun()
+            st.download_button(
+                "⬇️ ייצא משחקים שמורים (JSON)",
+                data=json.dumps(st.session_state.saved_games, ensure_ascii=False, indent=2),
+                file_name="rubinstein_saved_games.json",
+                mime="application/json"
+            )
 
 with col_coach_side:
     st.markdown("""
@@ -785,9 +915,11 @@ with col_coach_side:
 
                 is_followup = len(recent_history) > 0 and bool(clean_q) and not blunder_btn
                 if blunder_btn:
-                    task_instructions = """נתח את רצף המסעים שנשמר (`current_pgn`) ואת העמדה הנוכחית על הלוח, וכתוב דו״ח ברור בעברית הכולל 4 חלקים:
+                    engine_blunders = find_pgn_blunders(st.session_state.current_pgn)
+                    blunder_hint = f"\n\nממצאי מנוע Stockfish על קפיצות הציון החדות במשחק:\n{engine_blunders}\n" if engine_blunders else ""
+                    task_instructions = f"""נתח את רצף המסעים שנשמר ואת העמדה הנוכחית על הלוח, וכתוב דו״ח ברור בעברית הכולל 4 חלקים:{blunder_hint}
 ### 1. היכן הייתה הטעות הגסה (Blunder) ולמה
-זהה מתוך רצף המסעים איזה מסע (או מסעים) היה טעות גסה או שגיאה קריטית, הסבר בדיוק למה הוא הזיק (טקטית או אסטרטגית), ומה היה המסע הנכון לשחק במקומו.
+זהה מתוך רצף המסעים (ובהתבסס על ממצאי המנוע אם סופקו) איזה מסע (או מסעים) היה טעות גסה או שגיאה קריטית, הסבר בדיוק למה הוא הזיק (טקטית או אסטרטגית), ומה היה המסע הנכון לשחק במקומו.
 
 ### 2. החולשות של היריב
 פרט את נקודות התורפה של היריב כרגע (מבנה רגלים, משבצות חלשות, מלך חשוף, כלים לא מוגנים או לא מפותחים).
@@ -837,7 +969,10 @@ with col_coach_side:
 
 {task_instructions}"""
 
-                models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
+                if is_followup:
+                    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"]
+                else:
+                    models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
                 success = False
                 last_err = ""
                 for m_name in models_to_try:
