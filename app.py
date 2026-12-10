@@ -71,15 +71,15 @@ css_styles = """
 @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
-    --bg-canvas: #F4F5F7;
+    --bg-canvas: #F1F5F9;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #EAEDF2;
-    --ink-primary: #11161F;
-    --ink-secondary: #525D70;
+    --bg-subtle: #F8FAFC;
+    --ink-primary: #0F172A;
+    --ink-secondary: #475569;
     --accent-primary: #2563EB;
     --accent-hover: #1D4ED8;
     --accent-emerald: #059669;
-    --border-hairline: #E2E6ED;
+    --border-hairline: #E2E8F0;
 }
 
 html, body, [class*="css"], .stApp {
@@ -89,11 +89,11 @@ html, body, [class*="css"], .stApp {
 }
 
 .block-container {
-    padding-top: 1.1rem !important;
+    padding-top: 1.2rem !important;
     padding-bottom: 3rem !important;
     padding-left: 2rem !important;
     padding-right: 2rem !important;
-    max-width: 1400px !important;
+    max-width: 1380px !important;
 }
 
 [data-testid="stMarkdownContainer"],
@@ -108,7 +108,7 @@ html, body, [class*="css"], .stApp {
     direction: rtl !important;
     text-align: right !important;
     unicode-bidi: isolate !important;
-    line-height: 1.78 !important;
+    line-height: 1.75 !important;
     color: var(--ink-primary) !important;
     max-width: 72ch;
 }
@@ -121,11 +121,11 @@ html, body, [class*="css"], .stApp {
 [data-testid="stMarkdownContainer"] h3 {
     font-family: 'Assistant', sans-serif !important;
     font-weight: 800 !important;
-    font-size: 1.24rem !important;
+    font-size: 1.2rem !important;
     color: var(--ink-primary) !important;
     border-bottom: 1px solid var(--border-hairline);
     padding-bottom: 6px;
-    margin-top: 22px !important;
+    margin-top: 20px !important;
 }
 
 [data-testid="stMarkdownContainer"] code {
@@ -133,75 +133,94 @@ html, body, [class*="css"], .stApp {
     unicode-bidi: embed !important;
     display: inline-block !important;
     font-family: 'JetBrains Mono', monospace !important;
-    background-color: var(--bg-subtle) !important;
-    color: var(--ink-primary) !important;
+    background-color: #EEF2F6 !important;
+    color: #0F172A !important;
     border: 1px solid var(--border-hairline) !important;
     border-radius: 6px !important;
     padding: 1px 7px !important;
-    font-size: 0.86rem !important;
+    font-size: 0.85rem !important;
     margin: 0 3px !important;
 }
 
-.studio-header {
+.studio-hero {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-hairline);
-    border-radius: 14px;
-    padding: 14px 22px;
-    margin-bottom: 20px;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    border-radius: 16px;
+    padding: 18px 26px;
+    margin-bottom: 22px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
     direction: rtl;
+    color: #FFFFFF;
 }
 
 .studio-brand {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
 }
 
 .studio-avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
     object-fit: cover;
-    border: 1px solid var(--border-hairline);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .studio-title {
     font-family: 'Assistant', sans-serif;
-    font-size: 1.45rem;
+    font-size: 1.55rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--ink-primary);
-    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #FFFFFF;
+    line-height: 1.2;
 }
 
 .studio-subtitle {
-    font-size: 0.9rem;
-    color: var(--ink-secondary);
-    margin-top: 2px;
+    font-size: 0.94rem;
+    color: #CBD5E1;
+    margin-top: 3px;
 }
 
 .studio-pill {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 600;
-    color: var(--accent-primary);
-    background: rgba(37, 99, 235, 0.08);
-    border: 1px solid rgba(37, 99, 235, 0.18);
-    padding: 6px 13px;
+    color: #93C5FD;
+    background: rgba(37, 99, 235, 0.18);
+    border: 1px solid rgba(147, 197, 253, 0.28);
+    padding: 7px 14px;
     border-radius: 999px;
     direction: ltr;
+    white-space: nowrap;
+}
+
+[data-testid="stColumn"] {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: 16px !important;
+    padding: 20px 22px !important;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+[data-testid="stColumn"] [data-testid="stColumn"] {
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
 }
 
 .panel-heading {
     font-family: 'Assistant', sans-serif;
-    font-size: 0.95rem;
+    font-size: 1.02rem;
     font-weight: 800;
     color: var(--ink-primary);
-    padding-bottom: 8px;
-    margin-bottom: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
     border-bottom: 1px solid var(--border-hairline);
     display: flex;
     justify-content: space-between;
@@ -211,16 +230,19 @@ html, body, [class*="css"], .stApp {
 
 .panel-meta {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--ink-secondary);
+    background: #F1F5F9;
+    padding: 3px 9px;
+    border-radius: 999px;
     direction: ltr;
 }
 
 [data-testid="stChatMessage"] {
-    background-color: var(--bg-surface) !important;
+    background-color: #F8FAFC !important;
     border: 1px solid var(--border-hairline) !important;
-    border-right: 3px solid var(--accent-primary) !important;
+    border-right: 4px solid var(--accent-primary) !important;
     border-radius: 12px !important;
     padding: 14px 18px !important;
     margin-bottom: 10px !important;
@@ -234,21 +256,16 @@ label, .stTextInput label, .stTextArea label {
     display: block !important;
     font-family: 'Assistant', sans-serif !important;
     font-weight: 700 !important;
-    font-size: 0.94rem !important;
+    font-size: 0.93rem !important;
     color: var(--ink-primary) !important;
     margin-bottom: 6px !important;
 }
 
-input[type="text"] {
-    direction: ltr !important;
-    text-align: left !important;
-    font-family: 'JetBrains Mono', monospace !important;
-    background-color: var(--bg-surface) !important;
-    color: var(--ink-primary) !important;
-    border: 1px solid var(--border-hairline) !important;
-    border-radius: 10px !important;
-    font-size: 0.85rem !important;
-    padding: 10px 12px !important;
+[data-testid="stFileUploaderDropzone"] {
+    background-color: #F8FAFC !important;
+    border: 1px dashed #CBD5E1 !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
 }
 
 textarea {
@@ -256,53 +273,80 @@ textarea {
     text-align: right !important;
     unicode-bidi: plaintext !important;
     font-family: 'Assistant', sans-serif !important;
-    font-size: 1.01rem !important;
+    font-size: 1rem !important;
     line-height: 1.6 !important;
-    background-color: var(--bg-surface) !important;
+    background-color: #F8FAFC !important;
     color: var(--ink-primary) !important;
-    border: 1px solid var(--border-hairline) !important;
-    border-radius: 10px !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 12px !important;
     padding: 12px 14px !important;
     box-shadow: none !important;
 }
 
 textarea:focus {
+    background-color: #FFFFFF !important;
     border-color: var(--accent-primary) !important;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
 
-div.stButton > button, div.stDownloadButton > button {
-    background-color: var(--ink-primary) !important;
+div.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
     color: #FFFFFF !important;
+    border: none !important;
     border-radius: 10px !important;
-    border: 1px solid var(--ink-primary) !important;
     width: 100% !important;
-    padding: 0.68rem 1.15rem !important;
+    padding: 0.72rem 1.2rem !important;
     margin-top: 6px !important;
-    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+div.stButton > button[kind="primary"] p {
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    font-size: 0.98rem !important;
+}
+
+div.stButton > button[kind="primary"]:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.34) !important;
+}
+
+div.stButton > button[kind="secondary"], div.stDownloadButton > button {
+    background-color: #F8FAFC !important;
+    color: var(--ink-primary) !important;
+    border: 1px solid #CBD5E1 !important;
+    border-radius: 10px !important;
+    width: 100% !important;
+    padding: 0.62rem 1rem !important;
+    margin-top: 6px !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease !important;
     box-shadow: none !important;
 }
 
-div.stButton > button p, div.stDownloadButton > button p {
-    color: #FFFFFF !important;
+div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {
+    color: var(--ink-primary) !important;
     font-family: 'Assistant', sans-serif !important;
     font-weight: 700 !important;
-    font-size: 0.97rem !important;
+    font-size: 0.93rem !important;
     text-align: center !important;
     margin: 0 !important;
 }
 
-div.stButton > button:hover, div.stDownloadButton > button:hover {
-    background-color: var(--accent-primary) !important;
+div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {
+    background-color: #EFF6FF !important;
     border-color: var(--accent-primary) !important;
-    transform: translateY(-1px) !important;
+}
+
+div.stButton > button[kind="secondary"]:hover p {
+    color: var(--accent-primary) !important;
 }
 
 .pv-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--bg-surface);
+    background: #F8FAFC;
     border: 1px solid var(--border-hairline);
     border-radius: 10px;
     padding: 9px 12px;
@@ -314,9 +358,9 @@ div.stButton > button:hover, div.stDownloadButton > button:hover {
 }
 
 .score-badge {
-    background-color: var(--bg-subtle);
+    background-color: #E2E8F0;
     color: var(--ink-primary);
-    border-radius: 6px;
+    border-radius: 7px;
     padding: 3px 9px;
     font-weight: 700;
     font-size: 0.8rem;
@@ -327,7 +371,7 @@ div.stButton > button:hover, div.stDownloadButton > button:hover {
 .score-badge-top {
     background-color: var(--accent-emerald);
     color: #FFFFFF;
-    border-radius: 6px;
+    border-radius: 7px;
     padding: 3px 9px;
     font-weight: 700;
     font-size: 0.8rem;
@@ -339,31 +383,21 @@ div.stButton > button:hover, div.stDownloadButton > button:hover {
 @media (max-width: 768px) {
     html, body, .stApp { overflow-x: hidden !important; }
     .block-container { padding-left: 0.75rem !important; padding-right: 0.75rem !important; padding-top: 0.6rem !important; padding-bottom: 2rem !important; }
-    .studio-header { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; margin-bottom: 14px; }
+    .studio-hero { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px; margin-bottom: 14px; }
     .studio-title { font-size: 1.25rem; }
     .studio-subtitle { font-size: 0.84rem; }
-    .panel-heading { font-size: 0.9rem; margin-bottom: 10px; }
+    [data-testid="stColumn"] { padding: 14px 14px !important; }
+    .panel-heading { font-size: 0.92rem; margin-bottom: 10px; }
     .pv-row { font-size: 0.78rem; padding: 8px 10px; }
     [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 0.96rem !important; line-height: 1.72 !important; }
-    div.stButton > button, div.stDownloadButton > button { padding: 0.65rem 1rem !important; }
 }
 </style>
 """
 st.markdown(css_styles, unsafe_allow_html=True)
 
 avatar_html = f'<img class="studio-avatar" src="data:image/png;base64,{hero_b64}" alt="Rubinstein" />' if hero_b64 else ''
-st.markdown(f"""
-<div class="studio-header">
-    <div class="studio-brand">
-        {avatar_html}
-        <div>
-            <div class="studio-title">רובינשטיין — מאמן השחמט האישי</div>
-            <div class="studio-subtitle">ניתוח עמדות בזמן אמת, איתור טעויות גסות ובניית תוכניות משחק</div>
-        </div>
-    </div>
-    <div class="studio-pill">Stockfish + Gemini</div>
-</div>
-""", unsafe_allow_html=True)
+header_html = f'<div class="studio-hero"><div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין — מאמן השחמט האישי</div><div class="studio-subtitle">ניתוח עמדות בזמן אמת, איתור טעויות גסות ובניית תוכניות משחק</div></div></div><div class="studio-pill">Stockfish + Gemini</div></div>'
+st.markdown(header_html, unsafe_allow_html=True)
 
 START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 if "current_fen" not in st.session_state:
@@ -687,7 +721,7 @@ with col_board_side:
         active_ply=st.session_state.loaded_game_ply,
         sync_nonce=st.session_state.board_sync_nonce,
         key=dynamic_board_key,
-        height=580
+        height=620
     )
 
     if isinstance(board_state, dict) and "fen" in board_state:
@@ -888,7 +922,7 @@ with col_coach_side:
 
     col_btn_send, col_btn_blunder = st.columns([1, 1], gap="small")
     with col_btn_send:
-        send_btn = st.button("שלח למאמן / נתח עמדה")
+        send_btn = st.button("שלח למאמן / נתח עמדה", type="primary")
     with col_btn_blunder:
         blunder_btn = st.button("🔍 נתח טעויות גסות וחולשות היריב")
 

@@ -28,7 +28,8 @@
       width: min(430px, calc(100vw - 48px));
       border-radius: 12px;
       overflow: hidden;
-      border: 1px solid #CBD5E1;
+      border: 2px solid #0F172A;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
     }
     #myBoard {
       width: 100%;
@@ -36,12 +37,12 @@
       -webkit-user-select: none;
     }
     #myBoard .white-1e1d7 {
-      background-color: #ECEFF4 !important;
-      color: #64748B !important;
+      background-color: #F0ECE1 !important;
+      color: #475569 !important;
     }
     #myBoard .black-3c85d {
-      background-color: #64748B !important;
-      color: #ECEFF4 !important;
+      background-color: #4A607A !important;
+      color: #F0ECE1 !important;
     }
     #arrowOverlay {
       position: absolute;
@@ -534,7 +535,7 @@
     };
 
     function syncHeight() {
-      var h = Math.max(430, document.body.scrollHeight + 14);
+      var h = Math.max(460, document.body.scrollHeight + 28);
       setFrameHeight(h);
     }
 
