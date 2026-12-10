@@ -9,7 +9,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
   <style>
     body {
-      background: #FFFFFF;
+      background: transparent;
       margin: 0;
       padding: 6px 0;
       display: flex;
@@ -20,18 +20,29 @@
     .board-stage {
       display: flex;
       align-items: stretch;
-      gap: 12px;
+      gap: 10px;
       direction: ltr;
     }
     .board-wrap {
       position: relative;
       width: min(430px, calc(100vw - 48px));
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(26, 36, 48, 0.12);
+      border: 2px solid #1A2430;
     }
     #myBoard {
       width: 100%;
-      border: 1px solid #1A2430;
       user-select: none;
       -webkit-user-select: none;
+    }
+    #myBoard .white-1e1d7 {
+      background-color: #F2EDE2 !important;
+      color: #5C6F84 !important;
+    }
+    #myBoard .black-3c85d {
+      background-color: #5C6F84 !important;
+      color: #F2EDE2 !important;
     }
     #arrowOverlay {
       position: absolute;
@@ -46,9 +57,11 @@
       display: none;
       gap: 8px;
       margin-top: 8px;
-      padding: 6px 10px;
-      background: #F6F3EC;
-      border: 1px solid #1A2430;
+      padding: 8px 12px;
+      background: #FFFFFF;
+      border: 1px solid rgba(26, 36, 48, 0.2);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(26, 36, 48, 0.08);
       align-items: center;
       justify-content: center;
       direction: rtl;
@@ -58,17 +71,19 @@
       background: #1A2430;
       color: #FFFFFF;
       border: none;
-      padding: 5px 12px;
-      font-size: 1.05rem;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 1rem;
       cursor: pointer;
       font-family: 'Assistant', sans-serif;
       font-weight: 700;
+      transition: background 0.15s ease;
     }
     .promo-btn:hover { background: #E14658; }
     .square-55d63 { position: relative; }
     .selected-sq {
       box-shadow: inset 0 0 0 3px #E14658 !important;
-      background-color: rgba(225, 70, 88, 0.22) !important;
+      background-color: rgba(225, 70, 88, 0.28) !important;
     }
     .legal-dot::after {
       content: "";
@@ -79,7 +94,7 @@
       height: 28%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: rgba(26, 36, 48, 0.38);
+      background: rgba(26, 36, 48, 0.36);
       pointer-events: none;
       z-index: 5;
     }
@@ -92,19 +107,21 @@
       height: 82%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      border: 4px solid rgba(225, 70, 88, 0.72);
+      border: 4px solid rgba(225, 70, 88, 0.78);
       box-sizing: border-box;
       pointer-events: none;
       z-index: 5;
     }
     .eval-bar-wrap {
-      width: 24px;
-      border: 1px solid #1A2430;
+      width: 22px;
+      border: 2px solid #1A2430;
+      border-radius: 6px;
       display: flex;
       flex-direction: column;
       background: #1A2430;
       position: relative;
       overflow: hidden;
+      box-shadow: 0 4px 12px rgba(26, 36, 48, 0.08);
     }
     .eval-white-fill {
       background: #F6F3EC;
@@ -119,13 +136,15 @@
     .eval-badge {
       margin-top: 8px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #1A2430;
-      background: #F6F3EC;
-      border: 1px solid #1A2430;
-      padding: 4px 10px;
+      background: #FFFFFF;
+      border: 1px solid rgba(26, 36, 48, 0.2);
+      border-radius: 999px;
+      padding: 4px 14px;
       direction: ltr;
+      box-shadow: 0 2px 6px rgba(26, 36, 48, 0.05);
     }
     .controls-row {
       display: flex;
@@ -139,51 +158,58 @@
       background: #1A2430;
       color: #FFFFFF;
       border: 1px solid #1A2430;
+      border-radius: 7px;
       padding: 8px 6px;
       font-family: 'Assistant', sans-serif;
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .nav-btn-sm {
-      flex: 0 0 40px;
+      flex: 0 0 42px;
       font-family: 'JetBrains Mono', monospace;
     }
     .nav-btn:hover:not(:disabled) {
       background: #E14658;
       border-color: #E14658;
+      transform: translateY(-1px);
     }
     .nav-btn:disabled {
-      opacity: 0.35;
+      opacity: 0.32;
       cursor: not-allowed;
     }
     .moves-panel {
       width: min(430px, calc(100vw - 48px));
       margin-top: 8px;
-      border: 1px solid rgba(26, 36, 48, 0.25);
-      background: #FAF8F5;
-      padding: 6px 8px;
-      max-height: 112px;
+      border: 1px solid rgba(26, 36, 48, 0.16);
+      border-radius: 8px;
+      background: #FFFFFF;
+      padding: 7px 9px;
+      max-height: 108px;
       overflow-y: auto;
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
       direction: ltr;
       box-sizing: border-box;
+      box-shadow: 0 2px 8px rgba(26, 36, 48, 0.04);
     }
     .move-chip {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      padding: 3px 7px;
-      border: 1px solid rgba(26, 36, 48, 0.18);
-      background: #FFFFFF;
+      font-size: 0.77rem;
+      padding: 3px 8px;
+      border: 1px solid rgba(26, 36, 48, 0.15);
+      background: #FAF8F5;
       color: #1A2430;
       cursor: pointer;
-      border-radius: 2px;
+      border-radius: 5px;
+      transition: all 0.12s ease;
     }
     .move-chip:hover {
       border-color: #E14658;
       color: #E14658;
+      background: #FFFFFF;
     }
     .move-chip.active-move {
       background: #E14658;
@@ -194,9 +220,9 @@
     @media (max-width: 520px) {
       .board-stage { gap: 8px; }
       .eval-bar-wrap { width: 16px; }
-      .nav-btn { padding: 10px 4px; font-size: 0.82rem; }
-      .nav-btn-sm { flex: 0 0 34px; }
-      .eval-badge { font-size: 0.78rem; padding: 4px 8px; }
+      .nav-btn { padding: 9px 4px; font-size: 0.82rem; }
+      .nav-btn-sm { flex: 0 0 36px; }
+      .eval-badge { font-size: 0.76rem; padding: 4px 10px; }
     }
   </style>
 </head>
@@ -220,9 +246,9 @@
   </div>
   <div class="controls-row">
     <button type="button" class="nav-btn nav-btn-sm" id="btnStart" title="תחילת משחק (Home)">|&lt;</button>
-    <button type="button" class="nav-btn" id="btnBack" title="חץ שמאלה במקלדת">אחורה</button>
-    <button type="button" class="nav-btn" id="btnFlip">הפוך ⇅</button>
-    <button type="button" class="nav-btn" id="btnForward" title="חץ ימינה במקלדת">קדימה</button>
+    <button type="button" class="nav-btn nav-btn-sm" id="btnBack" title="מסע אחורה (חץ שמאלה)">&#8592;</button>
+    <button type="button" class="nav-btn" id="btnFlip">הפוך לוח ⇅</button>
+    <button type="button" class="nav-btn nav-btn-sm" id="btnForward" title="מסע קדימה (חץ ימינה)">&#8594;</button>
     <button type="button" class="nav-btn nav-btn-sm" id="btnEnd" title="סוף משחק (End)">&gt;|</button>
   </div>
   <div class="moves-panel" id="movesPanel"></div>
@@ -254,6 +280,7 @@
     var currentBestMove = '';
     var pendingPromotion = null;
     var lastPgnKey = "";
+    var lastSyncNonce = -1;
 
     function sqToCenter(sq) {
       var fileIdx = sq.charCodeAt(0) - 97;
@@ -597,7 +624,11 @@
           return;
         }
       }
-      if (args.fen && args.fen !== game.fen()) {
+      var syncChanged = (typeof args.sync_nonce === "number" && args.sync_nonce !== lastSyncNonce);
+      if (syncChanged) {
+        lastSyncNonce = args.sync_nonce;
+      }
+      if (syncChanged && args.fen && args.fen !== game.fen()) {
         selectedSquare = null;
         pendingPromotion = null;
         document.getElementById('promoBar').classList.remove('active');

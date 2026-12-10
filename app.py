@@ -76,6 +76,7 @@ css_styles = """
     --ink-navy: #1A2430;
     --ink-muted: #5A6572;
     --accent-coral: #E14658;
+    --border-soft: rgba(26, 36, 48, 0.14);
 }
 
 html, body, [class*="css"], .stApp {
@@ -85,10 +86,10 @@ html, body, [class*="css"], .stApp {
 }
 
 .block-container {
-    padding-top: 1.5rem !important;
+    padding-top: 1.2rem !important;
     padding-bottom: 3rem !important;
-    padding-left: 2.5rem !important;
-    padding-right: 2.5rem !important;
+    padding-left: 2.2rem !important;
+    padding-right: 2.2rem !important;
     max-width: 1440px !important;
 }
 
@@ -104,23 +105,23 @@ html, body, [class*="css"], .stApp {
     direction: rtl !important;
     text-align: right !important;
     unicode-bidi: isolate !important;
-    line-height: 1.9 !important;
+    line-height: 1.85 !important;
     color: var(--ink-navy) !important;
 }
 
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li {
-    font-size: 1.08rem !important;
+    font-size: 1.04rem !important;
 }
 
 [data-testid="stMarkdownContainer"] h3 {
     font-family: 'Frank Ruhl Libre', serif !important;
     font-weight: 700 !important;
-    font-size: 1.5rem !important;
+    font-size: 1.38rem !important;
     color: var(--ink-navy) !important;
-    border-bottom: 1px solid rgba(26, 36, 48, 0.25);
-    padding-bottom: 6px;
-    margin-top: 24px !important;
+    border-bottom: 2px solid rgba(225, 70, 88, 0.28);
+    padding-bottom: 5px;
+    margin-top: 20px !important;
 }
 
 [data-testid="stMarkdownContainer"] code {
@@ -128,11 +129,12 @@ html, body, [class*="css"], .stApp {
     unicode-bidi: embed !important;
     display: inline-block !important;
     font-family: 'JetBrains Mono', monospace !important;
-    background-color: #EDE8DC !important;
+    background-color: #EFEAE0 !important;
     color: #1A2430 !important;
-    border: 1px solid rgba(26, 36, 48, 0.2) !important;
-    padding: 1px 8px !important;
-    font-size: 0.9rem !important;
+    border: 1px solid rgba(26, 36, 48, 0.16) !important;
+    border-radius: 5px !important;
+    padding: 1px 7px !important;
+    font-size: 0.88rem !important;
     margin: 0 3px !important;
 }
 
@@ -140,87 +142,106 @@ html, body, [class*="css"], .stApp {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-top: 1px solid var(--ink-navy);
-    border-bottom: 1px solid var(--ink-navy);
-    padding: 14px 0;
-    margin-bottom: 24px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 12px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(26, 36, 48, 0.05);
     direction: rtl;
 }
 
 .maison-logo {
     font-family: 'Frank Ruhl Libre', serif;
-    font-size: 1.85rem;
+    font-size: 1.7rem;
     font-weight: 900;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
     color: var(--ink-navy);
 }
 
 .maison-meta {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.8rem;
-    letter-spacing: 1.5px;
-    color: var(--ink-muted);
+    font-size: 0.76rem;
+    letter-spacing: 1.2px;
+    color: #FFFFFF;
+    background: var(--ink-navy);
+    padding: 5px 12px;
+    border-radius: 999px;
 }
 
 .editorial-hero {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    border: 1px solid var(--ink-navy);
+    grid-template-columns: 1.25fr 0.75fr;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    overflow: hidden;
     background-color: #FFFFFF;
-    margin-bottom: 30px;
+    box-shadow: 0 6px 20px rgba(26, 36, 48, 0.06);
+    margin-bottom: 22px;
     direction: rtl;
 }
 
 .hero-text-pane {
-    padding: 36px 40px;
+    padding: 24px 32px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    border-left: 1px solid var(--ink-navy);
+    border-left: 1px solid var(--border-soft);
 }
 
 .hero-kicker {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.78rem;
-    letter-spacing: 2px;
+    font-size: 0.75rem;
+    letter-spacing: 1.8px;
     color: var(--accent-coral);
-    margin-bottom: 10px;
-    font-weight: 600;
+    margin-bottom: 6px;
+    font-weight: 700;
 }
 
 .hero-headline {
     font-family: 'Frank Ruhl Libre', serif;
-    font-size: 2.6rem;
+    font-size: 2.15rem;
     font-weight: 900;
     line-height: 1.15;
     color: var(--ink-navy);
-    margin: 0 0 14px 0;
+    margin: 0 0 10px 0;
 }
 
 .hero-desc {
-    font-size: 1.08rem;
+    font-size: 1.02rem;
     color: var(--ink-muted);
-    line-height: 1.7;
+    line-height: 1.6;
 }
 
 .hero-art-pane img {
     width: 100%;
     height: 100%;
+    max-height: 210px;
     object-fit: cover;
     display: block;
 }
 
 .section-tag {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.78rem;
-    letter-spacing: 1.2px;
+    font-size: 0.76rem;
+    letter-spacing: 1px;
     color: var(--ink-muted);
-    border-bottom: 1px solid rgba(26,36,48,0.15);
-    padding-bottom: 8px;
-    margin-bottom: 16px;
+    border-bottom: 2px solid rgba(26, 36, 48, 0.1);
+    padding-bottom: 7px;
+    margin-bottom: 14px;
     display: flex;
     justify-content: space-between;
     direction: rtl;
+}
+
+[data-testid="stChatMessage"] {
+    background-color: #FFFFFF !important;
+    border: 1px solid var(--border-soft) !important;
+    border-right: 4px solid var(--accent-coral) !important;
+    border-radius: 10px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 10px !important;
+    box-shadow: 0 3px 10px rgba(26, 36, 48, 0.04) !important;
 }
 
 label, .stTextInput label, .stTextArea label {
@@ -230,7 +251,7 @@ label, .stTextInput label, .stTextArea label {
     display: block !important;
     font-family: 'Assistant', sans-serif !important;
     font-weight: 700 !important;
-    font-size: 0.98rem !important;
+    font-size: 0.96rem !important;
     color: var(--ink-navy) !important;
     margin-bottom: 6px !important;
 }
@@ -239,10 +260,10 @@ input[type="text"] {
     direction: ltr !important;
     text-align: left !important;
     font-family: 'JetBrains Mono', monospace !important;
-    background-color: #FAF8F5 !important;
+    background-color: #FFFFFF !important;
     color: var(--ink-navy) !important;
-    border: 1px solid var(--ink-navy) !important;
-    border-radius: 0px !important;
+    border: 1px solid var(--border-soft) !important;
+    border-radius: 8px !important;
     font-size: 0.85rem !important;
     padding: 10px 12px !important;
 }
@@ -252,57 +273,70 @@ textarea {
     text-align: right !important;
     unicode-bidi: plaintext !important;
     font-family: 'Assistant', sans-serif !important;
-    font-size: 1.06rem !important;
-    line-height: 1.65 !important;
+    font-size: 1.03rem !important;
+    line-height: 1.6 !important;
     background-color: #FFFFFF !important;
     color: var(--ink-navy) !important;
-    border: 1px solid var(--ink-navy) !important;
-    border-radius: 0px !important;
-    padding: 14px !important;
+    border: 1px solid rgba(26, 36, 48, 0.22) !important;
+    border-radius: 8px !important;
+    padding: 12px 14px !important;
+    box-shadow: inset 0 1px 3px rgba(26, 36, 48, 0.04) !important;
 }
 
-div.stButton > button {
+textarea:focus {
+    border-color: var(--accent-coral) !important;
+    box-shadow: 0 0 0 2px rgba(225, 70, 88, 0.15) !important;
+}
+
+div.stButton > button, div.stDownloadButton > button {
     background-color: #1A2430 !important;
     color: #FFFFFF !important;
-    border-radius: 0px !important;
+    border-radius: 8px !important;
     border: 1px solid #1A2430 !important;
     width: 100% !important;
-    padding: 0.85rem 1.5rem !important;
-    margin-top: 8px !important;
-    transition: all 0.2s ease !important;
+    padding: 0.72rem 1.2rem !important;
+    margin-top: 6px !important;
+    transition: all 0.18s ease !important;
+    box-shadow: 0 2px 6px rgba(26, 36, 48, 0.1) !important;
 }
 
-div.stButton > button p {
+div.stButton > button p, div.stDownloadButton > button p {
     color: #FFFFFF !important;
     font-family: 'Assistant', sans-serif !important;
     font-weight: 700 !important;
-    font-size: 1.08rem !important;
+    font-size: 1rem !important;
     text-align: center !important;
     margin: 0 !important;
 }
 
-div.stButton > button:hover {
+div.stButton > button:hover, div.stDownloadButton > button:hover {
     background-color: var(--accent-coral) !important;
     border-color: var(--accent-coral) !important;
+    transform: translateY(-1px) !important;
 }
 
 .pv-editorial {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(26, 36, 48, 0.15);
-    padding: 10px 4px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 6px;
     direction: ltr;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
+    box-shadow: 0 2px 6px rgba(26, 36, 48, 0.03);
 }
 
 .score-tag {
     background-color: var(--ink-navy);
     color: #F6F3EC;
+    border-radius: 5px;
     padding: 3px 9px;
     font-weight: 600;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     min-width: 56px;
     text-align: center;
 }
@@ -310,9 +344,10 @@ div.stButton > button:hover {
 .score-tag-coral {
     background-color: var(--accent-coral);
     color: #FFFFFF;
+    border-radius: 5px;
     padding: 3px 9px;
     font-weight: 600;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     min-width: 56px;
     text-align: center;
 }
@@ -321,18 +356,18 @@ div.stButton > button:hover {
 @media (max-width: 768px) {
     html, body, .stApp { overflow-x: hidden !important; }
     .block-container { padding-left: 0.75rem !important; padding-right: 0.75rem !important; padding-top: 0.6rem !important; padding-bottom: 2rem !important; }
-    .maison-topbar { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 0; margin-bottom: 14px; }
-    .maison-logo { font-size: 1.35rem; }
-    .maison-meta { font-size: 0.7rem; }
-    .editorial-hero { grid-template-columns: 1fr; margin-bottom: 18px; }
-    .hero-text-pane { padding: 18px 16px; border-left: none; border-bottom: 1px solid var(--ink-navy); }
-    .hero-headline { font-size: 1.6rem; margin-bottom: 8px; }
-    .hero-desc { font-size: 0.96rem; line-height: 1.55; }
-    .hero-art-pane { max-height: 180px; overflow: hidden; }
+    .maison-topbar { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 14px; margin-bottom: 12px; }
+    .maison-logo { font-size: 1.3rem; }
+    .maison-meta { font-size: 0.68rem; }
+    .editorial-hero { grid-template-columns: 1fr; margin-bottom: 16px; }
+    .hero-text-pane { padding: 16px; border-left: none; border-bottom: 1px solid var(--border-soft); }
+    .hero-headline { font-size: 1.55rem; margin-bottom: 6px; }
+    .hero-desc { font-size: 0.94rem; line-height: 1.5; }
+    .hero-art-pane { max-height: 160px; overflow: hidden; }
     .section-tag { font-size: 0.72rem; margin-bottom: 10px; }
-    .pv-editorial { font-size: 0.8rem; padding: 8px 2px; gap: 8px; }
-    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 1rem !important; line-height: 1.75 !important; }
-    div.stButton > button { padding: 0.7rem 1rem !important; }
+    .pv-editorial { font-size: 0.8rem; padding: 8px 10px; gap: 8px; }
+    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 0.98rem !important; line-height: 1.75 !important; }
+    div.stButton > button, div.stDownloadButton > button { padding: 0.68rem 1rem !important; }
 }
 </style>
 """
@@ -679,6 +714,7 @@ with col_board_side:
         best_move=top_best_uci,
         pgn_positions=pgn_pos_payload,
         active_ply=st.session_state.loaded_game_ply,
+        sync_nonce=st.session_state.board_sync_nonce,
         key=dynamic_board_key,
         height=580
     )
