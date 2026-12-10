@@ -671,13 +671,16 @@ with col_board_side:
     """, unsafe_allow_html=True)
 
     dynamic_board_key = f"rubinstein_board_{st.session_state.board_sync_nonce}"
+    pgn_pos_payload = [{"fen": f, "label": lbl} for f, lbl in st.session_state.loaded_game_fens] if st.session_state.loaded_game_fens else []
     board_state = board_component(
         fen=st.session_state.current_fen,
         white_pct=white_bar_pct,
         eval_str=eval_display_str,
         best_move=top_best_uci,
+        pgn_positions=pgn_pos_payload,
+        active_ply=st.session_state.loaded_game_ply,
         key=dynamic_board_key,
-        height=550
+        height=580
     )
 
     if isinstance(board_state, dict) and "fen" in board_state:
@@ -686,6 +689,8 @@ with col_board_side:
             st.session_state.current_fen = new_board_fen
             st.session_state.fen_error_msg = ""
             st.session_state.current_pgn = board_state.get("pgn", "")
+            if isinstance(board_state.get("ply"), int) and st.session_state.loaded_game_fens:
+                st.session_state.loaded_game_ply = max(0, min(len(st.session_state.loaded_game_fens) - 1, board_state["ply"]))
             st.session_state.fen_box_nonce += 1
             st.rerun()
 
@@ -1058,6 +1063,27 @@ components.html("""
   attachAll();
   const obs = new MutationObserver(attachAll);
   obs.observe(doc.body, { childList: true, subtree: true });
+
+  if (!doc.dataset.rubinsteinArrowsBound) {
+    doc.dataset.rubinsteinArrowsBound = '1';
+    doc.addEventListener('keydown', function(e) {
+      const tag = (doc.activeElement && doc.activeElement.tagName) ? doc.activeElement.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      let action = null;
+      if (e.key === 'ArrowLeft') action = 'back';
+      else if (e.key === 'ArrowRight') action = 'forward';
+      else if (e.key === 'Home') action = 'start';
+      else if (e.key === 'End') action = 'end';
+      if (action) {
+        e.preventDefault();
+        doc.querySelectorAll('iframe').forEach(function(fr) {
+          try {
+            fr.contentWindow.postMessage({ type: 'rubinstein:nav', action: action }, '*');
+          } catch (err) {}
+        });
+      }
+    });
+  }
 })();
 </script>
 """, height=0)

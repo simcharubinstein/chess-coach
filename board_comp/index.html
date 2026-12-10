@@ -65,9 +65,7 @@
       font-weight: 700;
     }
     .promo-btn:hover { background: #E14658; }
-    .square-55d63 {
-      position: relative;
-    }
+    .square-55d63 { position: relative; }
     .selected-sq {
       box-shadow: inset 0 0 0 3px #E14658 !important;
       background-color: rgba(225, 70, 88, 0.22) !important;
@@ -131,27 +129,25 @@
     }
     .controls-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       width: min(430px, calc(100vw - 48px));
       margin-top: 10px;
       direction: ltr;
-    }
-    @media (max-width: 520px) {
-      .board-stage { gap: 8px; }
-      .eval-bar-wrap { width: 16px; }
-      .nav-btn { padding: 10px 6px; font-size: 0.85rem; }
-      .eval-badge { font-size: 0.78rem; padding: 4px 8px; }
     }
     .nav-btn {
       flex: 1;
       background: #1A2430;
       color: #FFFFFF;
       border: 1px solid #1A2430;
-      padding: 8px 10px;
+      padding: 8px 6px;
       font-family: 'Assistant', sans-serif;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       cursor: pointer;
+    }
+    .nav-btn-sm {
+      flex: 0 0 40px;
+      font-family: 'JetBrains Mono', monospace;
     }
     .nav-btn:hover:not(:disabled) {
       background: #E14658;
@@ -160,6 +156,47 @@
     .nav-btn:disabled {
       opacity: 0.35;
       cursor: not-allowed;
+    }
+    .moves-panel {
+      width: min(430px, calc(100vw - 48px));
+      margin-top: 8px;
+      border: 1px solid rgba(26, 36, 48, 0.25);
+      background: #FAF8F5;
+      padding: 6px 8px;
+      max-height: 112px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      direction: ltr;
+      box-sizing: border-box;
+    }
+    .move-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 3px 7px;
+      border: 1px solid rgba(26, 36, 48, 0.18);
+      background: #FFFFFF;
+      color: #1A2430;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .move-chip:hover {
+      border-color: #E14658;
+      color: #E14658;
+    }
+    .move-chip.active-move {
+      background: #E14658;
+      border-color: #E14658;
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    @media (max-width: 520px) {
+      .board-stage { gap: 8px; }
+      .eval-bar-wrap { width: 16px; }
+      .nav-btn { padding: 10px 4px; font-size: 0.82rem; }
+      .nav-btn-sm { flex: 0 0 34px; }
+      .eval-badge { font-size: 0.78rem; padding: 4px 8px; }
     }
   </style>
 </head>
@@ -182,10 +219,13 @@
     <button type="button" class="promo-btn" data-piece="n">♘ פרש</button>
   </div>
   <div class="controls-row">
-    <button type="button" class="nav-btn" id="btnForward">מסע קדימה</button>
-    <button type="button" class="nav-btn" id="btnFlip">הפוך לוח ⇅</button>
-    <button type="button" class="nav-btn" id="btnBack">מסע אחורה</button>
+    <button type="button" class="nav-btn nav-btn-sm" id="btnStart" title="תחילת משחק (Home)">|&lt;</button>
+    <button type="button" class="nav-btn" id="btnBack" title="חץ שמאלה במקלדת">אחורה</button>
+    <button type="button" class="nav-btn" id="btnFlip">הפוך ⇅</button>
+    <button type="button" class="nav-btn" id="btnForward" title="חץ ימינה במקלדת">קדימה</button>
+    <button type="button" class="nav-btn nav-btn-sm" id="btnEnd" title="סוף משחק (End)">&gt;|</button>
   </div>
+  <div class="moves-panel" id="movesPanel"></div>
   <div class="eval-badge" id="evalLabel">EVAL: 0.0</div>
 
   <script>
@@ -201,18 +241,19 @@
     }
 
     function setFrameHeight(h) {
-      postMsg("streamlit:setFrameHeight", { height: h || 550 });
+      postMsg("streamlit:setFrameHeight", { height: h || 580 });
     }
 
     var START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
     var game = new Chess(START_FEN);
     var board = null;
-    var historyStack = [START_FEN];
+    var historyStack = [{ fen: START_FEN, label: "Start" }];
     var historyIndex = 0;
     var selectedSquare = null;
     var currentOrientation = 'white';
     var currentBestMove = '';
     var pendingPromotion = null;
+    var lastPgnKey = "";
 
     function sqToCenter(sq) {
       var fileIdx = sq.charCodeAt(0) - 97;
@@ -260,6 +301,80 @@
       }
     }
 
+    function buildPgnStringUpTo(idx) {
+      var parts = [];
+      for (var i = 1; i <= idx; i++) {
+        if (historyStack[i] && historyStack[i].label) {
+          parts.push(historyStack[i].label);
+        }
+      }
+      return parts.join(" ");
+    }
+
+    function renderMovesPanel() {
+      var panel = document.getElementById("movesPanel");
+      if (!panel) return;
+      panel.innerHTML = "";
+      for (var i = 0; i < historyStack.length; i++) {
+        (function(idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "move-chip" + (idx === historyIndex ? " active-move" : "");
+          btn.textContent = historyStack[idx].label || ("#" + idx);
+          btn.addEventListener("click", function() {
+            jumpToIndex(idx);
+          });
+          panel.appendChild(btn);
+        })(i);
+      }
+      var activeEl = panel.querySelector(".active-move");
+      if (activeEl) {
+        activeEl.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
+
+    function updateNavButtons() {
+      var backBtn = document.getElementById("btnBack");
+      var startBtn = document.getElementById("btnStart");
+      var fwdBtn = document.getElementById("btnForward");
+      var endBtn = document.getElementById("btnEnd");
+      if (backBtn) backBtn.disabled = (historyIndex <= 0);
+      if (startBtn) startBtn.disabled = (historyIndex <= 0);
+      if (fwdBtn) fwdBtn.disabled = (historyIndex >= historyStack.length - 1);
+      if (endBtn) endBtn.disabled = (historyIndex >= historyStack.length - 1);
+      renderMovesPanel();
+    }
+
+    function jumpToIndex(idx) {
+      if (idx < 0 || idx >= historyStack.length) return;
+      historyIndex = idx;
+      var targetFen = historyStack[historyIndex].fen;
+      var nextGame = new Chess();
+      if (nextGame.load(targetFen)) {
+        game = nextGame;
+        selectedSquare = null;
+        clearHighlights();
+        if (board) board.position(game.fen(), false);
+        updateNavButtons();
+        sendValueToStreamlit({
+          fen: game.fen(),
+          pgn: buildPgnStringUpTo(historyIndex),
+          ply: historyIndex
+        });
+      }
+    }
+
+    function pushHistoryEntry(fenStr, labelStr) {
+      if (historyStack[historyIndex] && historyStack[historyIndex].fen === fenStr) {
+        updateNavButtons();
+        return;
+      }
+      historyStack = historyStack.slice(0, historyIndex + 1);
+      historyStack.push({ fen: fenStr, label: labelStr });
+      historyIndex = historyStack.length - 1;
+      updateNavButtons();
+    }
+
     function isPromotionMove(fromSq, toSq) {
       var p = game.get(fromSq);
       if (!p || p.type !== 'p') return false;
@@ -267,7 +382,18 @@
       return (p.color === 'w' && rank === '8') || (p.color === 'b' && rank === '1');
     }
 
+    function makeMoveLabel(beforeFen, san) {
+      try {
+        var tmp = new Chess(beforeFen);
+        var num = tmp.fullmove_number || 1;
+        return (tmp.turn() === 'w') ? (num + "." + san) : (num + "..." + san);
+      } catch (e) {
+        return san;
+      }
+    }
+
     function finishMove(fromSq, toSq, promoPiece) {
+      var beforeFen = game.fen();
       var move = game.move({
         from: fromSq,
         to: toSq,
@@ -279,10 +405,12 @@
       document.getElementById('promoBar').classList.remove('active');
       clearHighlights();
       if (board) board.position(game.fen(), false);
-      pushHistoryFen(game.fen());
+      var lbl = makeMoveLabel(beforeFen, move.san);
+      pushHistoryEntry(game.fen(), lbl);
       sendValueToStreamlit({
         fen: game.fen(),
-        pgn: game.pgn()
+        pgn: buildPgnStringUpTo(historyIndex),
+        ply: historyIndex
       });
       return true;
     }
@@ -300,22 +428,6 @@
       return finishMove(fromSq, toSq, 'q');
     }
 
-    function updateNavButtons() {
-      var backBtn = document.getElementById("btnBack");
-      var fwdBtn = document.getElementById("btnForward");
-      if (backBtn) backBtn.disabled = (historyIndex <= 0);
-      if (fwdBtn) fwdBtn.disabled = (historyIndex >= historyStack.length - 1);
-    }
-
-    function pushHistoryFen(fenStr) {
-      if (historyStack[historyIndex] !== fenStr) {
-        historyStack = historyStack.slice(0, historyIndex + 1);
-        historyStack.push(fenStr);
-        historyIndex = historyStack.length - 1;
-      }
-      updateNavButtons();
-    }
-
     function onDragStart(source, piece, position, orientation) {
       if (game.game_over()) return false;
       if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
@@ -326,9 +438,8 @@
     }
 
     function onDrop(source, target) {
-      if (source === target) {
-        return 'snapback';
-      }
+      if (source === target) return 'snapback';
+      var beforeFen = game.fen();
       var move = game.move({
         from: source,
         to: target,
@@ -338,10 +449,12 @@
 
       selectedSquare = null;
       clearHighlights();
-      pushHistoryFen(game.fen());
+      var lbl = makeMoveLabel(beforeFen, move.san);
+      pushHistoryEntry(game.fen(), lbl);
       sendValueToStreamlit({
         fen: game.fen(),
-        pgn: game.pgn()
+        pgn: buildPgnStringUpTo(historyIndex),
+        ply: historyIndex
       });
     }
 
@@ -349,39 +462,10 @@
       if (board) board.position(game.fen());
     }
 
-    document.getElementById("btnBack").addEventListener("click", function() {
-      if (historyIndex > 0) {
-        historyIndex -= 1;
-        var targetFen = historyStack[historyIndex];
-        var nextGame = new Chess();
-        if (nextGame.load(targetFen)) {
-          game = nextGame;
-          if (board) board.position(game.fen(), false);
-          updateNavButtons();
-          sendValueToStreamlit({
-            fen: game.fen(),
-            pgn: game.pgn()
-          });
-        }
-      }
-    });
-
-    document.getElementById("btnForward").addEventListener("click", function() {
-      if (historyIndex < historyStack.length - 1) {
-        historyIndex += 1;
-        var targetFen = historyStack[historyIndex];
-        var nextGame = new Chess();
-        if (nextGame.load(targetFen)) {
-          game = nextGame;
-          if (board) board.position(game.fen(), false);
-          updateNavButtons();
-          sendValueToStreamlit({
-            fen: game.fen(),
-            pgn: game.pgn()
-          });
-        }
-      }
-    });
+    document.getElementById("btnStart").addEventListener("click", function() { jumpToIndex(0); });
+    document.getElementById("btnBack").addEventListener("click", function() { jumpToIndex(historyIndex - 1); });
+    document.getElementById("btnForward").addEventListener("click", function() { jumpToIndex(historyIndex + 1); });
+    document.getElementById("btnEnd").addEventListener("click", function() { jumpToIndex(historyStack.length - 1); });
 
     document.getElementById("btnFlip").addEventListener("click", function() {
       currentOrientation = (currentOrientation === 'white') ? 'black' : 'white';
@@ -399,6 +483,22 @@
       });
     });
 
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        jumpToIndex(historyIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        jumpToIndex(historyIndex + 1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        jumpToIndex(0);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        jumpToIndex(historyStack.length - 1);
+      }
+    });
+
     var isTouchDevice = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
 
     var config = {
@@ -413,7 +513,7 @@
     };
 
     function syncHeight() {
-      var h = Math.max(380, document.body.scrollHeight + 14);
+      var h = Math.max(430, document.body.scrollHeight + 14);
       setFrameHeight(h);
     }
 
@@ -457,7 +557,15 @@
 
     window.addEventListener("message", function(event) {
       var msg = event.data;
-      if (!msg || msg.type !== "streamlit:render") return;
+      if (!msg) return;
+      if (msg.type === "rubinstein:nav") {
+        if (msg.action === "back") jumpToIndex(historyIndex - 1);
+        else if (msg.action === "forward") jumpToIndex(historyIndex + 1);
+        else if (msg.action === "start") jumpToIndex(0);
+        else if (msg.action === "end") jumpToIndex(historyStack.length - 1);
+        return;
+      }
+      if (msg.type !== "streamlit:render") return;
       var args = msg.args || {};
       if (typeof args.white_pct === "number") {
         var pct = Math.max(5, Math.min(95, args.white_pct));
@@ -470,13 +578,33 @@
         currentBestMove = args.best_move;
         drawBestArrow(currentBestMove);
       }
+      if (Array.isArray(args.pgn_positions) && args.pgn_positions.length > 0) {
+        var pKey = args.pgn_positions.length + ":" + args.pgn_positions[args.pgn_positions.length - 1].fen;
+        if (pKey !== lastPgnKey) {
+          lastPgnKey = pKey;
+          historyStack = args.pgn_positions.map(function(item) {
+            return { fen: item.fen, label: item.label };
+          });
+          var targetIdx = (typeof args.active_ply === "number") ? args.active_ply : (historyStack.length - 1);
+          historyIndex = Math.max(0, Math.min(historyStack.length - 1, targetIdx));
+          var gLoad = new Chess();
+          if (gLoad.load(historyStack[historyIndex].fen)) {
+            game = gLoad;
+            if (board) board.position(game.fen(), false);
+          }
+          updateNavButtons();
+          syncHeight();
+          return;
+        }
+      }
       if (args.fen && args.fen !== game.fen()) {
         selectedSquare = null;
         pendingPromotion = null;
         document.getElementById('promoBar').classList.remove('active');
         clearHighlights();
         if (args.fen === START_FEN) {
-          historyStack = [START_FEN];
+          lastPgnKey = "";
+          historyStack = [{ fen: START_FEN, label: "Start" }];
           historyIndex = 0;
           game = new Chess(START_FEN);
           if (board) board.position(START_FEN, false);
@@ -486,7 +614,7 @@
           if (synced.load(args.fen)) {
             game = synced;
             if (board) board.position(game.fen(), false);
-            pushHistoryFen(game.fen());
+            pushHistoryEntry(game.fen(), "Pos");
           }
         }
       }
