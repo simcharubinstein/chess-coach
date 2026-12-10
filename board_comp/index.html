@@ -21,11 +21,12 @@
       display: flex;
       align-items: stretch;
       gap: 10px;
+      max-width: 100%;
       direction: ltr;
     }
     .board-wrap {
       position: relative;
-      width: min(430px, calc(100vw - 48px));
+      width: min(430px, calc(100% - 30px));
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid #0F172A;
@@ -71,7 +72,9 @@
       color: #FFFFFF;
       border: none;
       border-radius: 8px;
-      padding: 6px 12px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
       font-size: 0.95rem;
       cursor: pointer;
       font-family: 'Assistant', sans-serif;
@@ -79,6 +82,10 @@
       transition: background 0.15s ease;
     }
     .promo-btn:hover { background: #2563EB; }
+    .promo-btn:focus-visible, .nav-btn:focus-visible, .move-chip:focus-visible {
+      outline: 2px solid #2563EB;
+      outline-offset: 2px;
+    }
     .square-55d63 { position: relative; }
     .selected-sq {
       box-shadow: inset 0 0 0 3px #2563EB !important;
@@ -145,18 +152,23 @@
     }
     .controls-row {
       display: flex;
-      gap: 6px;
-      width: min(430px, calc(100vw - 48px));
+      gap: 8px;
+      width: min(430px, 100%);
       margin-top: 10px;
       direction: ltr;
     }
     .nav-btn {
       flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
       background: #11161F;
       color: #FFFFFF;
       border: 1px solid #11161F;
       border-radius: 9px;
-      padding: 8px 6px;
+      padding: 8px 8px;
       font-family: 'Assistant', sans-serif;
       font-weight: 700;
       font-size: 0.88rem;
@@ -164,8 +176,9 @@
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .nav-btn-sm {
-      flex: 0 0 42px;
-      font-family: 'JetBrains Mono', monospace;
+      flex: 0 0 44px;
+      min-width: 44px;
+      padding: 0;
     }
     .nav-btn:hover:not(:disabled) {
       background: #2563EB;
@@ -176,24 +189,24 @@
       cursor: not-allowed;
     }
     .moves-panel {
-      width: min(430px, calc(100vw - 48px));
+      width: min(430px, 100%);
       margin-top: 8px;
       border: 1px solid #E2E6ED;
       border-radius: 10px;
       background: #FFFFFF;
       padding: 8px 10px;
-      max-height: 108px;
+      max-height: 118px;
       overflow-y: auto;
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 8px;
       direction: ltr;
       box-sizing: border-box;
     }
     .move-chip {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.77rem;
-      padding: 3px 8px;
+      font-size: 0.78rem;
+      padding: 6px 10px;
       border: 1px solid #E2E6ED;
       background: #F4F5F7;
       color: #11161F;
@@ -215,9 +228,15 @@
     @media (max-width: 520px) {
       .board-stage { gap: 8px; }
       .eval-bar-wrap { width: 16px; }
-      .nav-btn { padding: 9px 4px; font-size: 0.82rem; }
-      .nav-btn-sm { flex: 0 0 36px; }
+      .nav-btn { padding: 8px 4px; font-size: 0.82rem; }
+      .nav-btn-sm { flex: 0 0 44px; min-width: 44px; }
       .eval-badge { font-size: 0.76rem; padding: 4px 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
     }
   </style>
 </head>
@@ -240,11 +259,22 @@
     <button type="button" class="promo-btn" data-piece="n">♘ פרש</button>
   </div>
   <div class="controls-row">
-    <button type="button" class="nav-btn nav-btn-sm" id="btnStart" title="תחילת משחק (Home)">|&lt;</button>
-    <button type="button" class="nav-btn nav-btn-sm" id="btnBack" title="מסע אחורה (חץ שמאלה)">&#8592;</button>
-    <button type="button" class="nav-btn" id="btnFlip">הפוך לוח ⇅</button>
-    <button type="button" class="nav-btn nav-btn-sm" id="btnForward" title="מסע קדימה (חץ ימינה)">&#8594;</button>
-    <button type="button" class="nav-btn nav-btn-sm" id="btnEnd" title="סוף משחק (End)">&gt;|</button>
+    <button type="button" class="nav-btn nav-btn-sm" id="btnStart" title="תחילת משחק (Home)" aria-label="תחילת משחק">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 20L9 12l10-8v16z"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+    </button>
+    <button type="button" class="nav-btn nav-btn-sm" id="btnBack" title="מסע אחורה (חץ שמאלה)" aria-label="מסע אחורה">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button type="button" class="nav-btn" id="btnFlip" aria-label="הפוך כיוון לוח">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+      <span>הפוך לוח</span>
+    </button>
+    <button type="button" class="nav-btn nav-btn-sm" id="btnForward" title="מסע קדימה (חץ ימינה)" aria-label="מסע קדימה">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button type="button" class="nav-btn nav-btn-sm" id="btnEnd" title="סוף משחק (End)" aria-label="סוף משחק">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l10 8-10 8V4z"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+    </button>
   </div>
   <div class="moves-panel" id="movesPanel"></div>
   <div class="eval-badge" id="evalLabel">EVAL: 0.0</div>

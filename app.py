@@ -289,14 +289,24 @@ textarea:focus {
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
 
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, [data-testid="stExpander"] summary:focus-visible {
+    outline: 2px solid var(--accent-primary) !important;
+    outline-offset: 2px !important;
+}
+
+[data-testid="stHorizontalBlock"] {
+    gap: 10px !important;
+}
+
 div.stButton > button[kind="primary"] {
     background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
     border-radius: 10px !important;
     width: 100% !important;
+    min-height: 44px !important;
     padding: 0.72rem 1.2rem !important;
-    margin-top: 6px !important;
+    margin-top: 8px !important;
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
     transition: transform 0.15s ease, box-shadow 0.15s ease !important;
 }
@@ -318,8 +328,9 @@ div.stButton > button[kind="secondary"], div.stDownloadButton > button {
     border: 1px solid #CBD5E1 !important;
     border-radius: 10px !important;
     width: 100% !important;
+    min-height: 44px !important;
     padding: 0.62rem 1rem !important;
-    margin-top: 6px !important;
+    margin-top: 8px !important;
     transition: background-color 0.15s ease, border-color 0.15s ease !important;
     box-shadow: none !important;
 }
@@ -390,6 +401,15 @@ div.stButton > button[kind="secondary"]:hover p {
     .panel-heading { font-size: 0.92rem; margin-bottom: 10px; }
     .pv-row { font-size: 0.78rem; padding: 8px 10px; }
     [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 0.96rem !important; line-height: 1.72 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+    div.stButton > button[kind="primary"]:hover {
+        transform: none !important;
+    }
 }
 </style>
 """
@@ -769,7 +789,7 @@ with col_board_side:
 
     if st.session_state.current_pgn:
         st.code(st.session_state.current_pgn, language=None)
-        if st.button("💾 שמור רצף מסעים לניתוח"):
+        if st.button("שמור רצף מסעים לניתוח"):
             ts = datetime.datetime.now().strftime("%d.%m %H:%M")
             entry = {
                 "title": f"משחק מתאריך {ts}",
@@ -784,7 +804,7 @@ with col_board_side:
         st.caption("בצע מסעים על הלוח — הרשימה תירשם כאן אוטומטית.")
 
     if st.session_state.saved_games:
-        with st.expander(f"📂 משחקים שמורים ({len(st.session_state.saved_games)})", expanded=False):
+        with st.expander(f"משחקים שמורים ({len(st.session_state.saved_games)})", expanded=False):
             sel_saved = st.selectbox(
                 "בחר משחק שמור:",
                 options=range(len(st.session_state.saved_games)),
@@ -800,7 +820,7 @@ with col_board_side:
                 st.session_state.fen_box_nonce += 1
                 st.rerun()
             st.download_button(
-                "⬇️ ייצא משחקים שמורים (JSON)",
+                "ייצא משחקים שמורים (JSON)",
                 data=json.dumps(st.session_state.saved_games, ensure_ascii=False, indent=2),
                 file_name="rubinstein_saved_games.json",
                 mime="application/json"
@@ -924,7 +944,7 @@ with col_coach_side:
     with col_btn_send:
         send_btn = st.button("שלח למאמן / נתח עמדה", type="primary")
     with col_btn_blunder:
-        blunder_btn = st.button("🔍 נתח טעויות גסות וחולשות היריב")
+        blunder_btn = st.button("נתח טעויות גסות וחולשות היריב")
 
     if send_btn or blunder_btn:
         clean_q = user_question.strip() if user_question else ""
