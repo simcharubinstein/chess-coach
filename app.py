@@ -71,26 +71,29 @@ css_styles = """
 @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
-    --bg-cream: #F6F3EC;
-    --bg-card: #FFFFFF;
-    --ink-navy: #1A2430;
-    --ink-muted: #5A6572;
-    --accent-coral: #E14658;
-    --border-soft: rgba(26, 36, 48, 0.14);
+    --bg-canvas: #F4F5F7;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #EAEDF2;
+    --ink-primary: #11161F;
+    --ink-secondary: #525D70;
+    --accent-primary: #2563EB;
+    --accent-hover: #1D4ED8;
+    --accent-emerald: #059669;
+    --border-hairline: #E2E6ED;
 }
 
 html, body, [class*="css"], .stApp {
-    font-family: 'Assistant', sans-serif !important;
-    background-color: var(--bg-cream) !important;
-    color: var(--ink-navy) !important;
+    font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background-color: var(--bg-canvas) !important;
+    color: var(--ink-primary) !important;
 }
 
 .block-container {
-    padding-top: 1.2rem !important;
+    padding-top: 1.1rem !important;
     padding-bottom: 3rem !important;
-    padding-left: 2.2rem !important;
-    padding-right: 2.2rem !important;
-    max-width: 1440px !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+    max-width: 1400px !important;
 }
 
 [data-testid="stMarkdownContainer"],
@@ -105,23 +108,24 @@ html, body, [class*="css"], .stApp {
     direction: rtl !important;
     text-align: right !important;
     unicode-bidi: isolate !important;
-    line-height: 1.85 !important;
-    color: var(--ink-navy) !important;
+    line-height: 1.78 !important;
+    color: var(--ink-primary) !important;
+    max-width: 72ch;
 }
 
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li {
-    font-size: 1.04rem !important;
+    font-size: 1.02rem !important;
 }
 
 [data-testid="stMarkdownContainer"] h3 {
-    font-family: 'Frank Ruhl Libre', serif !important;
-    font-weight: 700 !important;
-    font-size: 1.38rem !important;
-    color: var(--ink-navy) !important;
-    border-bottom: 2px solid rgba(225, 70, 88, 0.28);
-    padding-bottom: 5px;
-    margin-top: 20px !important;
+    font-family: 'Assistant', sans-serif !important;
+    font-weight: 800 !important;
+    font-size: 1.24rem !important;
+    color: var(--ink-primary) !important;
+    border-bottom: 1px solid var(--border-hairline);
+    padding-bottom: 6px;
+    margin-top: 22px !important;
 }
 
 [data-testid="stMarkdownContainer"] code {
@@ -129,119 +133,98 @@ html, body, [class*="css"], .stApp {
     unicode-bidi: embed !important;
     display: inline-block !important;
     font-family: 'JetBrains Mono', monospace !important;
-    background-color: #EFEAE0 !important;
-    color: #1A2430 !important;
-    border: 1px solid rgba(26, 36, 48, 0.16) !important;
-    border-radius: 5px !important;
+    background-color: var(--bg-subtle) !important;
+    color: var(--ink-primary) !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: 6px !important;
     padding: 1px 7px !important;
-    font-size: 0.88rem !important;
+    font-size: 0.86rem !important;
     margin: 0 3px !important;
 }
 
-.maison-topbar {
+.studio-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #FFFFFF;
-    border: 1px solid var(--border-soft);
-    border-radius: 10px;
-    padding: 12px 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 3px 12px rgba(26, 36, 48, 0.05);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+    padding: 14px 22px;
+    margin-bottom: 20px;
     direction: rtl;
 }
 
-.maison-logo {
-    font-family: 'Frank Ruhl Libre', serif;
-    font-size: 1.7rem;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-    color: var(--ink-navy);
-}
-
-.maison-meta {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.76rem;
-    letter-spacing: 1.2px;
-    color: #FFFFFF;
-    background: var(--ink-navy);
-    padding: 5px 12px;
-    border-radius: 999px;
-}
-
-.editorial-hero {
-    display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
-    border: 1px solid var(--border-soft);
-    border-radius: 12px;
-    overflow: hidden;
-    background-color: #FFFFFF;
-    box-shadow: 0 6px 20px rgba(26, 36, 48, 0.06);
-    margin-bottom: 22px;
-    direction: rtl;
-}
-
-.hero-text-pane {
-    padding: 24px 32px;
+.studio-brand {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    border-left: 1px solid var(--border-soft);
+    align-items: center;
+    gap: 14px;
 }
 
-.hero-kicker {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 1.8px;
-    color: var(--accent-coral);
-    margin-bottom: 6px;
-    font-weight: 700;
-}
-
-.hero-headline {
-    font-family: 'Frank Ruhl Libre', serif;
-    font-size: 2.15rem;
-    font-weight: 900;
-    line-height: 1.15;
-    color: var(--ink-navy);
-    margin: 0 0 10px 0;
-}
-
-.hero-desc {
-    font-size: 1.02rem;
-    color: var(--ink-muted);
-    line-height: 1.6;
-}
-
-.hero-art-pane img {
-    width: 100%;
-    height: 100%;
-    max-height: 210px;
+.studio-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     object-fit: cover;
-    display: block;
+    border: 1px solid var(--border-hairline);
 }
 
-.section-tag {
+.studio-title {
+    font-family: 'Assistant', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+    line-height: 1.15;
+}
+
+.studio-subtitle {
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    margin-top: 2px;
+}
+
+.studio-pill {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.76rem;
-    letter-spacing: 1px;
-    color: var(--ink-muted);
-    border-bottom: 2px solid rgba(26, 36, 48, 0.1);
-    padding-bottom: 7px;
-    margin-bottom: 14px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+    background: rgba(37, 99, 235, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.18);
+    padding: 6px 13px;
+    border-radius: 999px;
+    direction: ltr;
+}
+
+.panel-heading {
+    font-family: 'Assistant', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-hairline);
     display: flex;
     justify-content: space-between;
+    align-items: center;
     direction: rtl;
+}
+
+.panel-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    direction: ltr;
 }
 
 [data-testid="stChatMessage"] {
-    background-color: #FFFFFF !important;
-    border: 1px solid var(--border-soft) !important;
-    border-right: 4px solid var(--accent-coral) !important;
-    border-radius: 10px !important;
-    padding: 14px 16px !important;
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-right: 3px solid var(--accent-primary) !important;
+    border-radius: 12px !important;
+    padding: 14px 18px !important;
     margin-bottom: 10px !important;
-    box-shadow: 0 3px 10px rgba(26, 36, 48, 0.04) !important;
+    box-shadow: none !important;
 }
 
 label, .stTextInput label, .stTextArea label {
@@ -251,8 +234,8 @@ label, .stTextInput label, .stTextArea label {
     display: block !important;
     font-family: 'Assistant', sans-serif !important;
     font-weight: 700 !important;
-    font-size: 0.96rem !important;
-    color: var(--ink-navy) !important;
+    font-size: 0.94rem !important;
+    color: var(--ink-primary) !important;
     margin-bottom: 6px !important;
 }
 
@@ -260,10 +243,10 @@ input[type="text"] {
     direction: ltr !important;
     text-align: left !important;
     font-family: 'JetBrains Mono', monospace !important;
-    background-color: #FFFFFF !important;
-    color: var(--ink-navy) !important;
-    border: 1px solid var(--border-soft) !important;
-    border-radius: 8px !important;
+    background-color: var(--bg-surface) !important;
+    color: var(--ink-primary) !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: 10px !important;
     font-size: 0.85rem !important;
     padding: 10px 12px !important;
 }
@@ -273,80 +256,80 @@ textarea {
     text-align: right !important;
     unicode-bidi: plaintext !important;
     font-family: 'Assistant', sans-serif !important;
-    font-size: 1.03rem !important;
+    font-size: 1.01rem !important;
     line-height: 1.6 !important;
-    background-color: #FFFFFF !important;
-    color: var(--ink-navy) !important;
-    border: 1px solid rgba(26, 36, 48, 0.22) !important;
-    border-radius: 8px !important;
+    background-color: var(--bg-surface) !important;
+    color: var(--ink-primary) !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: 10px !important;
     padding: 12px 14px !important;
-    box-shadow: inset 0 1px 3px rgba(26, 36, 48, 0.04) !important;
+    box-shadow: none !important;
 }
 
 textarea:focus {
-    border-color: var(--accent-coral) !important;
-    box-shadow: 0 0 0 2px rgba(225, 70, 88, 0.15) !important;
+    border-color: var(--accent-primary) !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
 }
 
 div.stButton > button, div.stDownloadButton > button {
-    background-color: #1A2430 !important;
+    background-color: var(--ink-primary) !important;
     color: #FFFFFF !important;
-    border-radius: 8px !important;
-    border: 1px solid #1A2430 !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--ink-primary) !important;
     width: 100% !important;
-    padding: 0.72rem 1.2rem !important;
+    padding: 0.68rem 1.15rem !important;
     margin-top: 6px !important;
-    transition: all 0.18s ease !important;
-    box-shadow: 0 2px 6px rgba(26, 36, 48, 0.1) !important;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
+    box-shadow: none !important;
 }
 
 div.stButton > button p, div.stDownloadButton > button p {
     color: #FFFFFF !important;
     font-family: 'Assistant', sans-serif !important;
     font-weight: 700 !important;
-    font-size: 1rem !important;
+    font-size: 0.97rem !important;
     text-align: center !important;
     margin: 0 !important;
 }
 
 div.stButton > button:hover, div.stDownloadButton > button:hover {
-    background-color: var(--accent-coral) !important;
-    border-color: var(--accent-coral) !important;
+    background-color: var(--accent-primary) !important;
+    border-color: var(--accent-primary) !important;
     transform: translateY(-1px) !important;
 }
 
-.pv-editorial {
+.pv-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #FFFFFF;
-    border: 1px solid var(--border-soft);
-    border-radius: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
     padding: 9px 12px;
     margin-bottom: 6px;
     direction: ltr;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.85rem;
-    box-shadow: 0 2px 6px rgba(26, 36, 48, 0.03);
+    font-size: 0.84rem;
+    gap: 10px;
 }
 
-.score-tag {
-    background-color: var(--ink-navy);
-    color: #F6F3EC;
-    border-radius: 5px;
+.score-badge {
+    background-color: var(--bg-subtle);
+    color: var(--ink-primary);
+    border-radius: 6px;
     padding: 3px 9px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.8rem;
     min-width: 56px;
     text-align: center;
 }
 
-.score-tag-coral {
-    background-color: var(--accent-coral);
+.score-badge-top {
+    background-color: var(--accent-emerald);
     color: #FFFFFF;
-    border-radius: 5px;
+    border-radius: 6px;
     padding: 3px 9px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.8rem;
     min-width: 56px;
     text-align: center;
@@ -356,43 +339,31 @@ div.stButton > button:hover, div.stDownloadButton > button:hover {
 @media (max-width: 768px) {
     html, body, .stApp { overflow-x: hidden !important; }
     .block-container { padding-left: 0.75rem !important; padding-right: 0.75rem !important; padding-top: 0.6rem !important; padding-bottom: 2rem !important; }
-    .maison-topbar { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 14px; margin-bottom: 12px; }
-    .maison-logo { font-size: 1.3rem; }
-    .maison-meta { font-size: 0.68rem; }
-    .editorial-hero { grid-template-columns: 1fr; margin-bottom: 16px; }
-    .hero-text-pane { padding: 16px; border-left: none; border-bottom: 1px solid var(--border-soft); }
-    .hero-headline { font-size: 1.55rem; margin-bottom: 6px; }
-    .hero-desc { font-size: 0.94rem; line-height: 1.5; }
-    .hero-art-pane { max-height: 160px; overflow: hidden; }
-    .section-tag { font-size: 0.72rem; margin-bottom: 10px; }
-    .pv-editorial { font-size: 0.8rem; padding: 8px 10px; gap: 8px; }
-    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 0.98rem !important; line-height: 1.75 !important; }
-    div.stButton > button, div.stDownloadButton > button { padding: 0.68rem 1rem !important; }
+    .studio-header { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; margin-bottom: 14px; }
+    .studio-title { font-size: 1.25rem; }
+    .studio-subtitle { font-size: 0.84rem; }
+    .panel-heading { font-size: 0.9rem; margin-bottom: 10px; }
+    .pv-row { font-size: 0.78rem; padding: 8px 10px; }
+    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 0.96rem !important; line-height: 1.72 !important; }
+    div.stButton > button, div.stDownloadButton > button { padding: 0.65rem 1rem !important; }
 }
 </style>
 """
 st.markdown(css_styles, unsafe_allow_html=True)
 
-st.markdown("""
-<div class="maison-topbar">
-    <div class="maison-logo">RUBINSTEIN // ATELIER</div>
-    <div class="maison-meta">EDITION N° 40 • STOCKFISH & GEMINI PRO</div>
-</div>
-""", unsafe_allow_html=True)
-
-if hero_b64:
-    st.markdown(f"""
-    <div class="editorial-hero">
-        <div class="hero-text-pane">
-            <div class="hero-kicker">PERSONAL GRANDMASTER INTELLIGENCE</div>
-            <h1 class="hero-headline">רובינשטיין — מאמן השחמט האישי שלך</h1>
-            <div class="hero-desc">ניתוח עמדות מעמיק, חשיפת חולשות מבניות ובניית תוכניות משחק אסטרטגיות בזמן אמת, בשילוב מנוע Stockfish ובינה מלאכותית.</div>
-        </div>
-        <div class="hero-art-pane">
-            <img src="data:image/png;base64,{hero_b64}" alt="Rubinstein Chess AI" />
+avatar_html = f'<img class="studio-avatar" src="data:image/png;base64,{hero_b64}" alt="Rubinstein" />' if hero_b64 else ''
+st.markdown(f"""
+<div class="studio-header">
+    <div class="studio-brand">
+        {avatar_html}
+        <div>
+            <div class="studio-title">רובינשטיין — מאמן השחמט האישי</div>
+            <div class="studio-subtitle">ניתוח עמדות בזמן אמת, איתור טעויות גסות ובניית תוכניות משחק</div>
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    <div class="studio-pill">Stockfish + Gemini</div>
+</div>
+""", unsafe_allow_html=True)
 
 START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 if "current_fen" not in st.session_state:
@@ -699,9 +670,9 @@ if eval_data and "pvs" in eval_data and len(eval_data["pvs"]) > 0:
 
 with col_board_side:
     st.markdown("""
-    <div class="section-tag">
-        <span>02 // לוח ניתוח אינטראקטיבי</span>
-        <span>AUTO-SYNC BOARD</span>
+    <div class="panel-heading">
+        <span>לוח ניתוח</span>
+        <span class="panel-meta">Live Sync</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -732,33 +703,33 @@ with col_board_side:
 
     depth_val = eval_data.get("depth", "LIVE") if eval_data else "AI"
     st.markdown(f"""
-    <div class="section-tag" style="margin-top:16px;">
-        <span>קווי מנוע מובילים (STOCKFISH)</span>
-        <span>DEPTH: {depth_val}</span>
+    <div class="panel-heading" style="margin-top:16px;">
+        <span>קווי מנוע מובילים</span>
+        <span class="panel-meta">Stockfish · Depth {depth_val}</span>
     </div>
     """, unsafe_allow_html=True)
 
     if formatted_pvs:
         for sc_str, san_line, is_top in formatted_pvs:
-            tag_cls = "score-tag-coral" if is_top else "score-tag"
+            tag_cls = "score-badge-top" if is_top else "score-badge"
             st.markdown(f"""
-            <div class="pv-editorial">
+            <div class="pv-row">
                 <span class="{tag_cls}">{sc_str}</span>
-                <span style="color:#1A2430;">{san_line}</span>
+                <span style="color:#11161F;">{san_line}</span>
             </div>
             """, unsafe_allow_html=True)
     else:
         st.markdown("""
-        <div class="pv-editorial">
-            <span class="score-tag">READY</span>
-            <span style="color:#5A6572; font-family:'Assistant',sans-serif;">העמדה מסונכרנת — שלח הודעה למאמן מימין</span>
+        <div class="pv-row">
+            <span class="score-badge">Ready</span>
+            <span style="color:#525D70; font-family:'Assistant',sans-serif;">העמדה מסונכרנת — שאל את המאמן מימין</span>
         </div>
         """, unsafe_allow_html=True)
 
     st.markdown("""
-    <div class="section-tag" style="margin-top:16px;">
-        <span>📜 רשימת המסעים על הלוח</span>
-        <span>MOVES LOG</span>
+    <div class="panel-heading" style="margin-top:16px;">
+        <span>רשימת המסעים על הלוח</span>
+        <span class="panel-meta">PGN</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -803,9 +774,9 @@ with col_board_side:
 
 with col_coach_side:
     st.markdown("""
-    <div class="section-tag">
-        <span>01 // התייעצות וצ׳אט רציף עם המאמן</span>
-        <span>LIVE COACH DIALOGUE</span>
+    <div class="panel-heading">
+        <span>שיחה וניתוח עם המאמן</span>
+        <span class="panel-meta">Coach</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -888,9 +859,9 @@ with col_coach_side:
             st.rerun()
 
     st.markdown("""
-    <div class="section-tag" style="margin-top:20px;">
-        <span>היסטוריית השיחה הפתוחה</span>
-        <span>PERSISTENT THREAD</span>
+    <div class="panel-heading" style="margin-top:20px;">
+        <span>היסטוריית השיחה</span>
+        <span class="panel-meta">Active Thread</span>
     </div>
     """, unsafe_allow_html=True)
 

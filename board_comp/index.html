@@ -26,10 +26,9 @@
     .board-wrap {
       position: relative;
       width: min(430px, calc(100vw - 48px));
-      border-radius: 8px;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 6px 20px rgba(26, 36, 48, 0.12);
-      border: 2px solid #1A2430;
+      border: 1px solid #CBD5E1;
     }
     #myBoard {
       width: 100%;
@@ -37,12 +36,12 @@
       -webkit-user-select: none;
     }
     #myBoard .white-1e1d7 {
-      background-color: #F2EDE2 !important;
-      color: #5C6F84 !important;
+      background-color: #ECEFF4 !important;
+      color: #64748B !important;
     }
     #myBoard .black-3c85d {
-      background-color: #5C6F84 !important;
-      color: #F2EDE2 !important;
+      background-color: #64748B !important;
+      color: #ECEFF4 !important;
     }
     #arrowOverlay {
       position: absolute;
@@ -59,31 +58,30 @@
       margin-top: 8px;
       padding: 8px 12px;
       background: #FFFFFF;
-      border: 1px solid rgba(26, 36, 48, 0.2);
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(26, 36, 48, 0.08);
+      border: 1px solid #E2E6ED;
+      border-radius: 10px;
       align-items: center;
       justify-content: center;
       direction: rtl;
     }
     .promo-bar.active { display: flex; }
     .promo-btn {
-      background: #1A2430;
+      background: #11161F;
       color: #FFFFFF;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       padding: 6px 12px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       cursor: pointer;
       font-family: 'Assistant', sans-serif;
       font-weight: 700;
       transition: background 0.15s ease;
     }
-    .promo-btn:hover { background: #E14658; }
+    .promo-btn:hover { background: #2563EB; }
     .square-55d63 { position: relative; }
     .selected-sq {
-      box-shadow: inset 0 0 0 3px #E14658 !important;
-      background-color: rgba(225, 70, 88, 0.28) !important;
+      box-shadow: inset 0 0 0 3px #2563EB !important;
+      background-color: rgba(37, 99, 235, 0.24) !important;
     }
     .legal-dot::after {
       content: "";
@@ -94,7 +92,7 @@
       height: 28%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: rgba(26, 36, 48, 0.36);
+      background: rgba(17, 22, 31, 0.32);
       pointer-events: none;
       z-index: 5;
     }
@@ -107,44 +105,42 @@
       height: 82%;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      border: 4px solid rgba(225, 70, 88, 0.78);
+      border: 4px solid rgba(37, 99, 235, 0.78);
       box-sizing: border-box;
       pointer-events: none;
       z-index: 5;
     }
     .eval-bar-wrap {
-      width: 22px;
-      border: 2px solid #1A2430;
-      border-radius: 6px;
+      width: 20px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
       display: flex;
       flex-direction: column;
-      background: #1A2430;
+      background: #11161F;
       position: relative;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(26, 36, 48, 0.08);
     }
     .eval-white-fill {
-      background: #F6F3EC;
+      background: #FFFFFF;
       width: 100%;
       transition: height 0.25s ease;
     }
     .eval-black-fill {
-      background: #1A2430;
+      background: #11161F;
       flex: 1;
       width: 100%;
     }
     .eval-badge {
       margin-top: 8px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
-      color: #1A2430;
+      color: #11161F;
       background: #FFFFFF;
-      border: 1px solid rgba(26, 36, 48, 0.2);
+      border: 1px solid #E2E6ED;
       border-radius: 999px;
       padding: 4px 14px;
       direction: ltr;
-      box-shadow: 0 2px 6px rgba(26, 36, 48, 0.05);
     }
     .controls-row {
       display: flex;
@@ -155,25 +151,24 @@
     }
     .nav-btn {
       flex: 1;
-      background: #1A2430;
+      background: #11161F;
       color: #FFFFFF;
-      border: 1px solid #1A2430;
-      border-radius: 7px;
+      border: 1px solid #11161F;
+      border-radius: 9px;
       padding: 8px 6px;
       font-family: 'Assistant', sans-serif;
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .nav-btn-sm {
       flex: 0 0 42px;
       font-family: 'JetBrains Mono', monospace;
     }
     .nav-btn:hover:not(:disabled) {
-      background: #E14658;
-      border-color: #E14658;
-      transform: translateY(-1px);
+      background: #2563EB;
+      border-color: #2563EB;
     }
     .nav-btn:disabled {
       opacity: 0.32;
@@ -182,10 +177,10 @@
     .moves-panel {
       width: min(430px, calc(100vw - 48px));
       margin-top: 8px;
-      border: 1px solid rgba(26, 36, 48, 0.16);
-      border-radius: 8px;
+      border: 1px solid #E2E6ED;
+      border-radius: 10px;
       background: #FFFFFF;
-      padding: 7px 9px;
+      padding: 8px 10px;
       max-height: 108px;
       overflow-y: auto;
       display: flex;
@@ -193,27 +188,26 @@
       gap: 4px;
       direction: ltr;
       box-sizing: border-box;
-      box-shadow: 0 2px 8px rgba(26, 36, 48, 0.04);
     }
     .move-chip {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.77rem;
       padding: 3px 8px;
-      border: 1px solid rgba(26, 36, 48, 0.15);
-      background: #FAF8F5;
-      color: #1A2430;
+      border: 1px solid #E2E6ED;
+      background: #F4F5F7;
+      color: #11161F;
       cursor: pointer;
-      border-radius: 5px;
+      border-radius: 6px;
       transition: all 0.12s ease;
     }
     .move-chip:hover {
-      border-color: #E14658;
-      color: #E14658;
+      border-color: #2563EB;
+      color: #2563EB;
       background: #FFFFFF;
     }
     .move-chip.active-move {
-      background: #E14658;
-      border-color: #E14658;
+      background: #2563EB;
+      border-color: #2563EB;
       color: #FFFFFF;
       font-weight: 700;
     }
@@ -304,8 +298,8 @@
       var len = Math.sqrt(dx * dx + dy * dy) || 1;
       var endX = p2.x - (dx / len) * 2.2;
       var endY = p2.y - (dy / len) * 2.2;
-      svg.innerHTML = '<defs><marker id="ah" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(225,70,88,0.85)"/></marker></defs>' +
-        '<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + endX + '" y2="' + endY + '" stroke="rgba(225,70,88,0.82)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#ah)" />';
+      svg.innerHTML = '<defs><marker id="ah" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(37,99,235,0.88)"/></marker></defs>' +
+        '<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + endX + '" y2="' + endY + '" stroke="rgba(37,99,235,0.85)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#ah)" />';
     }
 
     function clearHighlights() {
