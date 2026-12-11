@@ -64,31 +64,32 @@ def get_base64_image(image_path):
             return base64.b64encode(img_file.read()).decode()
     return None
 
-hero_b64 = get_base64_image(resolve_asset("hero.png"))
+hero_b64 = get_base64_image(resolve_asset("hero.png")) or get_base64_image(resolve_asset("icon.png"))
 
 css_styles = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 :root {
-    --bg-canvas: #F6F5F1;
+    --bg-canvas: #F4F5F7;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #EFECE4;
-    --ink-primary: #17191C;
-    --ink-secondary: #5C616B;
-    --accent-primary: #1B5E46;
-    --accent-hover: #144835;
-    --accent-tint: #EBF3EF;
-    --border-hairline: #E5E2DA;
+    --bg-subtle: #EEF2F6;
+    --ink-primary: #0F172A;
+    --ink-secondary: #475569;
+    --accent-primary: #166534;
+    --accent-hover: #14532D;
+    --accent-tint: #ECFDF5;
+    --border-hairline: rgba(15, 23, 42, 0.08);
+    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 28px -8px rgba(15, 23, 42, 0.07);
 }
 
 html, body, [class*="css"], .stApp {
-    font-family: 'Assistant', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif !important;
     color: var(--ink-primary) !important;
 }
 
 .stApp {
-    background-color: var(--bg-canvas) !important;
+    background: radial-gradient(circle at top right, #EEF6F1 0%, var(--bg-canvas) 42%) !important;
 }
 
 header[data-testid="stHeader"] {
@@ -96,11 +97,11 @@ header[data-testid="stHeader"] {
 }
 
 .block-container {
-    padding-top: 0.55rem !important;
-    padding-bottom: 0.8rem !important;
-    padding-left: 1.4rem !important;
-    padding-right: 1.4rem !important;
-    max-width: 1380px !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 1.5rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+    max-width: 1400px !important;
 }
 
 [data-testid="stMarkdownContainer"],
@@ -122,7 +123,7 @@ header[data-testid="stHeader"] {
 
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li {
-    font-size: 1rem !important;
+    font-size: 0.98rem !important;
 }
 
 [data-testid="stMarkdownContainer"] h3 {
@@ -131,7 +132,7 @@ header[data-testid="stHeader"] {
     font-size: 1.24rem !important;
     color: var(--ink-primary) !important;
     border-bottom: 1px solid var(--border-hairline);
-    padding-bottom: 5px;
+    padding-bottom: 6px;
     margin-top: 16px !important;
 }
 
@@ -145,7 +146,7 @@ header[data-testid="stHeader"] {
     border: 1px solid var(--border-hairline) !important;
     border-radius: 6px !important;
     padding: 1px 7px !important;
-    font-size: 0.85rem !important;
+    font-size: 0.84rem !important;
     margin: 0 3px !important;
 }
 
@@ -153,11 +154,13 @@ header[data-testid="stHeader"] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: var(--bg-surface);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
     border: 1px solid var(--border-hairline);
-    border-radius: 14px;
-    padding: 10px 20px;
-    margin-bottom: 10px;
+    border-radius: 16px;
+    padding: 12px 22px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
     direction: rtl;
     color: var(--ink-primary);
 }
@@ -169,16 +172,22 @@ header[data-testid="stHeader"] {
 }
 
 .studio-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     object-fit: cover;
     border: 1px solid var(--border-hairline);
+    background: var(--accent-tint);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-primary);
+    flex-shrink: 0;
 }
 
 .studio-title {
     font-family: 'Frank Ruhl Libre', serif;
-    font-size: 1.48rem;
+    font-size: 1.52rem;
     font-weight: 900;
     letter-spacing: -0.015em;
     color: var(--ink-primary);
@@ -188,20 +197,21 @@ header[data-testid="stHeader"] {
 .studio-subtitle {
     font-size: 0.86rem;
     color: var(--ink-secondary);
-    margin-top: 2px;
+    margin-top: 3px;
 }
 
 div[data-testid="stRadio"] {
     background: var(--bg-surface);
     border: 1px solid var(--border-hairline);
-    border-radius: 12px;
-    padding: 6px 12px;
-    margin-bottom: 6px;
+    border-radius: 14px;
+    padding: 8px 14px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     direction: rtl;
 }
 
 div[data-testid="stRadio"] > label {
-    font-size: 0.82rem !important;
+    font-size: 0.8rem !important;
     font-weight: 700 !important;
     color: var(--ink-secondary) !important;
     margin-bottom: 4px !important;
@@ -210,22 +220,26 @@ div[data-testid="stRadio"] > label {
 div[data-testid="stRadio"] div[role="radiogroup"] {
     gap: 6px !important;
     flex-direction: row !important;
+    background: var(--bg-subtle);
+    padding: 4px;
+    border-radius: 10px;
 }
 
 div[data-testid="stRadio"] div[role="radiogroup"] label {
-    background: var(--bg-subtle) !important;
-    border: 1px solid transparent !important;
+    background: transparent !important;
+    border: none !important;
     border-radius: 8px !important;
     padding: 5px 14px !important;
     min-height: 36px !important;
     margin: 0 !important;
     cursor: pointer !important;
-    transition: background-color 0.15s ease, color 0.15s ease !important;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
 div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
     background: var(--accent-primary) !important;
     color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(22, 101, 52, 0.25) !important;
 }
 
 div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
@@ -236,8 +250,9 @@ div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
 [data-testid="stColumn"] {
     background-color: var(--bg-surface) !important;
     border: 1px solid var(--border-hairline) !important;
-    border-radius: 14px !important;
-    padding: 14px 16px !important;
+    border-radius: 16px !important;
+    padding: 16px 18px !important;
+    box-shadow: var(--shadow-card) !important;
 }
 
 [data-testid="stColumn"] [data-testid="stColumn"] {
@@ -245,15 +260,16 @@ div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
     border: none !important;
     border-radius: 0 !important;
     padding: 0 !important;
+    box-shadow: none !important;
 }
 
 .panel-heading {
-    font-family: 'Assistant', sans-serif;
+    font-family: 'Heebo', sans-serif;
     font-size: 0.96rem;
     font-weight: 800;
     color: var(--ink-primary);
-    padding-bottom: 6px;
-    margin-bottom: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
     border-bottom: 1px solid var(--border-hairline);
     display: flex;
     justify-content: space-between;
@@ -265,20 +281,22 @@ div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.74rem;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     color: var(--accent-primary);
     background: var(--accent-tint);
+    border: 1px solid rgba(22, 101, 52, 0.16);
     padding: 3px 10px;
     border-radius: 999px;
     direction: ltr;
 }
 
 [data-testid="stChatMessage"] {
-    background-color: #FAF9F6 !important;
+    background-color: #F8FAFC !important;
     border: 1px solid var(--border-hairline) !important;
     border-right: 4px solid var(--accent-primary) !important;
     border-radius: 12px !important;
     padding: 12px 16px !important;
-    margin-bottom: 8px !important;
+    margin-bottom: 10px !important;
     box-shadow: none !important;
 }
 
@@ -287,16 +305,16 @@ label, .stTextInput label, .stTextArea label {
     text-align: right !important;
     width: 100% !important;
     display: block !important;
-    font-family: 'Assistant', sans-serif !important;
+    font-family: 'Heebo', sans-serif !important;
     font-weight: 700 !important;
-    font-size: 0.92rem !important;
+    font-size: 0.9rem !important;
     color: var(--ink-primary) !important;
     margin-bottom: 5px !important;
 }
 
 [data-testid="stFileUploaderDropzone"] {
-    background-color: #FAF9F6 !important;
-    border: 1px dashed #CFCAC0 !important;
+    background-color: #F8FAFC !important;
+    border: 1px dashed rgba(15, 23, 42, 0.2) !important;
     border-radius: 12px !important;
     padding: 12px 14px !important;
 }
@@ -305,12 +323,12 @@ textarea {
     direction: rtl !important;
     text-align: right !important;
     unicode-bidi: plaintext !important;
-    font-family: 'Assistant', sans-serif !important;
-    font-size: 0.98rem !important;
+    font-family: 'Heebo', sans-serif !important;
+    font-size: 0.96rem !important;
     line-height: 1.55 !important;
-    background-color: #FAF9F6 !important;
+    background-color: #F8FAFC !important;
     color: var(--ink-primary) !important;
-    border: 1px solid #D5D0C5 !important;
+    border: 1px solid rgba(15, 23, 42, 0.14) !important;
     border-radius: 12px !important;
     padding: 10px 14px !important;
     box-shadow: none !important;
@@ -319,7 +337,7 @@ textarea {
 textarea:focus {
     background-color: #FFFFFF !important;
     border-color: var(--accent-primary) !important;
-    box-shadow: 0 0 0 3px rgba(27, 94, 70, 0.14) !important;
+    box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14) !important;
 }
 
 button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, [data-testid="stExpander"] summary:focus-visible {
@@ -332,45 +350,48 @@ button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-
 }
 
 div.stButton > button[kind="primary"] {
-    background: var(--accent-primary) !important;
+    background: linear-gradient(180deg, #15803D 0%, var(--accent-primary) 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
-    border-radius: 10px !important;
+    border-radius: 11px !important;
     width: 100% !important;
     min-height: 44px !important;
     padding: 0.65rem 1.2rem !important;
     margin-top: 8px !important;
-    transition: background-color 0.15s ease !important;
+    box-shadow: 0 4px 12px -2px rgba(22, 101, 52, 0.35) !important;
+    transition: transform 0.12s ease, filter 0.15s ease !important;
 }
 
 div.stButton > button[kind="primary"] p {
     color: #FFFFFF !important;
     font-weight: 700 !important;
-    font-size: 0.96rem !important;
+    font-size: 0.95rem !important;
 }
 
 div.stButton > button[kind="primary"]:hover {
-    background: var(--accent-hover) !important;
+    filter: brightness(0.95);
+    transform: translateY(-1px);
 }
 
 div.stButton > button[kind="secondary"], div.stDownloadButton > button {
     background-color: #FFFFFF !important;
     color: var(--ink-primary) !important;
     border: 1px solid var(--border-hairline) !important;
-    border-radius: 10px !important;
+    border-radius: 11px !important;
     width: 100% !important;
     min-height: 44px !important;
     height: auto !important;
     padding: 0.55rem 0.85rem !important;
     margin-top: 6px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
     transition: background-color 0.15s ease, border-color 0.15s ease !important;
 }
 
 div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {
     color: var(--ink-primary) !important;
-    font-family: 'Assistant', sans-serif !important;
+    font-family: 'Heebo', sans-serif !important;
     font-weight: 600 !important;
-    font-size: 0.9rem !important;
+    font-size: 0.88rem !important;
     line-height: 1.35 !important;
     white-space: normal !important;
     overflow: visible !important;
@@ -381,7 +402,7 @@ div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {
 
 div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {
     background-color: var(--accent-tint) !important;
-    border-color: var(--accent-primary) !important;
+    border-color: rgba(22, 101, 52, 0.35) !important;
 }
 
 div.stButton > button[kind="secondary"]:hover p {
@@ -392,25 +413,26 @@ div.stButton > button[kind="secondary"]:hover p {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #FAF9F6;
+    background: #F8FAFC;
     border: 1px solid var(--border-hairline);
-    border-radius: 9px;
-    padding: 5px 10px;
-    margin-bottom: 5px;
+    border-radius: 10px;
+    padding: 6px 12px;
+    margin-bottom: 6px;
     direction: ltr;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.78rem;
-    gap: 8px;
+    gap: 10px;
 }
 
 .score-badge {
     background-color: var(--bg-subtle);
     color: var(--ink-primary);
     border-radius: 7px;
-    padding: 2px 8px;
+    padding: 3px 8px;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     font-size: 0.75rem;
-    min-width: 50px;
+    min-width: 52px;
     text-align: center;
 }
 
@@ -418,36 +440,39 @@ div.stButton > button[kind="secondary"]:hover p {
     background-color: var(--accent-primary);
     color: #FFFFFF;
     border-radius: 7px;
-    padding: 2px 8px;
+    padding: 3px 8px;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     font-size: 0.75rem;
-    min-width: 50px;
+    min-width: 52px;
     text-align: center;
 }
 
 .quick-prompts-label {
-    font-family: 'Assistant', sans-serif;
+    font-family: 'Heebo', sans-serif;
     font-size: 0.82rem;
     font-weight: 700;
     color: var(--ink-secondary);
-    margin-top: 6px;
-    margin-bottom: 0;
+    margin-top: 8px;
+    margin-bottom: 2px;
     direction: rtl;
     text-align: right;
 }
 
 #MainMenu, footer, header {visibility: hidden;}
+
 @media (max-width: 768px) {
     html, body, .stApp { overflow-x: hidden !important; }
     .block-container { padding-left: 0.75rem !important; padding-right: 0.75rem !important; padding-top: 0.6rem !important; padding-bottom: 2rem !important; }
     .studio-hero { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; margin-bottom: 10px; }
     .studio-title { font-size: 1.3rem; }
-    .studio-subtitle { font-size: 0.84rem; }
+    .studio-subtitle { font-size: 0.82rem; }
     [data-testid="stColumn"] { padding: 12px 12px !important; }
     .panel-heading { font-size: 0.92rem; margin-bottom: 8px; }
     .pv-row { font-size: 0.78rem; padding: 8px 10px; }
-    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 0.96rem !important; line-height: 1.72 !important; }
+    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 0.95rem !important; line-height: 1.7 !important; }
 }
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         transition-duration: 0.01ms !important;
@@ -458,7 +483,8 @@ div.stButton > button[kind="secondary"]:hover p {
 """
 st.markdown(css_styles, unsafe_allow_html=True)
 
-avatar_html = f'<img class="studio-avatar" src="data:image/png;base64,{hero_b64}" alt="Rubinstein" />' if hero_b64 else ''
+king_svg = '<div class="studio-avatar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 4h4"/><path d="M7 10c0-2.2 2.2-4 5-4s5 1.8 5 4c0 1.8-1 3.3-2 4.5l.8 4.5H8.2L9 14.5C8 13.3 7 11.8 7 10z"/><path d="M6 21h12"/></svg></div>'
+avatar_html = f'<img class="studio-avatar" src="data:image/png;base64,{hero_b64}" alt="Rubinstein" />' if hero_b64 else king_svg
 header_html = f'<div class="studio-hero"><div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין — מאמן השחמט האישי</div><div class="studio-subtitle">ניתוח עמדות בזמן אמת, איתור טעויות גסות ובניית תוכניות משחק</div></div></div></div>'
 st.markdown(header_html, unsafe_allow_html=True)
 
