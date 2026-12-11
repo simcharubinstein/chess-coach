@@ -399,6 +399,17 @@ div.stButton > button[kind="secondary"]:hover p {
     text-align: center;
 }
 
+.quick-prompts-label {
+    font-family: 'Assistant', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    margin-top: 10px;
+    margin-bottom: 2px;
+    direction: rtl;
+    text-align: right;
+}
+
 #MainMenu, footer, header {visibility: hidden;}
 @media (max-width: 768px) {
     html, body, .stApp { overflow-x: hidden !important; }
@@ -755,14 +766,44 @@ with col_board_side:
 
     if isinstance(board_state, dict) and "fen" in board_state:
         new_board_fen = board_state["fen"]
-        if new_board_fen and new_board_fen != st.session_state.current_fen:
-            st.session_state.current_fen = new_board_fen
+        new_positions = board_state.get("positions")
+        positions_changed = False
+        if isinstance(new_positions, list) and len(new_positions) > 0:
+            parsed_positions = [
+                (item["fen"], item.get("label", f"#{i}"))
+                for i, item in enumerate(new_positions)
+                if isinstance(item, dict) and item.get("fen")
+            ]
+            if parsed_positions and parsed_positions != st.session_state.loaded_game_fens:
+                st.session_state.loaded_game_fens = parsed_positions
+                positions_changed = True
+        new_ply = board_state.get("ply")
+        ply_changed = False
+        if isinstance(new_ply, int) and st.session_state.loaded_game_fens:
+            clamped_ply = max(0, min(len(st.session_state.loaded_game_fens) - 1, new_ply))
+            if clamped_ply != st.session_state.loaded_game_ply:
+                st.session_state.loaded_game_ply = clamped_ply
+                ply_changed = True
+        if (new_board_fen and new_board_fen != st.session_state.current_fen) or positions_changed or ply_changed:
+            if new_board_fen:
+                st.session_state.current_fen = new_board_fen
             st.session_state.fen_error_msg = ""
             st.session_state.current_pgn = board_state.get("pgn", "")
-            if isinstance(board_state.get("ply"), int) and st.session_state.loaded_game_fens:
-                st.session_state.loaded_game_ply = max(0, min(len(st.session_state.loaded_game_fens) - 1, board_state["ply"]))
             st.session_state.fen_box_nonce += 1
             st.rerun()
+
+    quick_prompts = [
+        ("qp_blunder", "למה המסע הזה היה טעות?"),
+        ("qp_plan", "מה התוכנית שלי מכאן?"),
+        ("qp_best_move", "איזה מסע הייתי צריך לשחק?"),
+    ]
+    quick_prompt_clicked = ""
+    st.markdown('<div class="quick-prompts-label">שאלות מהירות לעמדה</div>', unsafe_allow_html=True)
+    qp_cols = st.columns(len(quick_prompts), gap="small")
+    for qp_col, (qp_key, qp_text) in zip(qp_cols, quick_prompts):
+        with qp_col:
+            if st.button(qp_text, key=qp_key, use_container_width=True):
+                quick_prompt_clicked = qp_text
 
     depth_val = eval_data.get("depth", "LIVE") if eval_data else "AI"
     st.markdown(f"""
@@ -824,6 +865,9 @@ with col_board_side:
                 chosen = st.session_state.saved_games[sel_saved]
                 st.session_state.current_fen = chosen["fen"]
                 st.session_state.current_pgn = chosen["pgn"]
+                positions = build_positions_from_pgn(chosen["pgn"]) if chosen.get("pgn") else []
+                st.session_state.loaded_game_fens = positions
+                st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
                 st.session_state.fen_error_msg = ""
                 st.session_state.board_sync_nonce += 1
                 st.session_state.fen_box_nonce += 1
@@ -843,7 +887,7 @@ with col_coach_side:
     </div>
     """, unsafe_allow_html=True)
 
-    if st.session_state.loaded_game_fens:
+    if st.session_state.loaded_game_fens and len(st.session_state.loaded_game_fens) > 1:
         max_ply = len(st.session_state.loaded_game_fens) - 1
         cur_ply = min(st.session_state.loaded_game_ply, max_ply)
         new_ply = st.slider(
@@ -856,7 +900,6 @@ with col_coach_side:
         if new_ply != cur_ply:
             st.session_state.loaded_game_ply = new_ply
             st.session_state.current_fen = st.session_state.loaded_game_fens[new_ply][0]
-            st.session_state.board_sync_nonce += 1
             st.session_state.fen_box_nonce += 1
             st.rerun()
 
@@ -941,6 +984,8 @@ with col_coach_side:
             st.session_state.current_fen = START_FEN
             st.session_state.fen_error_msg = ""
             st.session_state.current_pgn = ""
+            st.session_state.loaded_game_fens = []
+            st.session_state.loaded_game_ply = 0
             st.session_state.board_sync_nonce += 1
             st.session_state.fen_box_nonce += 1
             st.rerun()
@@ -949,8 +994,8 @@ with col_coach_side:
             st.session_state.chat_messages = []
             st.rerun()
 
-    if send_btn or blunder_btn:
-        clean_q = user_question.strip() if user_question else ""
+    if send_btn or blunder_btn or quick_prompt_clicked:
+        clean_q = quick_prompt_clicked if quick_prompt_clicked else (user_question.strip() if user_question else "")
         if blunder_btn:
             display_q = clean_q if clean_q else "ניתוח טעויות גסות מרשימת המסעים, חולשות וחוזקות היריב, ואיך לשנות את המצב"
         else:

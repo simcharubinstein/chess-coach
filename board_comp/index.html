@@ -414,7 +414,8 @@
         sendValueToStreamlit({
           fen: game.fen(),
           pgn: buildPgnStringUpTo(historyIndex),
-          ply: historyIndex
+          ply: historyIndex,
+          positions: historyStack
         });
       }
     }
@@ -465,7 +466,8 @@
       sendValueToStreamlit({
         fen: game.fen(),
         pgn: buildPgnStringUpTo(historyIndex),
-        ply: historyIndex
+        ply: historyIndex,
+        positions: historyStack
       });
       return true;
     }
@@ -509,7 +511,8 @@
       sendValueToStreamlit({
         fen: game.fen(),
         pgn: buildPgnStringUpTo(historyIndex),
-        ply: historyIndex
+        ply: historyIndex,
+        positions: historyStack
       });
     }
 
@@ -647,6 +650,20 @@
           var gLoad = new Chess();
           if (gLoad.load(historyStack[historyIndex].fen)) {
             game = gLoad;
+            selectedSquare = null;
+            clearHighlights();
+            if (board) board.position(game.fen(), false);
+          }
+          updateNavButtons();
+          syncHeight();
+          return;
+        } else if (typeof args.active_ply === "number" && args.active_ply >= 0 && args.active_ply < historyStack.length && args.active_ply !== historyIndex) {
+          historyIndex = args.active_ply;
+          var gJump = new Chess();
+          if (gJump.load(historyStack[historyIndex].fen)) {
+            game = gJump;
+            selectedSquare = null;
+            clearHighlights();
             if (board) board.position(game.fen(), false);
           }
           updateNavButtons();
