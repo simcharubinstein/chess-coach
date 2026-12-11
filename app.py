@@ -338,8 +338,9 @@ div.stButton > button[kind="secondary"], div.stDownloadButton > button {
     border-radius: 12px !important;
     width: 100% !important;
     min-height: 44px !important;
-    padding: 0.65rem 1.1rem !important;
-    margin-top: 10px !important;
+    height: auto !important;
+    padding: 0.65rem 0.9rem !important;
+    margin-top: 8px !important;
     transition: background-color 0.15s ease, border-color 0.15s ease !important;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
 }
@@ -348,7 +349,11 @@ div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {
     color: #334155 !important;
     font-family: 'Assistant', sans-serif !important;
     font-weight: 600 !important;
-    font-size: 0.93rem !important;
+    font-size: 0.92rem !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
     text-align: center !important;
     margin: 0 !important;
 }
@@ -792,18 +797,17 @@ with col_board_side:
             st.session_state.fen_box_nonce += 1
             st.rerun()
 
-    quick_prompts = [
-        ("qp_blunder", "למה המסע הזה היה טעות?"),
-        ("qp_plan", "מה התוכנית שלי מכאן?"),
-        ("qp_best_move", "איזה מסע הייתי צריך לשחק?"),
-    ]
     quick_prompt_clicked = ""
     st.markdown('<div class="quick-prompts-label">שאלות מהירות לעמדה</div>', unsafe_allow_html=True)
-    qp_cols = st.columns(len(quick_prompts), gap="small")
-    for qp_col, (qp_key, qp_text) in zip(qp_cols, quick_prompts):
-        with qp_col:
-            if st.button(qp_text, key=qp_key, use_container_width=True):
-                quick_prompt_clicked = qp_text
+    qp_row1_col1, qp_row1_col2 = st.columns(2, gap="small")
+    with qp_row1_col1:
+        if st.button("למה המסע הזה היה טעות?", key="qp_blunder", use_container_width=True):
+            quick_prompt_clicked = "למה המסע הזה היה טעות?"
+    with qp_row1_col2:
+        if st.button("מה התוכנית שלי מכאן?", key="qp_plan", use_container_width=True):
+            quick_prompt_clicked = "מה התוכנית שלי מכאן?"
+    if st.button("איזה מסע הייתי צריך לשחק?", key="qp_best_move", use_container_width=True):
+        quick_prompt_clicked = "איזה מסע הייתי צריך לשחק?"
 
     depth_val = eval_data.get("depth", "LIVE") if eval_data else "AI"
     st.markdown(f"""
@@ -886,22 +890,6 @@ with col_coach_side:
         <span class="panel-meta">Coach</span>
     </div>
     """, unsafe_allow_html=True)
-
-    if st.session_state.loaded_game_fens and len(st.session_state.loaded_game_fens) > 1:
-        max_ply = len(st.session_state.loaded_game_fens) - 1
-        cur_ply = min(st.session_state.loaded_game_ply, max_ply)
-        new_ply = st.slider(
-            f"ניווט במהלך המשחק ({st.session_state.loaded_game_fens[cur_ply][1]}):",
-            min_value=0,
-            max_value=max_ply,
-            value=cur_ply,
-            key="pgn_ply_slider"
-        )
-        if new_ply != cur_ply:
-            st.session_state.loaded_game_ply = new_ply
-            st.session_state.current_fen = st.session_state.loaded_game_fens[new_ply][0]
-            st.session_state.fen_box_nonce += 1
-            st.rerun()
 
     if st.session_state.chat_messages:
         for idx, msg in enumerate(st.session_state.chat_messages):

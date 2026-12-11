@@ -197,36 +197,76 @@
       margin-top: 10px;
       border: 1px solid #E2E8F0;
       border-radius: 12px;
-      background: #F8FAFC;
-      padding: 10px 12px;
-      max-height: 118px;
+      background: #FFFFFF;
+      max-height: 176px;
       overflow-y: auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       direction: ltr;
       box-sizing: border-box;
     }
-    .move-chip {
+    .moves-empty {
+      padding: 12px 14px;
+      font-family: 'Assistant', sans-serif;
+      font-size: 0.84rem;
+      color: #64748B;
+      text-align: center;
+      direction: rtl;
+    }
+    .move-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 1fr;
+      align-items: stretch;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .move-row:nth-child(even) {
+      background: #F8FAFC;
+    }
+    .move-row:last-child {
+      border-bottom: none;
+    }
+    .move-num {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
-      padding: 6px 10px;
-      border: 1px solid #E2E8F0;
-      background: #FFFFFF;
+      font-weight: 600;
+      color: #94A3B8;
+      background: #F8FAFC;
+      border-right: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 4px;
+      user-select: none;
+    }
+    .move-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border: none;
+      background: transparent;
       color: #0F172A;
       cursor: pointer;
-      border-radius: 8px;
-      transition: all 0.12s ease;
+      text-align: left;
+      transition: background-color 0.12s ease, color 0.12s ease;
     }
-    .move-chip:hover {
-      border-color: #4F46E5;
+    .move-cell:hover {
+      background: #EEF2FF;
       color: #4F46E5;
     }
-    .move-chip.active-move {
+    .move-cell:focus-visible {
+      outline: 2px solid #2563EB;
+      outline-offset: -2px;
+    }
+    .move-cell.active-move {
       background: #4F46E5;
-      border-color: #4F46E5;
       color: #FFFFFF;
       font-weight: 700;
+    }
+    .move-cell-empty {
+      padding: 7px 12px;
+      color: #CBD5E1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      user-select: none;
     }
     @media (max-width: 520px) {
       .board-stage { gap: 8px; }
@@ -366,22 +406,80 @@
       return parts.join(" ");
     }
 
+    function parseMoveLabel(label, fallbackNum) {
+      var raw = (label || "").trim();
+      var blackMatch = raw.match(/^(\d+)\.\.\.\s*(.+)$/);
+      if (blackMatch) {
+        return { num: blackMatch[1], isBlack: true, san: blackMatch[2].trim() };
+      }
+      var whiteMatch = raw.match(/^(\d+)\.\s*(.+)$/);
+      if (whiteMatch) {
+        return { num: whiteMatch[1], isBlack: false, san: whiteMatch[2].trim() };
+      }
+      return { num: String(fallbackNum), isBlack: false, san: raw };
+    }
+
     function renderMovesPanel() {
       var panel = document.getElementById("movesPanel");
       if (!panel) return;
       panel.innerHTML = "";
-      for (var i = 0; i < historyStack.length; i++) {
-        (function(idx) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "move-chip" + (idx === historyIndex ? " active-move" : "");
-          btn.textContent = historyStack[idx].label || ("#" + idx);
-          btn.addEventListener("click", function() {
-            jumpToIndex(idx);
-          });
-          panel.appendChild(btn);
-        })(i);
+      if (historyStack.length <= 1) {
+        var emptyEl = document.createElement("div");
+        emptyEl.className = "moves-empty";
+        emptyEl.textContent = "בצע מסעים על הלוח או טען PGN כדי לראות ולנווט ברשימת המסעים";
+        panel.appendChild(emptyEl);
+        return;
       }
+      var rows = [];
+      for (var i = 1; i < historyStack.length; i++) {
+        var parsed = parseMoveLabel(historyStack[i].label, Math.ceil(i / 2));
+        if (!parsed.isBlack) {
+          rows.push({ num: parsed.num, whiteIdx: i, whiteSan: parsed.san, blackIdx: null, blackSan: "" });
+        } else {
+          var lastRow = rows[rows.length - 1];
+          if (lastRow && lastRow.blackIdx === null && lastRow.num === parsed.num) {
+            lastRow.blackIdx = i;
+            lastRow.blackSan = parsed.san;
+          } else {
+            rows.push({ num: parsed.num, whiteIdx: null, whiteSan: "", blackIdx: i, blackSan: parsed.san });
+          }
+        }
+      }
+      rows.forEach(function(r) {
+        var rowEl = document.createElement("div");
+        rowEl.className = "move-row";
+        var numEl = document.createElement("span");
+        numEl.className = "move-num";
+        numEl.textContent = r.num + ".";
+        rowEl.appendChild(numEl);
+        if (r.whiteIdx !== null) {
+          var wBtn = document.createElement("button");
+          wBtn.type = "button";
+          wBtn.className = "move-cell" + (r.whiteIdx === historyIndex ? " active-move" : "");
+          wBtn.textContent = r.whiteSan;
+          wBtn.addEventListener("click", function() { jumpToIndex(r.whiteIdx); });
+          rowEl.appendChild(wBtn);
+        } else {
+          var wEmpty = document.createElement("span");
+          wEmpty.className = "move-cell-empty";
+          wEmpty.textContent = "...";
+          rowEl.appendChild(wEmpty);
+        }
+        if (r.blackIdx !== null) {
+          var bBtn = document.createElement("button");
+          bBtn.type = "button";
+          bBtn.className = "move-cell" + (r.blackIdx === historyIndex ? " active-move" : "");
+          bBtn.textContent = r.blackSan;
+          bBtn.addEventListener("click", function() { jumpToIndex(r.blackIdx); });
+          rowEl.appendChild(bBtn);
+        } else {
+          var bEmpty = document.createElement("span");
+          bEmpty.className = "move-cell-empty";
+          bEmpty.textContent = "";
+          rowEl.appendChild(bEmpty);
+        }
+        panel.appendChild(rowEl);
+      });
       var activeEl = panel.querySelector(".active-move");
       if (activeEl) {
         activeEl.scrollIntoView({ block: "nearest", inline: "nearest" });
