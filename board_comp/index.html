@@ -20,19 +20,19 @@
     .board-stage {
       display: flex;
       align-items: stretch;
-      gap: 10px;
-      width: min(460px, 100%);
+      gap: 8px;
+      width: min(370px, 100%);
       direction: ltr;
     }
     .board-wrap {
       position: relative;
       flex: 1;
       min-width: 0;
-      max-width: 430px;
-      border-radius: 14px;
+      max-width: 344px;
+      border-radius: 12px;
       overflow: hidden;
       border: 1px solid rgba(15, 23, 42, 0.12);
-      box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.08);
     }
     #myBoard {
       width: 100%;
@@ -141,22 +141,22 @@
       width: 100%;
     }
     .eval-badge {
-      margin-top: 8px;
+      margin-top: 6px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: #11161F;
       background: #FFFFFF;
       border: 1px solid #E2E6ED;
       border-radius: 999px;
-      padding: 4px 14px;
+      padding: 2px 11px;
       direction: ltr;
     }
     .controls-row {
       display: flex;
-      gap: 8px;
-      width: min(430px, 100%);
-      margin-top: 10px;
+      gap: 6px;
+      width: min(370px, 100%);
+      margin-top: 8px;
       direction: ltr;
     }
     .nav-btn {
@@ -164,23 +164,23 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-height: 44px;
+      gap: 5px;
+      min-height: 36px;
       background: #FFFFFF;
       color: #0F172A;
       border: 1px solid #E2E8F0;
-      border-radius: 11px;
-      padding: 8px 8px;
+      border-radius: 10px;
+      padding: 5px 6px;
       font-family: 'Assistant', sans-serif;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.82rem;
       cursor: pointer;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
       transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .nav-btn-sm {
-      flex: 0 0 44px;
-      min-width: 44px;
+      flex: 0 0 36px;
+      min-width: 36px;
       padding: 0;
     }
     .nav-btn:hover:not(:disabled) {
@@ -193,12 +193,12 @@
       cursor: not-allowed;
     }
     .moves-panel {
-      width: min(430px, 100%);
-      margin-top: 10px;
+      width: min(370px, 100%);
+      margin-top: 6px;
       border: 1px solid #E2E8F0;
-      border-radius: 12px;
+      border-radius: 10px;
       background: #FFFFFF;
-      max-height: 176px;
+      max-height: 108px;
       overflow-y: auto;
       direction: ltr;
       box-sizing: border-box;
@@ -669,7 +669,7 @@
     };
 
     function syncHeight() {
-      var h = Math.max(460, document.body.scrollHeight + 28);
+      var h = Math.max(380, document.body.scrollHeight + 10);
       setFrameHeight(h);
     }
 

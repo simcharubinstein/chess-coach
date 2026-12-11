@@ -92,16 +92,15 @@ html, body, [class*="css"], .stApp {
 }
 
 header[data-testid="stHeader"] {
-    background: transparent !important;
-    height: 2rem !important;
+    display: none !important;
 }
 
 .block-container {
-    padding-top: 2.6rem !important;
-    padding-bottom: 4rem !important;
-    padding-left: 2.4rem !important;
-    padding-right: 2.4rem !important;
-    max-width: 1320px !important;
+    padding-top: 0.7rem !important;
+    padding-bottom: 1rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+    max-width: 1380px !important;
 }
 
 [data-testid="stMarkdownContainer"],
@@ -156,10 +155,10 @@ header[data-testid="stHeader"] {
     align-items: center;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
-    border-radius: 20px;
-    padding: 22px 30px;
-    margin-bottom: 28px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 12px 32px -4px rgba(15, 23, 42, 0.04);
+    border-radius: 14px;
+    padding: 10px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 8px 20px -4px rgba(15, 23, 42, 0.04);
     direction: rtl;
     color: var(--ink-primary);
 }
@@ -167,40 +166,40 @@ header[data-testid="stHeader"] {
 .studio-brand {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 12px;
 }
 
 .studio-avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
     object-fit: cover;
     border: 1px solid var(--border-hairline);
 }
 
 .studio-title {
     font-family: 'Assistant', sans-serif;
-    font-size: 1.65rem;
+    font-size: 1.28rem;
     font-weight: 800;
     letter-spacing: -0.025em;
     color: var(--ink-primary);
-    line-height: 1.2;
+    line-height: 1.15;
 }
 
 .studio-subtitle {
-    font-size: 0.96rem;
+    font-size: 0.85rem;
     color: var(--ink-secondary);
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
 .studio-pill {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     color: var(--accent-primary);
     background: #EEF2FF;
     border: 1px solid #E0E7FF;
-    padding: 6px 14px;
+    padding: 4px 11px;
     border-radius: 999px;
     direction: ltr;
     white-space: nowrap;
@@ -209,9 +208,9 @@ header[data-testid="stHeader"] {
 [data-testid="stColumn"] {
     background-color: var(--bg-surface) !important;
     border: 1px solid var(--border-hairline) !important;
-    border-radius: 20px !important;
-    padding: 28px 30px !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 14px 36px -6px rgba(15, 23, 42, 0.05) !important;
+    border-radius: 16px !important;
+    padding: 14px 16px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 24px -6px rgba(15, 23, 42, 0.05) !important;
 }
 
 [data-testid="stColumn"] [data-testid="stColumn"] {
@@ -224,11 +223,11 @@ header[data-testid="stHeader"] {
 
 .panel-heading {
     font-family: 'Assistant', sans-serif;
-    font-size: 1.02rem;
+    font-size: 0.96rem;
     font-weight: 800;
     color: var(--ink-primary);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
     border-bottom: 1px solid var(--border-hairline);
     display: flex;
     justify-content: space-between;
@@ -373,44 +372,44 @@ div.stButton > button[kind="secondary"]:hover p {
     align-items: center;
     background: #F8FAFC;
     border: 1px solid var(--border-hairline);
-    border-radius: 12px;
-    padding: 10px 14px;
-    margin-bottom: 8px;
+    border-radius: 9px;
+    padding: 5px 10px;
+    margin-bottom: 5px;
     direction: ltr;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.84rem;
-    gap: 10px;
+    font-size: 0.78rem;
+    gap: 8px;
 }
 
 .score-badge {
     background-color: #E2E8F0;
     color: var(--ink-primary);
-    border-radius: 8px;
-    padding: 3px 10px;
+    border-radius: 7px;
+    padding: 2px 8px;
     font-weight: 700;
-    font-size: 0.8rem;
-    min-width: 56px;
+    font-size: 0.75rem;
+    min-width: 50px;
     text-align: center;
 }
 
 .score-badge-top {
     background-color: var(--accent-primary);
     color: #FFFFFF;
-    border-radius: 8px;
-    padding: 3px 10px;
+    border-radius: 7px;
+    padding: 2px 8px;
     font-weight: 700;
-    font-size: 0.8rem;
-    min-width: 56px;
+    font-size: 0.75rem;
+    min-width: 50px;
     text-align: center;
 }
 
 .quick-prompts-label {
     font-family: 'Assistant', sans-serif;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--ink-secondary);
-    margin-top: 10px;
-    margin-bottom: 2px;
+    margin-top: 6px;
+    margin-bottom: 0;
     direction: rtl;
     text-align: right;
 }
@@ -766,7 +765,7 @@ with col_board_side:
         active_ply=st.session_state.loaded_game_ply,
         sync_nonce=st.session_state.board_sync_nonce,
         key=dynamic_board_key,
-        height=620
+        height=500
     )
 
     if isinstance(board_state, dict) and "fen" in board_state:
@@ -809,9 +808,10 @@ with col_board_side:
     if st.button("איזה מסע הייתי צריך לשחק?", key="qp_best_move", use_container_width=True):
         quick_prompt_clicked = "איזה מסע הייתי צריך לשחק?"
 
+with col_coach_side:
     depth_val = eval_data.get("depth", "LIVE") if eval_data else "AI"
     st.markdown(f"""
-    <div class="panel-heading" style="margin-top:16px;">
+    <div class="panel-heading">
         <span>קווי מנוע מובילים</span>
         <span class="panel-meta">Stockfish · Depth {depth_val}</span>
     </div>
@@ -830,62 +830,12 @@ with col_board_side:
         st.markdown("""
         <div class="pv-row">
             <span class="score-badge">Ready</span>
-            <span style="color:#525D70; font-family:'Assistant',sans-serif;">העמדה מסונכרנת — שאל את המאמן מימין</span>
+            <span style="color:#525D70; font-family:'Assistant',sans-serif;">העמדה מסונכרנת — שאל את המאמן למטה</span>
         </div>
         """, unsafe_allow_html=True)
 
     st.markdown("""
-    <div class="panel-heading" style="margin-top:16px;">
-        <span>רשימת המסעים על הלוח</span>
-        <span class="panel-meta">PGN</span>
-    </div>
-    """, unsafe_allow_html=True)
-
-    if st.session_state.current_pgn:
-        st.code(st.session_state.current_pgn, language=None)
-        if st.button("שמור רצף מסעים לניתוח"):
-            ts = datetime.datetime.now().strftime("%d.%m %H:%M")
-            entry = {
-                "title": f"משחק מתאריך {ts}",
-                "pgn": st.session_state.current_pgn,
-                "fen": st.session_state.current_fen
-            }
-            if not any(g["pgn"] == entry["pgn"] for g in st.session_state.saved_games):
-                st.session_state.saved_games.insert(0, entry)
-                persist_saved_games(st.session_state.saved_games)
-            st.success("רשימת המסעים נשמרה! תוכל לנתח אותה עכשיו או לטעון בהמשך.")
-    else:
-        st.caption("בצע מסעים על הלוח — הרשימה תירשם כאן אוטומטית.")
-
-    if st.session_state.saved_games:
-        with st.expander(f"משחקים שמורים ({len(st.session_state.saved_games)})", expanded=False):
-            sel_saved = st.selectbox(
-                "בחר משחק שמור:",
-                options=range(len(st.session_state.saved_games)),
-                format_func=lambda i: st.session_state.saved_games[i]["title"],
-                key="saved_game_select"
-            )
-            if st.button("טען משחק שמור ללוח"):
-                chosen = st.session_state.saved_games[sel_saved]
-                st.session_state.current_fen = chosen["fen"]
-                st.session_state.current_pgn = chosen["pgn"]
-                positions = build_positions_from_pgn(chosen["pgn"]) if chosen.get("pgn") else []
-                st.session_state.loaded_game_fens = positions
-                st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
-                st.session_state.fen_error_msg = ""
-                st.session_state.board_sync_nonce += 1
-                st.session_state.fen_box_nonce += 1
-                st.rerun()
-            st.download_button(
-                "ייצא משחקים שמורים (JSON)",
-                data=json.dumps(st.session_state.saved_games, ensure_ascii=False, indent=2),
-                file_name="rubinstein_saved_games.json",
-                mime="application/json"
-            )
-
-with col_coach_side:
-    st.markdown("""
-    <div class="panel-heading">
+    <div class="panel-heading" style="margin-top:8px;">
         <span>שיחה וניתוח עם המאמן</span>
         <span class="panel-meta">Coach</span>
     </div>
@@ -907,7 +857,7 @@ with col_coach_side:
     prompt_widget_key = f"user_chat_input_{st.session_state.prompt_box_nonce}"
     user_question = st.text_area(
         "כתוב למאמן (שאלת המשך או ניתוח עמדה):",
-        height=96,
+        height=72,
         key=prompt_widget_key,
         placeholder="לדוגמה: מה התוכנית הטובה ביותר ללבן כאן? למה כדאי לשחק g4?"
     )
@@ -981,6 +931,49 @@ with col_coach_side:
         if st.button("נקה היסטוריית צ׳אט", use_container_width=True):
             st.session_state.chat_messages = []
             st.rerun()
+
+    with st.expander("שמירת משחק / משחקים שמורים (PGN)", expanded=False):
+        if st.session_state.current_pgn:
+            st.code(st.session_state.current_pgn, language=None)
+            if st.button("שמור רצף מסעים לניתוח", use_container_width=True):
+                ts = datetime.datetime.now().strftime("%d.%m %H:%M")
+                entry = {
+                    "title": f"משחק מתאריך {ts}",
+                    "pgn": st.session_state.current_pgn,
+                    "fen": st.session_state.current_fen
+                }
+                if not any(g["pgn"] == entry["pgn"] for g in st.session_state.saved_games):
+                    st.session_state.saved_games.insert(0, entry)
+                    persist_saved_games(st.session_state.saved_games)
+                st.success("רשימת המסעים נשמרה! תוכל לנתח אותה עכשיו או לטעון בהמשך.")
+        else:
+            st.caption("בצע מסעים על הלוח — הרשימה תירשם כאן אוטומטית.")
+
+        if st.session_state.saved_games:
+            sel_saved = st.selectbox(
+                "בחר משחק שמור:",
+                options=range(len(st.session_state.saved_games)),
+                format_func=lambda i: st.session_state.saved_games[i]["title"],
+                key="saved_game_select"
+            )
+            if st.button("טען משחק שמור ללוח", use_container_width=True):
+                chosen = st.session_state.saved_games[sel_saved]
+                st.session_state.current_fen = chosen["fen"]
+                st.session_state.current_pgn = chosen["pgn"]
+                positions = build_positions_from_pgn(chosen["pgn"]) if chosen.get("pgn") else []
+                st.session_state.loaded_game_fens = positions
+                st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+                st.session_state.fen_error_msg = ""
+                st.session_state.board_sync_nonce += 1
+                st.session_state.fen_box_nonce += 1
+                st.rerun()
+            st.download_button(
+                "ייצא משחקים שמורים (JSON)",
+                data=json.dumps(st.session_state.saved_games, ensure_ascii=False, indent=2),
+                file_name="rubinstein_saved_games.json",
+                mime="application/json",
+                use_container_width=True
+            )
 
     if send_btn or blunder_btn or quick_prompt_clicked:
         clean_q = quick_prompt_clicked if quick_prompt_clicked else (user_question.strip() if user_question else "")
