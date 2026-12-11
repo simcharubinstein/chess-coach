@@ -71,14 +71,15 @@ css_styles = """
 @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
-    --bg-canvas: #F8FAFC;
+    --bg-canvas: #F6F5F1;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #F1F5F9;
-    --ink-primary: #0F172A;
-    --ink-secondary: #64748B;
-    --accent-primary: #4F46E5;
-    --accent-hover: #4338CA;
-    --border-hairline: rgba(15, 23, 42, 0.08);
+    --bg-subtle: #EFECE4;
+    --ink-primary: #17191C;
+    --ink-secondary: #5C616B;
+    --accent-primary: #1B5E46;
+    --accent-hover: #144835;
+    --accent-tint: #EBF3EF;
+    --border-hairline: #E5E2DA;
 }
 
 html, body, [class*="css"], .stApp {
@@ -88,7 +89,6 @@ html, body, [class*="css"], .stApp {
 
 .stApp {
     background-color: var(--bg-canvas) !important;
-    background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(79, 70, 229, 0.06), transparent) !important;
 }
 
 header[data-testid="stHeader"] {
@@ -96,10 +96,10 @@ header[data-testid="stHeader"] {
 }
 
 .block-container {
-    padding-top: 0.7rem !important;
-    padding-bottom: 1rem !important;
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.8rem !important;
+    padding-left: 1.4rem !important;
+    padding-right: 1.4rem !important;
     max-width: 1380px !important;
 }
 
@@ -115,24 +115,24 @@ header[data-testid="stHeader"] {
     direction: rtl !important;
     text-align: right !important;
     unicode-bidi: isolate !important;
-    line-height: 1.75 !important;
+    line-height: 1.72 !important;
     color: var(--ink-primary) !important;
     max-width: 72ch;
 }
 
 [data-testid="stMarkdownContainer"] p,
 [data-testid="stMarkdownContainer"] li {
-    font-size: 1.02rem !important;
+    font-size: 1rem !important;
 }
 
 [data-testid="stMarkdownContainer"] h3 {
-    font-family: 'Assistant', sans-serif !important;
-    font-weight: 800 !important;
-    font-size: 1.2rem !important;
+    font-family: 'Frank Ruhl Libre', serif !important;
+    font-weight: 700 !important;
+    font-size: 1.24rem !important;
     color: var(--ink-primary) !important;
     border-bottom: 1px solid var(--border-hairline);
-    padding-bottom: 6px;
-    margin-top: 20px !important;
+    padding-bottom: 5px;
+    margin-top: 16px !important;
 }
 
 [data-testid="stMarkdownContainer"] code {
@@ -140,8 +140,8 @@ header[data-testid="stHeader"] {
     unicode-bidi: embed !important;
     display: inline-block !important;
     font-family: 'JetBrains Mono', monospace !important;
-    background-color: #EEF2F6 !important;
-    color: #0F172A !important;
+    background-color: var(--bg-subtle) !important;
+    color: var(--ink-primary) !important;
     border: 1px solid var(--border-hairline) !important;
     border-radius: 6px !important;
     padding: 1px 7px !important;
@@ -157,8 +157,7 @@ header[data-testid="stHeader"] {
     border: 1px solid var(--border-hairline);
     border-radius: 14px;
     padding: 10px 20px;
-    margin-bottom: 12px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 8px 20px -4px rgba(15, 23, 42, 0.04);
+    margin-bottom: 10px;
     direction: rtl;
     color: var(--ink-primary);
 }
@@ -166,51 +165,79 @@ header[data-testid="stHeader"] {
 .studio-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
 }
 
 .studio-avatar {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 10px;
     object-fit: cover;
     border: 1px solid var(--border-hairline);
 }
 
 .studio-title {
-    font-family: 'Assistant', sans-serif;
-    font-size: 1.28rem;
-    font-weight: 800;
-    letter-spacing: -0.025em;
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: 1.48rem;
+    font-weight: 900;
+    letter-spacing: -0.015em;
     color: var(--ink-primary);
-    line-height: 1.15;
+    line-height: 1.1;
 }
 
 .studio-subtitle {
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     color: var(--ink-secondary);
     margin-top: 2px;
 }
 
-.studio-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--accent-primary);
-    background: #EEF2FF;
-    border: 1px solid #E0E7FF;
-    padding: 4px 11px;
-    border-radius: 999px;
-    direction: ltr;
-    white-space: nowrap;
+div[data-testid="stRadio"] {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    padding: 6px 12px;
+    margin-bottom: 6px;
+    direction: rtl;
+}
+
+div[data-testid="stRadio"] > label {
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    color: var(--ink-secondary) !important;
+    margin-bottom: 4px !important;
+}
+
+div[data-testid="stRadio"] div[role="radiogroup"] {
+    gap: 6px !important;
+    flex-direction: row !important;
+}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label {
+    background: var(--bg-subtle) !important;
+    border: 1px solid transparent !important;
+    border-radius: 8px !important;
+    padding: 5px 14px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
+    background: var(--accent-primary) !important;
+    color: #FFFFFF !important;
+}
+
+div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
 }
 
 [data-testid="stColumn"] {
     background-color: var(--bg-surface) !important;
     border: 1px solid var(--border-hairline) !important;
-    border-radius: 16px !important;
+    border-radius: 14px !important;
     padding: 14px 16px !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 10px 24px -6px rgba(15, 23, 42, 0.05) !important;
 }
 
 [data-testid="stColumn"] [data-testid="stColumn"] {
@@ -218,7 +245,6 @@ header[data-testid="stHeader"] {
     border: none !important;
     border-radius: 0 !important;
     padding: 0 !important;
-    box-shadow: none !important;
 }
 
 .panel-heading {
@@ -237,22 +263,22 @@ header[data-testid="stHeader"] {
 
 .panel-meta {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 600;
-    color: var(--ink-secondary);
-    background: #F1F5F9;
-    padding: 3px 9px;
+    color: var(--accent-primary);
+    background: var(--accent-tint);
+    padding: 3px 10px;
     border-radius: 999px;
     direction: ltr;
 }
 
 [data-testid="stChatMessage"] {
-    background-color: #F8FAFC !important;
+    background-color: #FAF9F6 !important;
     border: 1px solid var(--border-hairline) !important;
     border-right: 4px solid var(--accent-primary) !important;
     border-radius: 12px !important;
-    padding: 14px 18px !important;
-    margin-bottom: 10px !important;
+    padding: 12px 16px !important;
+    margin-bottom: 8px !important;
     box-shadow: none !important;
 }
 
@@ -263,14 +289,14 @@ label, .stTextInput label, .stTextArea label {
     display: block !important;
     font-family: 'Assistant', sans-serif !important;
     font-weight: 700 !important;
-    font-size: 0.93rem !important;
+    font-size: 0.92rem !important;
     color: var(--ink-primary) !important;
-    margin-bottom: 6px !important;
+    margin-bottom: 5px !important;
 }
 
 [data-testid="stFileUploaderDropzone"] {
-    background-color: #F8FAFC !important;
-    border: 1px dashed #CBD5E1 !important;
+    background-color: #FAF9F6 !important;
+    border: 1px dashed #CFCAC0 !important;
     border-radius: 12px !important;
     padding: 12px 14px !important;
 }
@@ -280,20 +306,20 @@ textarea {
     text-align: right !important;
     unicode-bidi: plaintext !important;
     font-family: 'Assistant', sans-serif !important;
-    font-size: 1rem !important;
-    line-height: 1.6 !important;
-    background-color: #F8FAFC !important;
+    font-size: 0.98rem !important;
+    line-height: 1.55 !important;
+    background-color: #FAF9F6 !important;
     color: var(--ink-primary) !important;
-    border: 1px solid #CBD5E1 !important;
+    border: 1px solid #D5D0C5 !important;
     border-radius: 12px !important;
-    padding: 12px 14px !important;
+    padding: 10px 14px !important;
     box-shadow: none !important;
 }
 
 textarea:focus {
     background-color: #FFFFFF !important;
     border-color: var(--accent-primary) !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14) !important;
+    box-shadow: 0 0 0 3px rgba(27, 94, 70, 0.14) !important;
 }
 
 button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, [data-testid="stExpander"] summary:focus-visible {
@@ -309,46 +335,42 @@ div.stButton > button[kind="primary"] {
     background: var(--accent-primary) !important;
     color: #FFFFFF !important;
     border: none !important;
-    border-radius: 12px !important;
+    border-radius: 10px !important;
     width: 100% !important;
-    min-height: 46px !important;
-    padding: 0.75rem 1.3rem !important;
-    margin-top: 10px !important;
-    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.24) !important;
-    transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease !important;
+    min-height: 44px !important;
+    padding: 0.65rem 1.2rem !important;
+    margin-top: 8px !important;
+    transition: background-color 0.15s ease !important;
 }
 
 div.stButton > button[kind="primary"] p {
     color: #FFFFFF !important;
     font-weight: 700 !important;
-    font-size: 0.98rem !important;
+    font-size: 0.96rem !important;
 }
 
 div.stButton > button[kind="primary"]:hover {
     background: var(--accent-hover) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28) !important;
 }
 
 div.stButton > button[kind="secondary"], div.stDownloadButton > button {
     background-color: #FFFFFF !important;
     color: var(--ink-primary) !important;
-    border: 1px solid #E2E8F0 !important;
-    border-radius: 12px !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: 10px !important;
     width: 100% !important;
     min-height: 44px !important;
     height: auto !important;
-    padding: 0.65rem 0.9rem !important;
-    margin-top: 8px !important;
+    padding: 0.55rem 0.85rem !important;
+    margin-top: 6px !important;
     transition: background-color 0.15s ease, border-color 0.15s ease !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
 }
 
 div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {
-    color: #334155 !important;
+    color: var(--ink-primary) !important;
     font-family: 'Assistant', sans-serif !important;
     font-weight: 600 !important;
-    font-size: 0.92rem !important;
+    font-size: 0.9rem !important;
     line-height: 1.35 !important;
     white-space: normal !important;
     overflow: visible !important;
@@ -358,19 +380,19 @@ div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {
 }
 
 div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {
-    background-color: #F8FAFC !important;
-    border-color: #CBD5E1 !important;
+    background-color: var(--accent-tint) !important;
+    border-color: var(--accent-primary) !important;
 }
 
 div.stButton > button[kind="secondary"]:hover p {
-    color: var(--ink-primary) !important;
+    color: var(--accent-primary) !important;
 }
 
 .pv-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #F8FAFC;
+    background: #FAF9F6;
     border: 1px solid var(--border-hairline);
     border-radius: 9px;
     padding: 5px 10px;
@@ -382,7 +404,7 @@ div.stButton > button[kind="secondary"]:hover p {
 }
 
 .score-badge {
-    background-color: #E2E8F0;
+    background-color: var(--bg-subtle);
     color: var(--ink-primary);
     border-radius: 7px;
     padding: 2px 8px;
@@ -418,11 +440,11 @@ div.stButton > button[kind="secondary"]:hover p {
 @media (max-width: 768px) {
     html, body, .stApp { overflow-x: hidden !important; }
     .block-container { padding-left: 0.75rem !important; padding-right: 0.75rem !important; padding-top: 0.6rem !important; padding-bottom: 2rem !important; }
-    .studio-hero { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px; margin-bottom: 14px; }
-    .studio-title { font-size: 1.25rem; }
+    .studio-hero { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; margin-bottom: 10px; }
+    .studio-title { font-size: 1.3rem; }
     .studio-subtitle { font-size: 0.84rem; }
-    [data-testid="stColumn"] { padding: 14px 14px !important; }
-    .panel-heading { font-size: 0.92rem; margin-bottom: 10px; }
+    [data-testid="stColumn"] { padding: 12px 12px !important; }
+    .panel-heading { font-size: 0.92rem; margin-bottom: 8px; }
     .pv-row { font-size: 0.78rem; padding: 8px 10px; }
     [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 0.96rem !important; line-height: 1.72 !important; }
 }
@@ -431,16 +453,13 @@ div.stButton > button[kind="secondary"]:hover p {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }
-    div.stButton > button[kind="primary"]:hover {
-        transform: none !important;
-    }
 }
 </style>
 """
 st.markdown(css_styles, unsafe_allow_html=True)
 
 avatar_html = f'<img class="studio-avatar" src="data:image/png;base64,{hero_b64}" alt="Rubinstein" />' if hero_b64 else ''
-header_html = f'<div class="studio-hero"><div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין — מאמן השחמט האישי</div><div class="studio-subtitle">ניתוח עמדות בזמן אמת, איתור טעויות גסות ובניית תוכניות משחק</div></div></div><div class="studio-pill">Stockfish + Gemini</div></div>'
+header_html = f'<div class="studio-hero"><div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין — מאמן השחמט האישי</div><div class="studio-subtitle">ניתוח עמדות בזמן אמת, איתור טעויות גסות ובניית תוכניות משחק</div></div></div></div>'
 st.markdown(header_html, unsafe_allow_html=True)
 
 START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
@@ -828,7 +847,6 @@ with col_board_side:
     st.markdown("""
     <div class="panel-heading">
         <span>לוח ניתוח</span>
-        <span class="panel-meta">Live Sync</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -1134,7 +1152,7 @@ with col_coach_side:
             if not api_key:
                 st.session_state.chat_messages.append({
                     "role": "assistant",
-                    "content": "⚠️ לא נמצא מפתח API תקין בקובץ `.env` או ב-Secrets."
+                    "content": "לא נמצא מפתח API תקין בקובץ `.env` או ב-Secrets."
                 })
             else:
                 board_inventory = describe_board_explicitly(st.session_state.current_fen)
@@ -1268,7 +1286,7 @@ with col_coach_side:
                 if not success:
                     st.session_state.chat_messages.append({
                         "role": "assistant",
-                        "content": f"⚠️ השרת עמוס כרגע, נסה לשלוח שוב בעוד מספר שניות. ({last_err})"
+                        "content": f"השרת עמוס כרגע, נסה לשלוח שוב בעוד מספר שניות. ({last_err})"
                     })
 
         st.session_state.prompt_box_nonce += 1
