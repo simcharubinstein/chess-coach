@@ -71,14 +71,14 @@ css_styles = """
 @import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 :root {
-    --bg-canvas: #F4F5F7;
+    --bg-canvas: #F1F5F9;
     --bg-surface: #FFFFFF;
-    --bg-subtle: #EEF2F6;
+    --bg-subtle: #E7EFF6;
     --ink-primary: #0F172A;
     --ink-secondary: #475569;
-    --accent-primary: #166534;
-    --accent-hover: #14532D;
-    --accent-tint: #ECFDF5;
+    --accent-primary: #1E5B88;
+    --accent-hover: #16466A;
+    --accent-tint: #EBF4FA;
     --border-hairline: rgba(15, 23, 42, 0.08);
     --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 10px 28px -8px rgba(15, 23, 42, 0.07);
 }
@@ -89,7 +89,7 @@ html, body, [class*="css"], .stApp {
 }
 
 .stApp {
-    background: radial-gradient(circle at top right, #EEF6F1 0%, var(--bg-canvas) 42%) !important;
+    background: radial-gradient(circle at top right, #E2EFF8 0%, var(--bg-canvas) 45%) !important;
 }
 
 header[data-testid="stHeader"] {
@@ -239,7 +239,7 @@ div[data-testid="stRadio"] div[role="radiogroup"] label {
 div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) {
     background: var(--accent-primary) !important;
     color: #FFFFFF !important;
-    box-shadow: 0 2px 6px rgba(22, 101, 52, 0.25) !important;
+    box-shadow: 0 2px 6px rgba(30, 91, 136, 0.25) !important;
 }
 
 div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
@@ -284,7 +284,7 @@ div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
     font-variant-numeric: tabular-nums;
     color: var(--accent-primary);
     background: var(--accent-tint);
-    border: 1px solid rgba(22, 101, 52, 0.16);
+    border: 1px solid rgba(30, 91, 136, 0.16);
     padding: 3px 10px;
     border-radius: 999px;
     direction: ltr;
@@ -337,7 +337,7 @@ textarea {
 textarea:focus {
     background-color: #FFFFFF !important;
     border-color: var(--accent-primary) !important;
-    box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14) !important;
+    box-shadow: 0 0 0 3px rgba(30, 91, 136, 0.14) !important;
 }
 
 button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, [data-testid="stExpander"] summary:focus-visible {
@@ -350,7 +350,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-
 }
 
 div.stButton > button[kind="primary"] {
-    background: linear-gradient(180deg, #15803D 0%, var(--accent-primary) 100%) !important;
+    background: linear-gradient(180deg, #2A70A3 0%, var(--accent-primary) 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
     border-radius: 11px !important;
@@ -358,7 +358,7 @@ div.stButton > button[kind="primary"] {
     min-height: 44px !important;
     padding: 0.65rem 1.2rem !important;
     margin-top: 8px !important;
-    box-shadow: 0 4px 12px -2px rgba(22, 101, 52, 0.35) !important;
+    box-shadow: 0 4px 12px -2px rgba(30, 91, 136, 0.35) !important;
     transition: transform 0.12s ease, filter 0.15s ease !important;
 }
 
@@ -402,7 +402,7 @@ div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {
 
 div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {
     background-color: var(--accent-tint) !important;
-    border-color: rgba(22, 101, 52, 0.35) !important;
+    border-color: rgba(30, 91, 136, 0.35) !important;
 }
 
 div.stButton > button[kind="secondary"]:hover p {
