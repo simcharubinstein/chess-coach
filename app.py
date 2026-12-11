@@ -444,6 +444,9 @@ header_html = f'<div class="studio-hero"><div class="studio-brand">{avatar_html}
 st.markdown(header_html, unsafe_allow_html=True)
 
 START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+SAMPLE_BLUNDER_PGN = "1. e4 e5 2. Nf3 f6"
+SAMPLE_BLUNDER_UCI = "f7f6"
+FREE_DAILY_LIMIT = 5
 if "current_fen" not in st.session_state:
     st.session_state.current_fen = START_FEN
 if "current_pgn" not in st.session_state:
@@ -466,12 +469,24 @@ if "loaded_game_fens" not in st.session_state:
     st.session_state.loaded_game_fens = []
 if "loaded_game_ply" not in st.session_state:
     st.session_state.loaded_game_ply = 0
-SAVED_GAMES_FILE = os.path.join(BASE_DIR, "saved_games.json")
+if "mistake_move_uci" not in st.session_state:
+    st.session_state.mistake_move_uci = ""
+if "skill_level" not in st.session_state:
+    st.session_state.skill_level = "מתחיל"
+if "plan_tier" not in st.session_state:
+    st.session_state.plan_tier = "Pro"
+if "usage_date" not in st.session_state:
+    st.session_state.usage_date = datetime.date.today().isoformat()
+if "usage_count" not in st.session_state:
+    st.session_state.usage_count = 0
 
-def load_saved_games():
+SAVED_GAMES_FILE = os.path.join(BASE_DIR, "saved_games.json")
+MISTAKES_BANK_FILE = os.path.join(BASE_DIR, "mistakes_bank.json")
+
+def load_json_list(fpath):
     try:
-        if os.path.exists(SAVED_GAMES_FILE):
-            with open(SAVED_GAMES_FILE, "r", encoding="utf-8") as f:
+        if os.path.exists(fpath):
+            with open(fpath, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, list):
                     return data
@@ -479,15 +494,36 @@ def load_saved_games():
         pass
     return []
 
-def persist_saved_games(games_list):
+def persist_json_list(fpath, items, limit=50):
     try:
-        with open(SAVED_GAMES_FILE, "w", encoding="utf-8") as f:
-            json.dump(games_list[:50], f, ensure_ascii=False, indent=2)
+        with open(fpath, "w", encoding="utf-8") as f:
+            json.dump(items[:limit], f, ensure_ascii=False, indent=2)
     except Exception:
         pass
 
 if "saved_games" not in st.session_state:
-    st.session_state.saved_games = load_saved_games()
+    st.session_state.saved_games = load_json_list(SAVED_GAMES_FILE)
+if "mistakes_bank" not in st.session_state:
+    st.session_state.mistakes_bank = load_json_list(MISTAKES_BANK_FILE)
+
+def format_human_eval(eval_data):
+    if not eval_data or not eval_data.get("pvs"):
+        return "עמדה מאוזנת"
+    top_pv = eval_data["pvs"][0]
+    if "mate" in top_pv:
+        m = top_pv["mate"]
+        side = "ללבן" if m > 0 else "לשחור"
+        return f"מט כפוי {side} ב-{abs(m)}"
+    cp = top_pv.get("cp", 0)
+    if abs(cp) < 35:
+        return "שוויון"
+    side = "ללבן" if cp > 0 else "לשחור"
+    mag = abs(cp)
+    if mag < 120:
+        return f"יתרון קל {side}"
+    if mag < 300:
+        return f"יתרון ברור {side}"
+    return f"יתרון מכריע {side}"
 
 def parse_position_input(raw_text):
     text = raw_text.strip()
@@ -669,15 +705,15 @@ def get_engine_eval(fen):
 def find_pgn_blunders(pgn_text, max_plies=40):
     sf_path = find_stockfish_binary()
     if not sf_path or not pgn_text:
-        return ""
+        return "", []
     try:
         game = chess.pgn.read_game(io.StringIO(pgn_text))
         if game is None:
-            return ""
+            return "", []
         board = game.board()
         moves = list(game.mainline_moves())
         if not moves:
-            return ""
+            return "", []
         start_idx = max(0, len(moves) - max_plies)
         for m in moves[:start_idx]:
             board.push(m)
@@ -691,26 +727,65 @@ def find_pgn_blunders(pgn_text, max_plies=40):
                 move_num = board.fullmove_number
                 dot = "." if mover_is_white else "..."
                 san = board.san(m)
+                m_uci = m.uci()
                 best_san = board.san(best_prev) if (best_prev and best_prev in board.legal_moves) else ""
                 board.push(m)
+                fen_after = board.fen()
                 cur_info = engine.analyse(board, chess.engine.Limit(time=0.08))
                 cur_cp = cur_info["score"].white().score(mate_score=10000)
                 if prev_cp is not None and cur_cp is not None:
                     drop = (prev_cp - cur_cp) if mover_is_white else (cur_cp - prev_cp)
                     if drop >= 120:
-                        swings.append((drop, f"{move_num}{dot} {san}", prev_cp / 100, cur_cp / 100, best_san))
+                        swings.append((drop, f"{move_num}{dot} {san}", prev_cp / 100, cur_cp / 100, best_san, fen_after, m_uci))
                 prev_cp = cur_cp
                 best_prev = cur_info.get("pv", [None])[0]
         swings.sort(key=lambda x: x[0], reverse=True)
         if not swings:
-            return "בדיקת Stockfish לא מצאה נפילת ציון חדה מעל 1.2 רגלים במהלך המשחק."
+            return "בדיקת Stockfish לא מצאה נפילת ציון חדה מעל 1.2 רגלים במהלך המשחק.", []
         lines = []
-        for _, mv_lbl, before_sc, after_sc, alt_san in swings[:3]:
+        bank_entries = []
+        today_lbl = datetime.datetime.now().strftime("%d.%m %H:%M")
+        for drop, mv_lbl, before_sc, after_sc, alt_san, fen_after, m_uci in swings[:3]:
             alt_txt = f" (המסע המומלץ היה `{alt_san}`)" if alt_san else ""
             lines.append(f"- `{mv_lbl}`: הציון זז מ-{before_sc:+.2f} ל-{after_sc:+.2f}{alt_txt}")
-        return "\n".join(lines)
+            title_alt = f" · מומלץ: {alt_san}" if alt_san else ""
+            bank_entries.append({
+                "title": f"{mv_lbl}{title_alt} ({today_lbl})",
+                "fen": fen_after,
+                "pgn": pgn_text,
+                "mistake_uci": m_uci,
+                "best_san": alt_san,
+                "drop_cp": int(drop)
+            })
+        return "\n".join(lines), bank_entries
     except Exception:
-        return ""
+        return "", []
+
+today_iso = datetime.date.today().isoformat()
+if st.session_state.usage_date != today_iso:
+    st.session_state.usage_date = today_iso
+    st.session_state.usage_count = 0
+
+top_bar_l, top_bar_r = st.columns([1.2, 1], gap="small")
+with top_bar_l:
+    st.session_state.skill_level = st.radio(
+        "רמת ניתוח:",
+        ["מתחיל", "מתקדם"],
+        index=0 if st.session_state.skill_level == "מתחיל" else 1,
+        horizontal=True,
+        key="skill_level_radio"
+    )
+with top_bar_r:
+    st.session_state.plan_tier = st.radio(
+        "מסלול:",
+        ["Pro", "Free"],
+        index=0 if st.session_state.plan_tier == "Pro" else 1,
+        horizontal=True,
+        key="plan_tier_radio"
+    )
+
+is_beginner = (st.session_state.skill_level == "מתחיל")
+is_free_tier = (st.session_state.plan_tier == "Free")
 
 col_board_side, col_coach_side = st.columns([1.05, 1.25], gap="large")
 
@@ -746,6 +821,9 @@ if eval_data and "pvs" in eval_data and len(eval_data["pvs"]) > 0:
         san_line = uci_line_to_san(st.session_state.current_fen, pv.get("moves", ""))
         formatted_pvs.append((sc_str, san_line, idx == 0))
 
+human_eval_str = format_human_eval(eval_data)
+eval_badge_text = human_eval_str if is_beginner else f"STOCKFISH EVAL: {eval_display_str} · {human_eval_str}"
+
 with col_board_side:
     st.markdown("""
     <div class="panel-heading">
@@ -760,7 +838,9 @@ with col_board_side:
         fen=st.session_state.current_fen,
         white_pct=white_bar_pct,
         eval_str=eval_display_str,
+        eval_label=eval_badge_text,
         best_move=top_best_uci,
+        mistake_move=st.session_state.mistake_move_uci,
         pgn_positions=pgn_pos_payload,
         active_ply=st.session_state.loaded_game_ply,
         sync_nonce=st.session_state.board_sync_nonce,
@@ -789,8 +869,9 @@ with col_board_side:
                 st.session_state.loaded_game_ply = clamped_ply
                 ply_changed = True
         if (new_board_fen and new_board_fen != st.session_state.current_fen) or positions_changed or ply_changed:
-            if new_board_fen:
+            if new_board_fen and new_board_fen != st.session_state.current_fen:
                 st.session_state.current_fen = new_board_fen
+                st.session_state.mistake_move_uci = ""
             st.session_state.fen_error_msg = ""
             st.session_state.current_pgn = board_state.get("pgn", "")
             st.session_state.fen_box_nonce += 1
@@ -817,27 +898,46 @@ with col_coach_side:
     </div>
     """, unsafe_allow_html=True)
 
-    if formatted_pvs:
-        for sc_str, san_line, is_top in formatted_pvs:
-            tag_cls = "score-badge-top" if is_top else "score-badge"
-            st.markdown(f"""
-            <div class="pv-row">
-                <span class="{tag_cls}">{sc_str}</span>
-                <span style="color:#11161F;">{san_line}</span>
-            </div>
-            """, unsafe_allow_html=True)
-    else:
-        st.markdown("""
+    if is_beginner:
+        st.markdown(f"""
         <div class="pv-row">
-            <span class="score-badge">Ready</span>
-            <span style="color:#525D70; font-family:'Assistant',sans-serif;">העמדה מסונכרנת — שאל את המאמן למטה</span>
+            <span class="score-badge-top">{human_eval_str}</span>
+            <span style="color:#11161F; font-family:'Assistant',sans-serif;">מצב מתחיל: הסבר פשוט ללא מונחים מסובכים</span>
         </div>
         """, unsafe_allow_html=True)
+        if formatted_pvs:
+            with st.expander("הצג קווי מנוע טכניים (Stockfish)", expanded=False):
+                for sc_str, san_line, is_top in formatted_pvs:
+                    tag_cls = "score-badge-top" if is_top else "score-badge"
+                    st.markdown(f"""
+                    <div class="pv-row">
+                        <span class="{tag_cls}">{sc_str}</span>
+                        <span style="color:#11161F;">{san_line}</span>
+                    </div>
+                    """, unsafe_allow_html=True)
+    else:
+        if formatted_pvs:
+            for sc_str, san_line, is_top in formatted_pvs:
+                tag_cls = "score-badge-top" if is_top else "score-badge"
+                st.markdown(f"""
+                <div class="pv-row">
+                    <span class="{tag_cls}">{sc_str}</span>
+                    <span style="color:#11161F;">{san_line}</span>
+                </div>
+                """, unsafe_allow_html=True)
+        else:
+            st.markdown("""
+            <div class="pv-row">
+                <span class="score-badge">Ready</span>
+                <span style="color:#525D70; font-family:'Assistant',sans-serif;">העמדה מסונכרנת — שאל את המאמן למטה</span>
+            </div>
+            """, unsafe_allow_html=True)
 
-    st.markdown("""
+    tier_badge = f"Free · {st.session_state.usage_count}/{FREE_DAILY_LIMIT}" if is_free_tier else "Pro · ללא הגבלה"
+    st.markdown(f"""
     <div class="panel-heading" style="margin-top:8px;">
         <span>שיחה וניתוח עם המאמן</span>
-        <span class="panel-meta">Coach</span>
+        <span class="panel-meta">{tier_badge}</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -846,7 +946,7 @@ with col_coach_side:
             if msg["role"] == "user":
                 with st.chat_message("user"):
                     st.write(msg["content"])
-                    if msg.get("fen"):
+                    if msg.get("fen") and not is_beginner:
                         st.caption(f"FEN: {msg['fen']}")
             else:
                 with st.chat_message("assistant"):
@@ -869,6 +969,20 @@ with col_coach_side:
         blunder_btn = st.button("נתח טעויות גסות וחולשות היריב", use_container_width=True)
 
     with st.expander("טעינת משחק או עמדה (FEN / PGN / קובץ)", expanded=False):
+        if st.button("טען משחק לדוגמה עם טעות גסה", key="load_sample_blunder_btn", use_container_width=True):
+            parsed_fen, parsed_pgn, err_msg = parse_position_input(SAMPLE_BLUNDER_PGN)
+            if parsed_fen:
+                st.session_state.fen_error_msg = ""
+                st.session_state.current_fen = parsed_fen
+                st.session_state.current_pgn = parsed_pgn or SAMPLE_BLUNDER_PGN
+                positions = build_positions_from_pgn(SAMPLE_BLUNDER_PGN)
+                st.session_state.loaded_game_fens = positions
+                st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+                st.session_state.mistake_move_uci = SAMPLE_BLUNDER_UCI
+                st.session_state.board_sync_nonce += 1
+                st.session_state.fen_box_nonce += 1
+                st.rerun()
+
         fen_widget_key = f"fen_input_box_{st.session_state.fen_box_nonce}"
         pasted_val = st.text_area(
             "הדבק עמדת FEN או PGN מלא:",
@@ -889,6 +1003,7 @@ with col_coach_side:
                 positions = build_positions_from_pgn(pasted_val) if parsed_pgn else []
                 st.session_state.loaded_game_fens = positions
                 st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+                st.session_state.mistake_move_uci = ""
                 st.session_state.board_sync_nonce += 1
                 st.session_state.fen_box_nonce += 1
                 st.rerun()
@@ -909,6 +1024,7 @@ with col_coach_side:
                     positions = build_positions_from_pgn(raw_pgn_bytes) if parsed_pgn else []
                     st.session_state.loaded_game_fens = positions
                     st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+                    st.session_state.mistake_move_uci = ""
                     st.session_state.board_sync_nonce += 1
                     st.session_state.fen_box_nonce += 1
                     st.rerun()
@@ -924,6 +1040,7 @@ with col_coach_side:
             st.session_state.current_pgn = ""
             st.session_state.loaded_game_fens = []
             st.session_state.loaded_game_ply = 0
+            st.session_state.mistake_move_uci = ""
             st.session_state.board_sync_nonce += 1
             st.session_state.fen_box_nonce += 1
             st.rerun()
@@ -932,7 +1049,7 @@ with col_coach_side:
             st.session_state.chat_messages = []
             st.rerun()
 
-    with st.expander("שמירת משחק / משחקים שמורים (PGN)", expanded=False):
+    with st.expander("שמירת משחק / משחקים שמורים ובנק טעויות", expanded=False):
         if st.session_state.current_pgn:
             st.code(st.session_state.current_pgn, language=None)
             if st.button("שמור רצף מסעים לניתוח", use_container_width=True):
@@ -944,7 +1061,7 @@ with col_coach_side:
                 }
                 if not any(g["pgn"] == entry["pgn"] for g in st.session_state.saved_games):
                     st.session_state.saved_games.insert(0, entry)
-                    persist_saved_games(st.session_state.saved_games)
+                    persist_json_list(SAVED_GAMES_FILE, st.session_state.saved_games)
                 st.success("רשימת המסעים נשמרה! תוכל לנתח אותה עכשיו או לטעון בהמשך.")
         else:
             st.caption("בצע מסעים על הלוח — הרשימה תירשם כאן אוטומטית.")
@@ -963,6 +1080,7 @@ with col_coach_side:
                 positions = build_positions_from_pgn(chosen["pgn"]) if chosen.get("pgn") else []
                 st.session_state.loaded_game_fens = positions
                 st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+                st.session_state.mistake_move_uci = ""
                 st.session_state.fen_error_msg = ""
                 st.session_state.board_sync_nonce += 1
                 st.session_state.fen_box_nonce += 1
@@ -975,7 +1093,29 @@ with col_coach_side:
                 use_container_width=True
             )
 
+        if st.session_state.mistakes_bank:
+            sel_mistake = st.selectbox(
+                "תרגול מתוך בנק הטעויות שלי:",
+                options=range(len(st.session_state.mistakes_bank)),
+                format_func=lambda i: st.session_state.mistakes_bank[i]["title"],
+                key="mistake_bank_select"
+            )
+            if st.button("טען עמדת טעות לתרגול", key="load_mistake_bank_btn", use_container_width=True):
+                chosen_m = st.session_state.mistakes_bank[sel_mistake]
+                st.session_state.current_fen = chosen_m["fen"]
+                st.session_state.current_pgn = chosen_m.get("pgn", "")
+                st.session_state.mistake_move_uci = chosen_m.get("mistake_uci", "")
+                st.session_state.loaded_game_fens = []
+                st.session_state.loaded_game_ply = 0
+                st.session_state.fen_error_msg = ""
+                st.session_state.board_sync_nonce += 1
+                st.session_state.fen_box_nonce += 1
+                st.rerun()
+
     if send_btn or blunder_btn or quick_prompt_clicked:
+        if is_free_tier and st.session_state.usage_count >= FREE_DAILY_LIMIT:
+            st.warning(f"הגעת למכסה היומית במסלול Free ({FREE_DAILY_LIMIT}/{FREE_DAILY_LIMIT} ניתוחים). עבור למסלול Pro למעלה להמשך ניתוח ללא הגבלה.")
+            st.stop()
         clean_q = quick_prompt_clicked if quick_prompt_clicked else (user_question.strip() if user_question else "")
         if blunder_btn:
             display_q = clean_q if clean_q else "ניתוח טעויות גסות מרשימת המסעים, חולשות וחוזקות היריב, ואיך לשנות את המצב"
@@ -1010,7 +1150,18 @@ with col_coach_side:
 
                 is_followup = len(recent_history) > 0 and bool(clean_q) and not blunder_btn
                 if blunder_btn:
-                    engine_blunders = find_pgn_blunders(st.session_state.current_pgn)
+                    engine_blunders, new_bank_items = find_pgn_blunders(st.session_state.current_pgn)
+                    if new_bank_items:
+                        st.session_state.mistake_move_uci = new_bank_items[0].get("mistake_uci", "")
+                        existing_keys = {(item.get("fen"), item.get("mistake_uci")) for item in st.session_state.mistakes_bank}
+                        added = False
+                        for nb in new_bank_items:
+                            if (nb.get("fen"), nb.get("mistake_uci")) not in existing_keys:
+                                st.session_state.mistakes_bank.insert(0, nb)
+                                existing_keys.add((nb.get("fen"), nb.get("mistake_uci")))
+                                added = True
+                        if added:
+                            persist_json_list(MISTAKES_BANK_FILE, st.session_state.mistakes_bank)
                     blunder_hint = f"\n\nממצאי מנוע Stockfish על קפיצות הציון החדות במשחק:\n{engine_blunders}\n" if engine_blunders else ""
                     task_instructions = f"""נתח את רצף המסעים שנשמר ואת העמדה הנוכחית על הלוח, וכתוב דו״ח ברור בעברית הכולל 4 חלקים:{blunder_hint}
 ### 1. היכן הייתה הטעות הגסה (Blunder) ולמה
@@ -1041,8 +1192,16 @@ with col_coach_side:
 ### 4. וריאציות מפתח ואיומים טקטיים
 הסבר את הרעיון האסטרטגי והטקטי מאחורי המשכי המנוע המובילים והאיומים המיידיים בעמדה."""
 
+                level_instruction = (
+                    "רמת התלמיד: מתחיל. הסבר בעברית פשוטה, ברורה וידידותית, הימנע ממונחים טכניים כבדים (כמו חישוב סנטי-רגלים או שרשראות מסעים ארוכות), והצע בכל שלב מסע מומלץ אחד ברור והסיבה הפשוטה מאחוריו."
+                    if is_beginner
+                    else "רמת התלמיד: מתקדם. נתח לעומק עם וריאציות מדויקות, שיקולי מבנה רגלים, יוזמה ותוכניות ארוכות טווח."
+                )
+
                 client = genai.Client(api_key=api_key)
                 prompt = f"""אתה מאמן שחמט ברמת רב-אמן (Grandmaster) הכותב בעברית תקנית, עשירה, אלגנטית ומדויקת, ומנהל דו-שיח רציף עם התלמיד שלך.
+
+{level_instruction}
 
 כללי ברזל שאסור להפר לעולם:
 1. הסתמך **אך ורק** על רשימת הכלים המדויקת שסופקה לך למטה עבור העמדה הנוכחית! אל תמציא שכלים הוחלפו או הוזזו אם הם מופיעים ברשימה.
@@ -1064,8 +1223,8 @@ with col_coach_side:
 
 {task_instructions}"""
 
-                if is_followup:
-                    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"]
+                if is_free_tier or is_followup:
+                    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
                 else:
                     models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
                 success = False
@@ -1093,6 +1252,7 @@ with col_coach_side:
                                 "role": "assistant",
                                 "content": response.text
                             })
+                            st.session_state.usage_count += 1
                             success = True
                             break
                         except Exception as e:

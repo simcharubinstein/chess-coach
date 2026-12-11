@@ -142,15 +142,16 @@
     }
     .eval-badge {
       margin-top: 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
+      font-family: 'Assistant', 'JetBrains Mono', sans-serif;
+      font-size: 0.78rem;
       font-weight: 700;
-      color: #11161F;
+      color: #0F172A;
       background: #FFFFFF;
       border: 1px solid #E2E6ED;
       border-radius: 999px;
-      padding: 2px 11px;
-      direction: ltr;
+      padding: 3px 13px;
+      direction: rtl;
+      unicode-bidi: plaintext;
     }
     .controls-row {
       display: flex;
@@ -346,6 +347,7 @@
     var selectedSquare = null;
     var currentOrientation = 'white';
     var currentBestMove = '';
+    var currentMistakeMove = '';
     var pendingPromotion = null;
     var lastPgnKey = "";
     var lastSyncNonce = -1;
@@ -358,13 +360,8 @@
       return { x: x, y: y };
     }
 
-    function drawBestArrow(uci) {
-      var svg = document.getElementById('arrowOverlay');
-      if (!svg) return;
-      if (!uci || uci.length < 4) {
-        svg.innerHTML = '';
-        return;
-      }
+    function buildArrowLine(uci, color, markerId) {
+      if (!uci || uci.length < 4) return '';
       var p1 = sqToCenter(uci.slice(0, 2));
       var p2 = sqToCenter(uci.slice(2, 4));
       var dx = p2.x - p1.x;
@@ -372,8 +369,27 @@
       var len = Math.sqrt(dx * dx + dy * dy) || 1;
       var endX = p2.x - (dx / len) * 2.2;
       var endY = p2.y - (dy / len) * 2.2;
-      svg.innerHTML = '<defs><marker id="ah" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(37,99,235,0.88)"/></marker></defs>' +
-        '<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + endX + '" y2="' + endY + '" stroke="rgba(37,99,235,0.85)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#ah)" />';
+      return '<line x1="' + p1.x + '" y1="' + p1.y + '" x2="' + endX + '" y2="' + endY + '" stroke="' + color + '" stroke-width="2.2" stroke-linecap="round" marker-end="url(#' + markerId + ')" />';
+    }
+
+    function drawArrows(bestUci, mistakeUci) {
+      var svg = document.getElementById('arrowOverlay');
+      if (!svg) return;
+      var lines = '';
+      if (mistakeUci && mistakeUci.length >= 4) {
+        lines += buildArrowLine(mistakeUci, 'rgba(239,68,68,0.85)', 'ah-mistake');
+      }
+      if (bestUci && bestUci.length >= 4) {
+        lines += buildArrowLine(bestUci, 'rgba(37,99,235,0.85)', 'ah-best');
+      }
+      if (!lines) {
+        svg.innerHTML = '';
+        return;
+      }
+      svg.innerHTML = '<defs>' +
+        '<marker id="ah-best" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(37,99,235,0.88)"/></marker>' +
+        '<marker id="ah-mistake" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(239,68,68,0.88)"/></marker>' +
+        '</defs>' + lines;
     }
 
     function clearHighlights() {
@@ -628,7 +644,7 @@
       if (board) board.orientation(currentOrientation);
       var bar = document.getElementById('evalBar');
       if (bar) bar.style.flexDirection = (currentOrientation === 'white') ? 'column' : 'column-reverse';
-      drawBestArrow(currentBestMove);
+      drawArrows(currentBestMove, currentMistakeMove);
     });
 
     document.querySelectorAll('.promo-btn').forEach(function(btn) {
@@ -709,7 +725,7 @@
 
     window.addEventListener("resize", function() {
       if (board) board.resize();
-      drawBestArrow(currentBestMove);
+      drawArrows(currentBestMove, currentMistakeMove);
       syncHeight();
     });
 
@@ -729,13 +745,18 @@
         var pct = Math.max(5, Math.min(95, args.white_pct));
         document.getElementById("whiteFill").style.height = pct + "%";
       }
-      if (args.eval_str) {
+      if (args.eval_label) {
+        document.getElementById("evalLabel").innerText = args.eval_label;
+      } else if (args.eval_str) {
         document.getElementById("evalLabel").innerText = "STOCKFISH EVAL: " + args.eval_str;
       }
       if (typeof args.best_move === "string") {
         currentBestMove = args.best_move;
-        drawBestArrow(currentBestMove);
       }
+      if (typeof args.mistake_move === "string") {
+        currentMistakeMove = args.mistake_move;
+      }
+      drawArrows(currentBestMove, currentMistakeMove);
       if (Array.isArray(args.pgn_positions) && args.pgn_positions.length > 0) {
         var pKey = args.pgn_positions.length + ":" + args.pgn_positions[args.pgn_positions.length - 1].fen;
         if (pKey !== lastPgnKey) {
