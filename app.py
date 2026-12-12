@@ -582,30 +582,82 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     .stApp {{
         background-color: #1A130E !important;
         background-image:
-            linear-gradient(180deg, rgba(24, 18, 14, 0.52) 0%, rgba(15, 11, 9, 0.74) 100%),
+            linear-gradient(180deg, rgba(24, 18, 14, 0.48) 0%, rgba(15, 11, 9, 0.72) 100%),
             url("https://upload.wikimedia.org/wikipedia/commons/9/97/Noce_canaletto.jpg") !important;
         background-size: cover !important;
-        background-position: center !important;
-        background-attachment: fixed !important;
+        background-position: center top !important;
+        background-attachment: scroll !important;
     }}
     .block-container {{ padding: 0.45rem 0.5rem 1.5rem !important; }}
     .studio-hero {{ flex-direction: row !important; align-items: center !important; gap: 10px; padding: 8px 12px !important; margin-bottom: 8px !important; border-radius: 16px !important; }}
     .studio-avatar {{ width: 36px !important; height: 36px !important; border-radius: 10px !important; }}
     .studio-title {{ font-size: 1.08rem !important; }}
     .studio-subtitle {{ font-size: 0.75rem !important; margin-top: 1px !important; }}
-    [data-testid="stColumn"] {{ padding: 10px 8px !important; border-radius: 18px !important; }}
-    [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
-    [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
+    [data-testid="stColumn"] {{ padding: 12px 10px !important; border-radius: 18px !important; }}
+    [data-testid="stHorizontalBlock"]:has(iframe) > [data-testid="stColumn"]:first-child {{
+        background-color: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }}
+    [data-testid="stColumn"] iframe {{
+        width: 100% !important;
+        max-width: 100% !important;
+        display: block !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn),
+    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > [data-testid="stColumn"],
+    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > [data-testid="stColumn"] {{
+        width: auto !important;
+        min-width: 0 !important;
+        flex: 0 0 auto !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > [data-testid="stColumn"]:last-child,
+    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > [data-testid="stColumn"]:nth-child(3),
+    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > [data-testid="stColumn"]:nth-child(7),
+    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > [data-testid="stColumn"]:last-child {{
+        display: none !important;
+    }}
     [data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) {{
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) > [data-testid="stColumn"] {{
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        width: auto !important;
+        padding: 0 !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) > [data-testid="stColumn"]:last-child {{
+        flex: 0 0 46px !important;
+        min-width: 46px !important;
+        width: 46px !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) {{
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         gap: 6px !important;
     }}
-    [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stColumn"],
-    [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stColumn"] {{
-        width: auto !important;
+    [data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) > [data-testid="stColumn"] {{
+        flex: 1 1 0 !important;
         min-width: 0 !important;
-        flex: 0 0 auto !important;
+        width: auto !important;
+        padding: 0 !important;
     }}
     .panel-heading {{ font-size: 0.92rem; margin-bottom: 8px; }}
     .pv-row {{ font-size: 0.76rem; padding: 7px 10px; }}
