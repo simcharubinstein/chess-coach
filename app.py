@@ -779,6 +779,8 @@ if "skill_level" not in st.session_state:
     st.session_state.skill_level = "מתחיל"
 if "user_gemini_api_key" not in st.session_state:
     st.session_state.user_gemini_api_key = ""
+if "ai_engine_mode" not in st.session_state:
+    st.session_state.ai_engine_mode = "free"
 if "pro_unlocked" not in st.session_state:
     st.session_state.pro_unlocked = False
 if "plan_tier" not in st.session_state:
@@ -931,38 +933,41 @@ def is_invalid_gemini_key_error(err_str):
 def call_free_ai_engine(system_prompt, user_payload, status_placeholder=None):
     models_to_try = ["openai", "openai-fast", "mistral"]
     headers = {"Content-Type": "application/json"}
-    for idx, model_name in enumerate(models_to_try):
-        payload = {
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_payload}
-            ],
-            "model": model_name,
-            "seed": random.randint(1, 999999999),
-            "jsonMode": False,
-            "private": True,
-            "stream": False
-        }
-        try:
-            res = requests.post(
-                "https://text.pollinations.ai/",
-                json=payload,
-                headers=headers,
-                timeout=45
-            )
-            if res.status_code == 200:
-                reply_text = (res.text or "").strip()
-                if reply_text and not reply_text.lstrip().startswith("<!DOCTYPE") and not reply_text.lstrip().startswith("<html"):
-                    return reply_text
-            elif res.status_code in (429, 500, 502, 503, 504):
-                if status_placeholder and idx < len(models_to_try) - 1:
-                    status_placeholder.info("המנוע החינמי עמוס רגעית — מנסה מודל חלופי...")
-                time.sleep(2)
-        except Exception as e:
-            logger.warning("Free AI engine call failed on %s: %s", model_name, e)
-            if status_placeholder and idx < len(models_to_try) - 1:
-                status_placeholder.info("מנסה להתחבר למודל חלופי במנוע החינמי...")
-            time.sleep(1)
+    max_rounds = 3
+    for round_idx in range(1, max_rounds + 1):
+        backoff_sec = min(6, round_idx * 2)
+        for idx, model_name in enumerate(models_to_try):
+            payload = {
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_payload}
+                ],
+                "model": model_name,
+                "seed": random.randint(1, 999999999),
+                "jsonMode": False,
+                "private": True,
+                "stream": False
+            }
+            try:
+                res = requests.post(
+                    "https://text.pollinations.ai/",
+                    json=payload,
+                    headers=headers,
+                    timeout=45
+                )
+                if res.status_code == 200:
+                    reply_text = (res.text or "").strip()
+                    if reply_text and not reply_text.lstrip().startswith("<!DOCTYPE") and not reply_text.lstrip().startswith("<html"):
+                        return reply_text
+                elif res.status_code in (429, 500, 502, 503, 504):
+                    if status_placeholder:
+                        status_placeholder.info(f"המנוע החינמי עמוס רגעית — ניסיון חוזר אוטומטי בעוד {backoff_sec} שניות (סבב {round_idx}/{max_rounds})...")
+                    time.sleep(backoff_sec)
+            except Exception as e:
+                logger.warning("Free AI engine call failed on %s (round %d): %s", model_name, round_idx, e)
+                if status_placeholder:
+                    status_placeholder.info(f"מנסה להתחבר מחדש למנוע החינמי (סבב {round_idx}/{max_rounds})...")
+                time.sleep(backoff_sec)
     return None
 
 def describe_board_explicitly(fen):
@@ -1357,9 +1362,37 @@ with mode_col_set:
 
         st.divider()
         st.caption("מנוע בינה מלאכותית")
+        ec1, ec2 = st.columns(2, gap="small")
+        with ec1:
+            if st.button(
+                "חינמי",
+                key="engine_free_btn",
+                type="primary" if st.session_state.ai_engine_mode == "free" else "secondary",
+                use_container_width=True
+            ):
+                if st.session_state.ai_engine_mode != "free":
+                    st.session_state.ai_engine_mode = "free"
+                    st.rerun()
+        with ec2:
+            if st.button(
+                "Gemini שלי",
+                key="engine_gemini_btn",
+                type="primary" if st.session_state.ai_engine_mode == "gemini" else "secondary",
+                use_container_width=True
+            ):
+                if st.session_state.ai_engine_mode != "gemini":
+                    st.session_state.ai_engine_mode = "gemini"
+                    st.rerun()
+
         active_user_key = clean_api_key(st.session_state.get("user_gemini_api_key", ""))
-        if active_user_key:
-            st.success("פעיל: מפתח Gemini אישי", icon=":material/key:")
+        system_gemini_key = get_secret("GEMINI_API_KEY")
+        if st.session_state.ai_engine_mode == "gemini":
+            if active_user_key:
+                st.success("פעיל: Gemini שלי (מפתח אישי)", icon=":material/key:")
+            elif system_gemini_key:
+                st.success("פעיל: Gemini שלי (מפתח המערכת)", icon=":material/key:")
+            else:
+                st.warning("לא הוגדר מפתח Gemini — הדבק מפתח למטה או עבור לחינמי", icon=":material/warning:")
         else:
             st.info("פעיל: מנוע חינמי (ללא מפתח)", icon=":material/bolt:")
 
@@ -1373,11 +1406,16 @@ with mode_col_set:
         kc1, kc2 = st.columns(2, gap="small")
         with kc1:
             if st.button("שמור מפתח", key="save_gemini_key_btn", type="primary", use_container_width=True):
-                st.session_state.user_gemini_api_key = clean_api_key(entered_key)
+                cleaned = clean_api_key(entered_key)
+                st.session_state.user_gemini_api_key = cleaned
+                if cleaned:
+                    st.session_state.ai_engine_mode = "gemini"
                 st.rerun()
         with kc2:
             if st.button("הסר מפתח", key="clear_gemini_key_btn", use_container_width=True):
                 st.session_state.user_gemini_api_key = ""
+                if not system_gemini_key:
+                    st.session_state.ai_engine_mode = "free"
                 st.rerun()
         st.caption("[קבל מפתח חינמי מ-Google AI Studio](https://aistudio.google.com/apikey) · נשמר לזמן השימוש בלבד.")
 
@@ -1837,66 +1875,75 @@ with col_coach_side:
 
 {task_instructions}"""
 
-            user_gemini_key = clean_api_key(st.session_state.get("user_gemini_api_key", ""))
-            if user_gemini_key:
-                client = genai.Client(api_key=user_gemini_key)
-                if is_followup:
-                    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
+            use_gemini = (st.session_state.get("ai_engine_mode", "free") == "gemini")
+            if use_gemini:
+                gemini_key = clean_api_key(st.session_state.get("user_gemini_api_key", "")) or get_secret("GEMINI_API_KEY")
+                if not gemini_key:
+                    status_placeholder.empty()
+                    st.session_state.chat_messages.append({
+                        "role": "assistant",
+                        "content": "לא הוגדר מפתח Gemini. הדבק מפתח בהגדרות (⚙️) או עבור למנוע הבינה המלאכותית החינמי."
+                    })
                 else:
-                    models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
-                success = False
-                invalid_key_err = False
-                for m_name in models_to_try:
-                    attempt = 0
-                    max_attempts = 4
-                    while attempt < max_attempts:
-                        attempt += 1
-                        try:
-                            if "pro" in m_name:
-                                gen_cfg = types.GenerateContentConfig(
-                                    system_instruction=system_prompt,
-                                    thinking_config=types.ThinkingConfig(thinking_budget=4096)
+                    client = genai.Client(api_key=gemini_key)
+                    if is_followup:
+                        models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
+                    else:
+                        models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
+                    success = False
+                    invalid_key_err = False
+                    for m_name in models_to_try:
+                        attempt = 0
+                        max_attempts = 4
+                        while attempt < max_attempts:
+                            attempt += 1
+                            try:
+                                if "pro" in m_name:
+                                    gen_cfg = types.GenerateContentConfig(
+                                        system_instruction=system_prompt,
+                                        thinking_config=types.ThinkingConfig(thinking_budget=4096)
+                                    )
+                                else:
+                                    gen_cfg = types.GenerateContentConfig(
+                                        system_instruction=system_prompt
+                                    )
+                                response = client.models.generate_content(
+                                    model=m_name,
+                                    contents=user_payload,
+                                    config=gen_cfg
                                 )
-                            else:
-                                gen_cfg = types.GenerateContentConfig(
-                                    system_instruction=system_prompt
-                                )
-                            response = client.models.generate_content(
-                                model=m_name,
-                                contents=user_payload,
-                                config=gen_cfg
-                            )
-                            st.session_state.chat_messages.append({
-                                "role": "assistant",
-                                "content": response.text
-                            })
-                            st.session_state.usage_count += 1
-                            success = True
-                            break
-                        except Exception as e:
-                            err_str = str(e)
-                            logger.exception("User Gemini API call failed on model %s (attempt %d)", m_name, attempt)
-                            if is_invalid_gemini_key_error(err_str):
-                                invalid_key_err = True
+                                st.session_state.chat_messages.append({
+                                    "role": "assistant",
+                                    "content": response.text
+                                })
+                                st.session_state.usage_count += 1
+                                success = True
                                 break
-                            if is_transient_503_or_overload(err_str) and attempt < max_attempts:
-                                status_placeholder.info(f"שגיאת עומס זמנית ב-Gemini — מנסה שוב בעוד 2 שניות (ניסיון {attempt}/{max_attempts})...")
-                                time.sleep(2)
-                                continue
+                            except Exception as e:
+                                err_str = str(e)
+                                logger.exception("Gemini API call failed on model %s (attempt %d)", m_name, attempt)
+                                if is_invalid_gemini_key_error(err_str):
+                                    invalid_key_err = True
+                                    break
+                                if is_transient_503_or_overload(err_str) and attempt < max_attempts:
+                                    wait_sec = min(8, 2 * attempt)
+                                    status_placeholder.info(f"שגיאת עומס זמנית ב-Gemini — ניסיון חוזר אוטומטי בעוד {wait_sec} שניות ({attempt}/{max_attempts})...")
+                                    time.sleep(wait_sec)
+                                    continue
+                                break
+                        if success or invalid_key_err:
                             break
-                    if success or invalid_key_err:
-                        break
-                status_placeholder.empty()
-                if invalid_key_err:
-                    st.session_state.chat_messages.append({
-                        "role": "assistant",
-                        "content": "מפתח ה-Gemini האישי שהוזן אינו תקין או פג תוקף. ניתן לתקן או להסיר אותו בהגדרות (⚙️) כדי לחזור למנוע החינמי."
-                    })
-                elif not success:
-                    st.session_state.chat_messages.append({
-                        "role": "assistant",
-                        "content": "שרת ה-Gemini עמוס או שאינו זמין כרגע. נסה שוב בעוד מספר שניות או הסר את המפתח בהגדרות (⚙️) כדי לעבור למנוע החינמי."
-                    })
+                    status_placeholder.empty()
+                    if invalid_key_err:
+                        st.session_state.chat_messages.append({
+                            "role": "assistant",
+                            "content": "מפתח ה-Gemini שהוזן אינו תקין או פג תוקף. ניתן לתקן או להסיר אותו בהגדרות (⚙️) כדי לעבור למנוע החינמי."
+                        })
+                    elif not success:
+                        st.session_state.chat_messages.append({
+                            "role": "assistant",
+                            "content": "שרת ה-Gemini עמוס כרגע גם לאחר ניסיונות חוזרים אוטומטיים. נסה שוב בעוד מספר שניות או עבור בהגדרות (⚙️) למנוע החינמי."
+                        })
             else:
                 free_reply = call_free_ai_engine(system_prompt, user_payload, status_placeholder)
                 status_placeholder.empty()
@@ -1909,7 +1956,7 @@ with col_coach_side:
                 else:
                     st.session_state.chat_messages.append({
                         "role": "assistant",
-                        "content": "המנוע החינמי עמוס כרגע או שאינו זמין זמנית. נסה שוב בעוד כ-30 שניות, או הזן מפתח Gemini אישי חינמי בהגדרות (⚙️)."
+                        "content": "המנוע החינמי עמוס כרגע גם לאחר ניסיונות חוזרים אוטומטיים. נסה שוב בעוד כ-30 שניות, או עבור ל-Gemini שלי בהגדרות (⚙️)."
                     })
 
         st.session_state.prompt_box_nonce += 1
