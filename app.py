@@ -558,6 +558,8 @@ if "current_fen" not in st.session_state:
     st.session_state.current_fen = START_FEN
 if "current_pgn" not in st.session_state:
     st.session_state.current_pgn = ""
+if "full_pgn" not in st.session_state:
+    st.session_state.full_pgn = ""
 if "chat_messages" not in st.session_state:
     st.session_state.chat_messages = []
 if "board_sync_nonce" not in st.session_state:
@@ -588,8 +590,44 @@ if "usage_date" not in st.session_state:
     st.session_state.usage_date = datetime.date.today().isoformat()
 if "usage_count" not in st.session_state:
     st.session_state.usage_count = 0
+SAVED_GAMES_FILE = os.path.join(BASE_DIR, "saved_games.json")
+
+def load_saved_games_from_disk():
+    try:
+        if os.path.exists(SAVED_GAMES_FILE):
+            with open(SAVED_GAMES_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, list):
+                    return data[:50]
+    except Exception:
+        pass
+    return []
+
+def save_games_to_disk(games):
+    try:
+        with open(SAVED_GAMES_FILE, "w", encoding="utf-8") as f:
+            json.dump(games[:50], f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
+def auto_save_pgn_game(pgn_text, final_fen, move_count=0):
+    clean_pgn = (pgn_text or "").strip()
+    if not clean_pgn:
+        return
+    ts = datetime.datetime.now().strftime("%d.%m %H:%M")
+    moves_suffix = f" ({move_count} מסעים)" if move_count > 0 else ""
+    entry = {
+        "title": f"משחק{moves_suffix} · {ts}",
+        "pgn": clean_pgn,
+        "fen": final_fen
+    }
+    if not any(g.get("pgn") == clean_pgn for g in st.session_state.saved_games):
+        st.session_state.saved_games.insert(0, entry)
+        st.session_state.saved_games = st.session_state.saved_games[:50]
+        save_games_to_disk(st.session_state.saved_games)
+
 if "saved_games" not in st.session_state:
-    st.session_state.saved_games = []
+    st.session_state.saved_games = load_saved_games_from_disk()
 if "mistakes_bank" not in st.session_state:
     st.session_state.mistakes_bank = []
 if "game_mode" not in st.session_state:
@@ -982,6 +1020,7 @@ def apply_ai_move_if_needed():
     st.session_state.loaded_game_ply = len(base_list) - 1
     st.session_state.current_fen = new_fen
     st.session_state.current_pgn = " ".join(lbl for _, lbl in base_list[1:])
+    st.session_state.full_pgn = st.session_state.current_pgn
     st.session_state.mistake_move_uci = ""
     st.session_state.fen_box_nonce += 1
 
@@ -989,6 +1028,7 @@ def start_new_play_game(player_color):
     st.session_state.play_color = player_color
     st.session_state.current_fen = START_FEN
     st.session_state.current_pgn = ""
+    st.session_state.full_pgn = ""
     st.session_state.loaded_game_fens = [(START_FEN, "עמדת פתיחה")]
     st.session_state.loaded_game_ply = 0
     st.session_state.mistake_move_uci = ""
@@ -1185,6 +1225,8 @@ with col_board_side:
                 st.session_state.mistake_move_uci = ""
             st.session_state.fen_error_msg = ""
             st.session_state.current_pgn = board_state.get("pgn", "")
+            if positions_changed and st.session_state.loaded_game_fens:
+                st.session_state.full_pgn = " ".join(lbl for _, lbl in st.session_state.loaded_game_fens[1:])
             st.session_state.fen_box_nonce += 1
             if is_play_mode:
                 apply_ai_move_if_needed()
@@ -1284,25 +1326,28 @@ with col_coach_side:
                 st.session_state.fen_error_msg = ""
                 st.session_state.current_fen = parsed_fen
                 st.session_state.current_pgn = parsed_pgn or SAMPLE_BLUNDER_PGN
+                st.session_state.full_pgn = st.session_state.current_pgn
                 positions = build_positions_from_pgn(SAMPLE_BLUNDER_PGN)
                 st.session_state.loaded_game_fens = positions
                 st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
                 st.session_state.mistake_move_uci = SAMPLE_BLUNDER_UCI
+                auto_save_pgn_game(st.session_state.full_pgn, parsed_fen, max(0, len(positions) - 1))
                 st.session_state.board_sync_nonce += 1
                 st.session_state.fen_box_nonce += 1
                 st.rerun()
 
+        input_display_val = st.session_state.full_pgn or st.session_state.current_fen
         fen_widget_key = f"fen_input_box_{st.session_state.fen_box_nonce}"
         pasted_val = st.text_area(
             "הדבק עמדת FEN או PGN מלא:",
-            value=st.session_state.current_fen,
+            value=input_display_val,
             height=82,
             max_chars=MAX_PGN_CHARS,
             key=fen_widget_key,
             placeholder="הדבק כאן מחרוזת FEN או PGN מלא (כולל כותרות ומהלכים)..."
         )
 
-        if st.button("טען FEN / PGN ללוח", use_container_width=True) or (pasted_val.strip() and pasted_val.strip() != st.session_state.current_fen):
+        if st.button("טען FEN / PGN ללוח", use_container_width=True) or (pasted_val.strip() and pasted_val.strip() != input_display_val.strip()):
             parsed_fen, parsed_pgn, err_msg = parse_position_input(pasted_val)
             if err_msg:
                 st.session_state.fen_error_msg = err_msg
@@ -1310,10 +1355,13 @@ with col_coach_side:
                 st.session_state.fen_error_msg = ""
                 st.session_state.current_fen = parsed_fen
                 st.session_state.current_pgn = parsed_pgn or ""
+                st.session_state.full_pgn = parsed_pgn or ""
                 positions = build_positions_from_pgn(pasted_val) if parsed_pgn else []
                 st.session_state.loaded_game_fens = positions
                 st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
                 st.session_state.mistake_move_uci = ""
+                if parsed_pgn:
+                    auto_save_pgn_game(parsed_pgn, parsed_fen, max(0, len(positions) - 1))
                 st.session_state.board_sync_nonce += 1
                 st.session_state.fen_box_nonce += 1
                 st.rerun()
@@ -1333,10 +1381,13 @@ with col_coach_side:
                     st.session_state.fen_error_msg = ""
                     st.session_state.current_fen = parsed_fen
                     st.session_state.current_pgn = parsed_pgn or ""
+                    st.session_state.full_pgn = parsed_pgn or ""
                     positions = build_positions_from_pgn(raw_pgn_bytes) if parsed_pgn else []
                     st.session_state.loaded_game_fens = positions
                     st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
                     st.session_state.mistake_move_uci = ""
+                    if parsed_pgn:
+                        auto_save_pgn_game(parsed_pgn, parsed_fen, max(0, len(positions) - 1))
                     st.session_state.board_sync_nonce += 1
                     st.session_state.fen_box_nonce += 1
                     st.rerun()
@@ -1349,21 +1400,16 @@ with col_coach_side:
         st.rerun()
 
     with st.expander("משחקים שמורים ובנק טעויות", expanded=False):
-        if st.session_state.current_pgn:
-            st.code(st.session_state.current_pgn, language=None)
+        pgn_to_save = st.session_state.full_pgn or st.session_state.current_pgn
+        if pgn_to_save:
+            st.code(pgn_to_save, language=None)
             if st.button("שמור רצף מסעים לניתוח", use_container_width=True):
-                ts = datetime.datetime.now().strftime("%d.%m %H:%M")
-                entry = {
-                    "title": f"משחק מתאריך {ts}",
-                    "pgn": st.session_state.current_pgn,
-                    "fen": st.session_state.current_fen
-                }
-                if not any(g["pgn"] == entry["pgn"] for g in st.session_state.saved_games):
-                    st.session_state.saved_games.insert(0, entry)
-                    st.session_state.saved_games = st.session_state.saved_games[:50]
-                st.success("רשימת המסעים נשמרה! תוכל לנתח אותה עכשיו או לטעון בהמשך.")
+                final_fen_to_save = st.session_state.loaded_game_fens[-1][0] if st.session_state.loaded_game_fens else st.session_state.current_fen
+                move_cnt = max(0, len(st.session_state.loaded_game_fens) - 1) if st.session_state.loaded_game_fens else 0
+                auto_save_pgn_game(pgn_to_save, final_fen_to_save, move_cnt)
+                st.success("רשימת המסעים המלאה נשמרה! תוכל לנתח אותה עכשיו או לטעון בהמשך.")
         else:
-            st.caption("בצע מסעים על הלוח — הרשימה תירשם כאן אוטומטית.")
+            st.caption("בצע מסעים על הלוח או טען PGN — הרשימה תירשם ותישמר כאן אוטומטית.")
 
         if st.session_state.saved_games:
             sel_saved = st.selectbox(
@@ -1376,6 +1422,7 @@ with col_coach_side:
                 chosen = st.session_state.saved_games[sel_saved]
                 st.session_state.current_fen = chosen["fen"]
                 st.session_state.current_pgn = chosen["pgn"]
+                st.session_state.full_pgn = chosen["pgn"]
                 positions = build_positions_from_pgn(chosen["pgn"]) if chosen.get("pgn") else []
                 st.session_state.loaded_game_fens = positions
                 st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
@@ -1449,7 +1496,7 @@ with col_coach_side:
 
                 is_followup = len(recent_history) > 0 and bool(clean_q) and not blunder_btn
                 if blunder_btn:
-                    engine_blunders, new_bank_items = find_pgn_blunders(st.session_state.current_pgn)
+                    engine_blunders, new_bank_items = find_pgn_blunders(st.session_state.full_pgn or st.session_state.current_pgn)
                     if new_bank_items:
                         st.session_state.mistake_move_uci = new_bank_items[0].get("mistake_uci", "")
                         existing_keys = {(item.get("fen"), item.get("mistake_uci")) for item in st.session_state.mistakes_bank}
