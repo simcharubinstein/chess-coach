@@ -110,6 +110,11 @@ if wk_b64:
     flex-shrink: 0;
 }}
 .st-key-play_w_btn button p {{ display: none !important; }}
+.st-key-play_w_btn button[kind="primary"] {{
+    background: #E8F2FA !important;
+    border: 2px solid #1E5B88 !important;
+    box-shadow: 0 4px 12px -3px rgba(30, 91, 136, 0.22) !important;
+}}
 """
 if bk_b64:
     play_piece_css += f"""
@@ -125,6 +130,11 @@ if bk_b64:
     flex-shrink: 0;
 }}
 .st-key-play_b_btn button p {{ display: none !important; }}
+.st-key-play_b_btn button[kind="primary"] {{
+    background: #E8F2FA !important;
+    border: 2px solid #1E5B88 !important;
+    box-shadow: 0 4px 12px -3px rgba(30, 91, 136, 0.22) !important;
+}}
 """
 
 css_styles = f"""
@@ -132,19 +142,19 @@ css_styles = f"""
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 :root {{
-    --bg-canvas: #0E141D;
-    --bg-surface: rgba(255, 255, 255, 0.92);
+    --bg-canvas: #F6F8FC;
+    --bg-surface: rgba(255, 255, 255, 0.96);
     --bg-surface-solid: #FFFFFF;
-    --bg-subtle: rgba(232, 240, 248, 0.78);
-    --ink-primary: #1D1D1F;
-    --ink-secondary: #6E6E73;
+    --bg-subtle: #EFF4FA;
+    --ink-primary: #18202C;
+    --ink-secondary: #5B6678;
     --accent-primary: #1E5B88;
     --accent-hover: #17496E;
-    --accent-tint: rgba(30, 91, 136, 0.10);
-    --border-hairline: rgba(0, 0, 0, 0.06);
-    --glass-border: rgba(255, 255, 255, 0.65);
-    --shadow-apple: 0 4px 12px rgba(0, 0, 0, 0.12), 0 24px 56px -18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    --shadow-apple-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px -4px rgba(15, 36, 56, 0.10);
+    --accent-tint: rgba(30, 91, 136, 0.08);
+    --border-hairline: rgba(15, 23, 42, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.95);
+    --shadow-apple: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -10px rgba(15, 36, 56, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+    --shadow-apple-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 3px 10px -3px rgba(15, 36, 56, 0.06);
 }}
 
 html, body, [class*="css"], .stApp {{
@@ -152,15 +162,15 @@ html, body, [class*="css"], .stApp {{
     color: var(--ink-primary) !important;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
 }}
 
 .stApp {{
-    background-color: #EEF2F7 !important;
+    background-color: #F6F8FC !important;
     background-image:
-        linear-gradient(160deg, rgba(248, 250, 253, 0.68) 0%, rgba(235, 241, 248, 0.76) 100%),
-        url("https://images.unsplash.com/photo-1654741522302-5e070439774c?fm=jpg&q=80&w=2400&auto=format&fit=crop") !important;
-    background-size: cover !important;
-    background-position: center !important;
+        radial-gradient(1100px 620px at 88% -8%, rgba(214, 232, 248, 0.55) 0%, transparent 62%),
+        radial-gradient(900px 540px at 10% 105%, rgba(226, 236, 247, 0.52) 0%, transparent 60%),
+        linear-gradient(180deg, #FAFBFD 0%, #F2F5FA 100%) !important;
     background-attachment: fixed !important;
 }}
 
@@ -228,10 +238,8 @@ header[data-testid="stHeader"] {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--bg-surface);
-    backdrop-filter: blur(28px) saturate(190%);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    border: 1px solid var(--glass-border);
+    background: var(--bg-surface-solid);
+    border: 1px solid var(--border-hairline);
     border-radius: 22px;
     padding: 14px 22px;
     margin-bottom: 14px;
@@ -246,14 +254,41 @@ header[data-testid="stHeader"] {{
     gap: 14px;
 }}
 
+.studio-status-pills {{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}}
+
+.studio-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: #F4F7FB;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-radius: 980px;
+    padding: 5px 12px;
+    white-space: nowrap;
+}}
+
+.studio-pill-accent {{
+    color: var(--accent-primary);
+    background: var(--accent-tint);
+    border-color: rgba(30, 91, 136, 0.14);
+}}
+
 .studio-avatar {{
     width: 48px;
     height: 48px;
     border-radius: 14px;
     object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    background: linear-gradient(145deg, #EBF4FA 0%, #D5E7F5 100%);
-    box-shadow: 0 4px 14px rgba(15, 36, 56, 0.14);
+    border: 1px solid rgba(15, 36, 56, 0.08);
+    background: linear-gradient(145deg, #EBF4FA 0%, #D9EAF6 100%);
+    box-shadow: 0 4px 12px rgba(15, 36, 56, 0.08);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -279,10 +314,8 @@ header[data-testid="stHeader"] {{
 }}
 
 [data-testid="stColumn"] {{
-    background-color: var(--bg-surface) !important;
-    backdrop-filter: blur(28px) saturate(190%);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    border: 1px solid var(--glass-border) !important;
+    background-color: var(--bg-surface-solid) !important;
+    border: 1px solid var(--border-hairline) !important;
     border-radius: 24px !important;
     padding: 20px 22px !important;
     box-shadow: var(--shadow-apple) !important;
@@ -341,10 +374,19 @@ header[data-testid="stHeader"] {{
 .element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"],
 .element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"] {{
-    background: rgba(255, 255, 255, 0.88) !important;
-    backdrop-filter: blur(16px) !important;
-    border: 1px solid rgba(0, 0, 0, 0.07) !important;
+    background: #FFFFFF !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
     box-shadow: var(--shadow-apple-sm) !important;
+}}
+
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
+.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button:hover,
+.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button:hover,
+[data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
+.element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"]:hover {{
+    background: #EFF5FB !important;
+    border-color: rgba(30, 91, 136, 0.24) !important;
 }}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button p,
@@ -390,19 +432,41 @@ header[data-testid="stHeader"] {{
 }}
 
 [data-testid="stChatMessage"] {{
-    background-color: rgba(247, 249, 252, 0.92) !important;
-    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    background-color: #F7FAFD !important;
+    border: 1px solid rgba(30, 91, 136, 0.08) !important;
     border-radius: 18px !important;
     padding: 14px 18px !important;
     margin-bottom: 10px !important;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.025) !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
 }}
 
 [data-testid="stExpander"] {{
-    background: rgba(255, 255, 255, 0.76) !important;
+    background: #FAFBFD !important;
     border: 1px solid var(--border-hairline) !important;
     border-radius: 16px !important;
     overflow: hidden;
+}}
+
+[data-testid="stPopoverBody"] {{
+    background: #FFFFFF !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 14px 36px -8px rgba(15, 36, 56, 0.14) !important;
+}}
+
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+[data-testid="stTextInput"] input {{
+    background-color: #F8FAFC !important;
+    color: var(--ink-primary) !important;
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    border-radius: 12px !important;
+}}
+
+[data-testid="stCodeBlock"] pre, pre {{
+    background-color: #F4F7FB !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: 12px !important;
+    color: var(--ink-primary) !important;
 }}
 
 label, .stTextInput label, .stTextArea label {{
@@ -418,8 +482,8 @@ label, .stTextInput label, .stTextArea label {{
 }}
 
 [data-testid="stFileUploaderDropzone"] {{
-    background-color: rgba(245, 247, 250, 0.85) !important;
-    border: 1px dashed rgba(30, 91, 136, 0.24) !important;
+    background-color: #F8FAFC !important;
+    border: 1px dashed rgba(30, 91, 136, 0.28) !important;
     border-radius: 16px !important;
     padding: 12px 14px !important;
 }}
@@ -431,12 +495,12 @@ textarea {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
     font-size: 0.95rem !important;
     line-height: 1.55 !important;
-    background-color: rgba(247, 248, 250, 0.92) !important;
+    background-color: #F8FAFC !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(0, 0, 0, 0.09) !important;
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
     border-radius: 16px !important;
     padding: 12px 15px !important;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.02) !important;
     transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
 }}
 
@@ -486,9 +550,9 @@ div.stButton > button[kind="primary"]:active {{
 }}
 
 div.stButton > button[kind="secondary"], div.stDownloadButton > button {{
-    background-color: rgba(255, 255, 255, 0.92) !important;
+    background-color: #FFFFFF !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
     border-radius: 980px !important;
     width: 100% !important;
     min-height: 44px !important;
@@ -497,6 +561,12 @@ div.stButton > button[kind="secondary"], div.stDownloadButton > button {{
     margin-top: 6px !important;
     box-shadow: var(--shadow-apple-sm) !important;
     transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.25, 0.1, 0.25, 1) !important;
+}}
+
+.st-key-clear_chat_icon_btn button:hover {{
+    background-color: #FEF2F2 !important;
+    border-color: rgba(220, 38, 38, 0.28) !important;
+    color: #DC2626 !important;
 }}
 
 div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {{
@@ -596,16 +666,16 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         height: auto !important;
     }}
     .stApp {{
-        background-color: #EEF2F7 !important;
+        background-color: #F6F8FC !important;
         background-image:
-            linear-gradient(180deg, rgba(248, 250, 253, 0.66) 0%, rgba(235, 241, 248, 0.78) 100%),
-            url("https://images.unsplash.com/photo-1654741522302-5e070439774c?fm=jpg&q=80&w=1600&auto=format&fit=crop") !important;
-        background-size: cover !important;
-        background-position: center top !important;
+            radial-gradient(600px 420px at 85% 0%, rgba(214, 232, 248, 0.52) 0%, transparent 65%),
+            linear-gradient(180deg, #FAFBFD 0%, #F1F5FA 100%) !important;
         background-attachment: scroll !important;
     }}
     .block-container {{ padding: 0.7rem 0.9rem 2.5rem !important; }}
     .studio-hero {{ flex-direction: row !important; align-items: center !important; gap: 10px; padding: 10px 14px !important; margin-bottom: 10px !important; border-radius: 18px !important; }}
+    .studio-status-pills {{ gap: 5px; }}
+    .studio-pill {{ font-size: 0.7rem; padding: 3px 9px; }}
     .studio-avatar {{ width: 38px !important; height: 38px !important; border-radius: 11px !important; }}
     .studio-title {{ font-size: 1.1rem !important; }}
     .studio-subtitle {{ font-size: 0.76rem !important; margin-top: 1px !important; }}
@@ -739,11 +809,6 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 </style>
 """
 st.markdown(css_styles, unsafe_allow_html=True)
-
-king_svg = '<div class="studio-avatar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 4h4"/><path d="M7 10c0-2.2 2.2-4 5-4s5 1.8 5 4c0 1.8-1 3.3-2 4.5l.8 4.5H8.2L9 14.5C8 13.3 7 11.8 7 10z"/><path d="M6 21h12"/></svg></div>'
-avatar_html = f'<img class="studio-avatar" src="data:image/png;base64,{hero_b64}" alt="Rubinstein" />' if hero_b64 else king_svg
-header_html = f'<div class="studio-hero"><div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין</div><div class="studio-subtitle">מאמן שחמט אישי</div></div></div></div>'
-st.markdown(header_html, unsafe_allow_html=True)
 
 START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 SAMPLE_BLUNDER_PGN = "1. e4 e5 2. Nf3 f6"
@@ -1307,6 +1372,21 @@ if st.session_state.usage_date != today_iso:
     st.session_state.usage_date = today_iso
     st.session_state.usage_count = 0
 
+king_svg = '<div class="studio-avatar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 4h4"/><path d="M7 10c0-2.2 2.2-4 5-4s5 1.8 5 4c0 1.8-1 3.3-2 4.5l.8 4.5H8.2L9 14.5C8 13.3 7 11.8 7 10z"/><path d="M6 21h12"/></svg></div>'
+avatar_html = f'<img class="studio-avatar" src="data:image/png;base64,{hero_b64}" alt="Rubinstein" />' if hero_b64 else king_svg
+mode_pill_label = "משחק מול מחשב" if st.session_state.game_mode == "play" else "ניתוח עמדה"
+level_pill_label = f"רמה: {st.session_state.skill_level}"
+header_html = (
+    f'<div class="studio-hero">'
+    f'<div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין</div><div class="studio-subtitle">מאמן שחמט אישי</div></div></div>'
+    f'<div class="studio-status-pills">'
+    f'<span class="studio-pill studio-pill-accent">{mode_pill_label}</span>'
+    f'<span class="studio-pill">{level_pill_label}</span>'
+    f'</div>'
+    f'</div>'
+)
+st.markdown(header_html, unsafe_allow_html=True)
+
 st.markdown('<div id="mode-bar-anchor"></div>', unsafe_allow_html=True)
 mode_col_1, mode_col_2, mode_col_set, _ = st.columns([0.55, 0.55, 0.55, 6.35], gap="small")
 with mode_col_1:
@@ -1598,7 +1678,7 @@ with col_coach_side:
                 st.markdown("""
                 <div class="pv-row">
                     <span class="score-badge">Ready</span>
-                    <span style="color:#525D70; font-family:'Assistant',sans-serif;">העמדה מסונכרנת — שאל את המאמן למטה</span>
+                    <span style="color:#5B6678;">העמדה מסונכרנת — שאל את המאמן למטה</span>
                 </div>
                 """, unsafe_allow_html=True)
 

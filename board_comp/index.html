@@ -11,15 +11,15 @@
     @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
     :root {
-      --board-light: #DCE6EE;
-      --board-dark: #6F92B0;
+      --board-light: #EEF3F8;
+      --board-dark: #7496B5;
       --accent: #1E5B88;
-      --accent-soft: rgba(30, 91, 136, 0.10);
-      --ink: #1D1D1F;
-      --ink-muted: #6E6E73;
-      --surface: rgba(255, 255, 255, 0.90);
-      --surface-subtle: rgba(245, 247, 250, 0.88);
-      --border: rgba(0, 0, 0, 0.07);
+      --accent-soft: rgba(30, 91, 136, 0.08);
+      --ink: #18202C;
+      --ink-muted: #5B6678;
+      --surface: #FFFFFF;
+      --surface-subtle: #F7FAFD;
+      --border: rgba(15, 23, 42, 0.08);
     }
 
     html, body {
@@ -56,8 +56,8 @@
       max-width: 400px;
       border-radius: 20px;
       overflow: hidden;
-      border: 1px solid rgba(15, 36, 56, 0.10);
-      box-shadow: 0 20px 44px -14px rgba(15, 36, 56, 0.20), 0 2px 8px rgba(15, 36, 56, 0.05);
+      border: 1px solid rgba(15, 36, 56, 0.11);
+      box-shadow: 0 12px 30px -10px rgba(15, 36, 56, 0.14), 0 2px 6px rgba(15, 36, 56, 0.04);
     }
 
     #myBoard {
@@ -69,19 +69,24 @@
     #myBoard .white-1e1d7 {
       background-color: var(--board-light) !important;
       background-image:
-        radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.55) 0%, transparent 55%),
-        radial-gradient(ellipse at 78% 75%, rgba(185, 205, 222, 0.38) 0%, transparent 58%),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(190, 210, 226, 0.18) 100%) !important;
+        radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.72) 0%, transparent 55%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(214, 227, 239, 0.22) 100%) !important;
       color: var(--board-dark) !important;
     }
 
     #myBoard .black-3c85d {
       background-color: var(--board-dark) !important;
       background-image:
-        radial-gradient(ellipse at 30% 25%, rgba(145, 180, 208, 0.40) 0%, transparent 58%),
-        radial-gradient(ellipse at 75% 80%, rgba(76, 108, 136, 0.36) 0%, transparent 60%),
-        linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(35, 58, 78, 0.14) 100%) !important;
+        radial-gradient(ellipse at 30% 25%, rgba(162, 194, 221, 0.32) 0%, transparent 58%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(42, 68, 92, 0.12) 100%) !important;
       color: var(--board-light) !important;
+    }
+
+    #myBoard .notation-322f9 {
+      font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace !important;
+      font-weight: 600 !important;
+      font-size: 10px !important;
+      opacity: 0.85;
     }
 
     #arrowOverlay {
@@ -381,7 +386,7 @@
       .moves-panel { width: 100%; max-width: 100%; max-height: 98px; border-radius: 12px; box-sizing: border-box; }
       .nav-btn { padding: 6px 4px; font-size: 0.78rem; min-height: 38px; }
       .nav-btn-sm { flex: 0 0 38px; min-width: 38px; }
-      .eval-badge { font-size: 0.75rem; padding: 5px 14px; margin-top: 7px; background: rgba(255, 255, 255, 0.90); color: var(--ink); border-color: rgba(255, 255, 255, 0.55); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
+      .eval-badge { font-size: 0.75rem; padding: 5px 14px; margin-top: 7px; background: rgba(235, 244, 250, 0.92); color: var(--accent); border-color: rgba(30, 91, 136, 0.16); box-shadow: 0 2px 8px rgba(15, 36, 56, 0.06); }
     }
 
     @media (prefers-reduced-motion: reduce) {
