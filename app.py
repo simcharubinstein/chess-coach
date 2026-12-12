@@ -578,7 +578,17 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 #MainMenu, footer, header {{visibility: hidden;}}
 
 @media (max-width: 768px) {{
-    html, body, .stApp {{ overflow-x: hidden !important; }}
+    html, body, .stApp {{
+        overflow-x: clip !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+    }}
+    [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main {{
+        overflow-x: clip !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        height: auto !important;
+    }}
     .stApp {{
         background-color: #1A130E !important;
         background-image:
@@ -588,25 +598,34 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         background-position: center top !important;
         background-attachment: scroll !important;
     }}
-    .block-container {{ padding: 0.45rem 0.5rem 1.5rem !important; }}
+    .block-container {{ padding: 0.45rem 0.5rem 2rem !important; }}
     .studio-hero {{ flex-direction: row !important; align-items: center !important; gap: 10px; padding: 8px 12px !important; margin-bottom: 8px !important; border-radius: 16px !important; }}
     .studio-avatar {{ width: 36px !important; height: 36px !important; border-radius: 10px !important; }}
     .studio-title {{ font-size: 1.08rem !important; }}
     .studio-subtitle {{ font-size: 0.75rem !important; margin-top: 1px !important; }}
     [data-testid="stColumn"] {{ padding: 12px 10px !important; border-radius: 18px !important; }}
-    [data-testid="stHorizontalBlock"]:has(iframe) {{
+    [data-testid="stHorizontalBlock"]:has(.panel-heading),
+    [data-testid="stHorizontalBlock"]:has(iframe),
+    [data-testid="stElementContainer"]:has(#main-split-anchor) + div [data-testid="stHorizontalBlock"] {{
+        display: flex !important;
         flex-direction: column !important;
         flex-wrap: nowrap !important;
+        width: 100% !important;
         gap: 12px !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(iframe) > [data-testid="stColumn"] {{
+    [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"],
+    [data-testid="stHorizontalBlock"]:has(iframe) > [data-testid="stColumn"],
+    [data-testid="stElementContainer"]:has(#main-split-anchor) + div [data-testid="stColumn"] {{
+        display: block !important;
         width: 100% !important;
         max-width: 100% !important;
-        min-width: 0 !important;
-        flex: 1 1 100% !important;
+        min-width: 100% !important;
+        flex: 0 0 auto !important;
         box-sizing: border-box !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(iframe) > [data-testid="stColumn"]:first-child {{
+    [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"]:first-child,
+    [data-testid="stHorizontalBlock"]:has(iframe) > [data-testid="stColumn"]:first-child,
+    [data-testid="stElementContainer"]:has(#main-split-anchor) + div [data-testid="stColumn"]:first-child {{
         background-color: transparent !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -1287,6 +1306,7 @@ if st.session_state.game_mode == "play":
 
 is_beginner = (st.session_state.skill_level == "מתחיל")
 
+st.markdown('<div id="main-split-anchor"></div>', unsafe_allow_html=True)
 col_board_side, col_coach_side = st.columns([1.05, 1.25], gap="large")
 
 eval_data = get_engine_eval(st.session_state.current_fen)
