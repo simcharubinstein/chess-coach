@@ -536,7 +536,7 @@ st.markdown(css_styles, unsafe_allow_html=True)
 
 king_svg = '<div class="studio-avatar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 4h4"/><path d="M7 10c0-2.2 2.2-4 5-4s5 1.8 5 4c0 1.8-1 3.3-2 4.5l.8 4.5H8.2L9 14.5C8 13.3 7 11.8 7 10z"/><path d="M6 21h12"/></svg></div>'
 avatar_html = f'<img class="studio-avatar" src="data:image/png;base64,{hero_b64}" alt="Rubinstein" />' if hero_b64 else king_svg
-header_html = f'<div class="studio-hero"><div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין</div><div class="studio-subtitle">מאמן שחמט אישי · ניתוח עמדות בזמן אמת ותוכניות משחק</div></div></div></div>'
+header_html = f'<div class="studio-hero"><div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין</div><div class="studio-subtitle">מאמן שחמט אישי</div></div></div></div>'
 st.markdown(header_html, unsafe_allow_html=True)
 
 START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
@@ -908,12 +908,6 @@ human_eval_str = format_human_eval(eval_data)
 eval_badge_text = human_eval_str if is_beginner else f"STOCKFISH EVAL: {eval_display_str} · {human_eval_str}"
 
 with col_board_side:
-    st.markdown("""
-    <div class="panel-heading">
-        <span>לוח ניתוח</span>
-    </div>
-    """, unsafe_allow_html=True)
-
     dynamic_board_key = f"rubinstein_board_{st.session_state.board_sync_nonce}"
     pgn_pos_payload = [{"fen": f, "label": lbl} for f, lbl in st.session_state.loaded_game_fens] if st.session_state.loaded_game_fens else []
     board_state = board_component(
@@ -959,17 +953,7 @@ with col_board_side:
             st.session_state.fen_box_nonce += 1
             st.rerun()
 
-    quick_prompt_clicked = ""
-    st.markdown('<div class="quick-prompts-label">שאלות מהירות לעמדה</div>', unsafe_allow_html=True)
-    qp_row1_col1, qp_row1_col2 = st.columns(2, gap="small")
-    with qp_row1_col1:
-        if st.button("למה המסע הזה היה טעות?", key="qp_blunder", use_container_width=True):
-            quick_prompt_clicked = "למה המסע הזה היה טעות?"
-    with qp_row1_col2:
-        if st.button("מה התוכנית שלי מכאן?", key="qp_plan", use_container_width=True):
-            quick_prompt_clicked = "מה התוכנית שלי מכאן?"
-    if st.button("איזה מסע הייתי צריך לשחק?", key="qp_best_move", use_container_width=True):
-        quick_prompt_clicked = "איזה מסע הייתי צריך לשחק?"
+
 
 with col_coach_side:
     depth_val = eval_data.get("depth", "LIVE") if eval_data else "AI"
@@ -984,7 +968,6 @@ with col_coach_side:
         st.markdown(f"""
         <div class="pv-row">
             <span class="score-badge-top">{human_eval_str}</span>
-            <span style="color:#11161F; font-family:'Assistant',sans-serif;">מצב מתחיל: הסבר פשוט ללא מונחים מסובכים</span>
         </div>
         """, unsafe_allow_html=True)
         if formatted_pvs:
@@ -1031,25 +1014,22 @@ with col_coach_side:
             else:
                 with st.chat_message("assistant"):
                     st.markdown(msg["content"])
-    else:
-        st.caption("השיחה פתוחה — הזז כלים על הלוח משמאל, כתוב למאמן כאן או לחץ על שליחה לניתוח מקיף.")
-
     prompt_widget_key = f"user_chat_input_{st.session_state.prompt_box_nonce}"
     user_question = st.text_area(
-        "כתוב למאמן (שאלת המשך או ניתוח עמדה):",
+        "שאל את המאמן:",
         height=72,
         max_chars=MAX_QUESTION_CHARS,
         key=prompt_widget_key,
-        placeholder="לדוגמה: מה התוכנית הטובה ביותר ללבן כאן? למה כדאי לשחק g4?"
+        placeholder="שאל על העמדה, מסע מומלץ או תוכנית..."
     )
 
     col_btn_send, col_btn_blunder = st.columns([1, 1], gap="small")
     with col_btn_send:
-        send_btn = st.button("שלח למאמן / נתח עמדה", type="primary", use_container_width=True)
+        send_btn = st.button("שלח / נתח", type="primary", use_container_width=True)
     with col_btn_blunder:
-        blunder_btn = st.button("נתח טעויות גסות וחולשות היריב", use_container_width=True)
+        blunder_btn = st.button("נתח טעויות", use_container_width=True)
 
-    with st.expander("טעינת משחק או עמדה (FEN / PGN / קובץ)", expanded=False):
+    with st.expander("טעינת משחק (FEN / PGN)", expanded=False):
         if st.button("טען משחק לדוגמה עם טעות גסה", key="load_sample_blunder_btn", use_container_width=True):
             parsed_fen, parsed_pgn, err_msg = parse_position_input(SAMPLE_BLUNDER_PGN)
             if parsed_fen:
@@ -1116,24 +1096,11 @@ with col_coach_side:
     if st.session_state.fen_error_msg:
         st.error(st.session_state.fen_error_msg)
 
-    col_reset_b, col_clear_chat_b = st.columns([1, 1], gap="small")
-    with col_reset_b:
-        if st.button("אפס לעמדת פתיחה", use_container_width=True):
-            st.session_state.current_fen = START_FEN
-            st.session_state.fen_error_msg = ""
-            st.session_state.current_pgn = ""
-            st.session_state.loaded_game_fens = []
-            st.session_state.loaded_game_ply = 0
-            st.session_state.mistake_move_uci = ""
-            st.session_state.board_sync_nonce += 1
-            st.session_state.fen_box_nonce += 1
-            st.rerun()
-    with col_clear_chat_b:
-        if st.button("נקה היסטוריית צ׳אט", use_container_width=True):
-            st.session_state.chat_messages = []
-            st.rerun()
+    if st.button("נקה צ׳אט", use_container_width=True):
+        st.session_state.chat_messages = []
+        st.rerun()
 
-    with st.expander("שמירת משחק / משחקים שמורים ובנק טעויות", expanded=False):
+    with st.expander("משחקים שמורים ובנק טעויות", expanded=False):
         if st.session_state.current_pgn:
             st.code(st.session_state.current_pgn, language=None)
             if st.button("שמור רצף מסעים לניתוח", use_container_width=True):
@@ -1196,11 +1163,11 @@ with col_coach_side:
                 st.session_state.fen_box_nonce += 1
                 st.rerun()
 
-    if send_btn or blunder_btn or quick_prompt_clicked:
+    if send_btn or blunder_btn:
         if not check_server_rate_limit():
             st.warning("יותר מדי בקשות בדקה האחרונה. נסה שוב בעוד מספר שניות.")
             st.stop()
-        clean_q = quick_prompt_clicked if quick_prompt_clicked else (user_question.strip()[:MAX_QUESTION_CHARS] if user_question else "")
+        clean_q = user_question.strip()[:MAX_QUESTION_CHARS] if user_question else ""
         if blunder_btn:
             display_q = clean_q if clean_q else "ניתוח טעויות גסות מרשימת המסעים, חולשות וחוזקות היריב, ואיך לשנות את המצב"
         else:
@@ -1260,21 +1227,17 @@ with col_coach_side:
 ### 4. מה עלינו לעשות כדי לשנות את הסיטואציה וכיצד להתמודד
 תוכנית פעולה מעשית: אילו כלים כדאי להחליף או לשמור, איך לנטרל את החוזקות של היריב, ואיך לתקוף את החולשות שלו או לשפר את המצב."""
                 elif is_followup:
-                    task_instructions = "ענה בצורה ממוקדת, ברורה ומעמיקה על שאלת ההמשך בהתייחס לשיחה ולעמדה שעל הלוח כעת, ובמידת הצורך פרט וריאציות מדויקות ותוכניות לשני הצדדים."
+                    task_instructions = "ענה בצורה ממוקדת וברורה על שאלת המשתמש בהתייחס לעמדה שעל הלוח. שלב בתשובתך בצורה טבעית: (1) תשובה ישירה לשאלה, (2) איזה מסע כדאי לשחק כעת (או היה כדאי לשחק) ואם הייתה טעות במסע האחרון — למה, ו-(3) מה התוכנית המעשית מכאן."
                 else:
-                    task_instructions = """כתוב דו״ח מסודר בעברית הכולל:
-### 1. הערכת עמדה ותשובה ישירה לשאלה
-מי עומד טוב יותר בעמדה ספציפית זו, מה גודל היתרון, ותשובה ישירה ומנומקת לשאלת המשתמש (אם נשאלה).
+                    task_instructions = """כתוב תשובה תמציתית וממוקדת בעברית הכוללת:
+### 1. הערכת עמדה ותשובה ישירה
+מי עומד טוב יותר, תשובה ישירה לשאלת המשתמש (אם נשאלה), והאם המסע האחרון היה טעות (ואם כן — למה).
 
-### 2. חולשות מבניות ונקודות תורפה
-ניתוח מדויק של מבנה הרגלים, משבצות חלשות, ויחסי הכלים הקיימים כרגע על הלוח בלבד.
+### 2. המסע המומלץ מכאן
+איזה מסע כדאי לשחק עכשיו (או מה היה צריך לשחק) והסיבה הטקטית או האסטרטגית מאחוריו.
 
-### 3. תוכניות משחק כלליות
-* **תוכנית הלבן:** איך לפתח את שאר הכלים, לאן להצריח, והיכן לתקוף.
-* **תוכנית השחור:** כיצד לפתח את אגף המלכה, איך להתמודד עם הלחץ במרכז ובאגף המלך, ומהן האפשרויות העיקריות שלו.
-
-### 4. וריאציות מפתח ואיומים טקטיים
-הסבר את הרעיון האסטרטגי והטקטי מאחורי המשכי המנוע המובילים והאיומים המיידיים בעמדה."""
+### 3. התוכנית מכאן
+התוכנית המעשית להמשך המשחק עבור הצד שבתורו (פיתוח כלים, מטרות התקפה או הגנה), בתמציתיות וללא מלל מיותר."""
 
                 level_instruction = (
                     "רמת התלמיד: מתחיל. הסבר בעברית פשוטה, ברורה וידידותית, הימנע ממונחים טכניים כבדים (כמו חישוב סנטי-רגלים או שרשראות מסעים ארוכות), והצע בכל שלב מסע מומלץ אחד ברור והסיבה הפשוטה מאחוריו."
@@ -1394,8 +1357,8 @@ components.html("""
       const label = ta.getAttribute('aria-label') || '';
       if (label.includes('FEN') || label.includes('PGN')) {
         bindEnter(ta, 'טען FEN / PGN ללוח');
-      } else if (label.includes('כתוב למאמן')) {
-        bindEnter(ta, 'שלח למאמן');
+      } else if (label.includes('שאל את המאמן')) {
+        bindEnter(ta, 'שלח / נתח');
       }
     });
   }
