@@ -132,19 +132,19 @@ css_styles = f"""
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 :root {{
-    --bg-canvas: #F5F5F7;
-    --bg-surface: rgba(255, 255, 255, 0.86);
+    --bg-canvas: #0E141D;
+    --bg-surface: rgba(255, 255, 255, 0.92);
     --bg-surface-solid: #FFFFFF;
-    --bg-subtle: rgba(232, 240, 248, 0.72);
+    --bg-subtle: rgba(232, 240, 248, 0.78);
     --ink-primary: #1D1D1F;
     --ink-secondary: #6E6E73;
     --accent-primary: #1E5B88;
     --accent-hover: #17496E;
-    --accent-tint: rgba(30, 91, 136, 0.09);
+    --accent-tint: rgba(30, 91, 136, 0.10);
     --border-hairline: rgba(0, 0, 0, 0.06);
-    --glass-border: rgba(255, 255, 255, 0.94);
-    --shadow-apple: 0 2px 8px rgba(0, 0, 0, 0.03), 0 22px 48px -18px rgba(15, 36, 56, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-    --shadow-apple-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px -4px rgba(15, 36, 56, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.65);
+    --shadow-apple: 0 4px 12px rgba(0, 0, 0, 0.12), 0 24px 56px -18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --shadow-apple-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 12px -4px rgba(15, 36, 56, 0.10);
 }}
 
 html, body, [class*="css"], .stApp {{
@@ -156,9 +156,11 @@ html, body, [class*="css"], .stApp {{
 
 .stApp {{
     background:
-        radial-gradient(ellipse 80% 50% at 85% -12%, rgba(164, 208, 236, 0.36) 0%, transparent 55%),
-        radial-gradient(ellipse 65% 45% at 12% 108%, rgba(116, 150, 178, 0.14) 0%, transparent 50%),
-        var(--bg-canvas) !important;
+        radial-gradient(ellipse 75% 55% at 14% 8%, rgba(30, 91, 136, 0.42) 0%, transparent 58%),
+        radial-gradient(ellipse 65% 50% at 88% 12%, rgba(201, 162, 101, 0.20) 0%, transparent 52%),
+        radial-gradient(ellipse 80% 55% at 50% 100%, rgba(44, 68, 92, 0.46) 0%, transparent 60%),
+        linear-gradient(160deg, #0E141D 0%, #16202C 48%, #101720 100%) !important;
+    background-attachment: fixed !important;
 }}
 
 header[data-testid="stHeader"] {{
@@ -576,14 +578,33 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 
 @media (max-width: 768px) {{
     html, body, .stApp {{ overflow-x: hidden !important; }}
-    .block-container {{ padding-left: 0.75rem !important; padding-right: 0.75rem !important; padding-top: 0.6rem !important; padding-bottom: 2rem !important; }}
-    .studio-hero {{ flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; margin-bottom: 10px; border-radius: 18px; }}
-    .studio-title {{ font-size: 1.26rem; }}
-    .studio-subtitle {{ font-size: 0.81rem; }}
-    [data-testid="stColumn"] {{ padding: 14px 12px !important; border-radius: 18px !important; }}
-    .panel-heading {{ font-size: 0.94rem; margin-bottom: 8px; }}
-    .pv-row {{ font-size: 0.78rem; padding: 8px 10px; }}
-    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li {{ font-size: 0.95rem !important; line-height: 1.68 !important; }}
+    .stApp {{
+        background:
+            radial-gradient(ellipse 90% 45% at 50% 0%, rgba(72, 54, 42, 0.42) 0%, transparent 60%),
+            linear-gradient(180deg, #251D18 0%, #1B1512 52%, #130F0D 100%) !important;
+    }}
+    .block-container {{ padding: 0.45rem 0.5rem 1.5rem !important; }}
+    .studio-hero {{ flex-direction: row !important; align-items: center !important; gap: 10px; padding: 8px 12px !important; margin-bottom: 8px !important; border-radius: 16px !important; }}
+    .studio-avatar {{ width: 36px !important; height: 36px !important; border-radius: 10px !important; }}
+    .studio-title {{ font-size: 1.08rem !important; }}
+    .studio-subtitle {{ font-size: 0.75rem !important; margin-top: 1px !important; }}
+    [data-testid="stColumn"] {{ padding: 10px 8px !important; border-radius: 18px !important; }}
+    [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
+    [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
+    [data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) {{
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+    }}
+    [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stColumn"],
+    [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stColumn"] {{
+        width: auto !important;
+        min-width: 0 !important;
+        flex: 0 0 auto !important;
+    }}
+    .panel-heading {{ font-size: 0.92rem; margin-bottom: 8px; }}
+    .pv-row {{ font-size: 0.76rem; padding: 7px 10px; }}
+    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li {{ font-size: 0.94rem !important; line-height: 1.65 !important; }}
 }}
 
 @media (prefers-reduced-motion: reduce) {{
