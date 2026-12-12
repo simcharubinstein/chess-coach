@@ -1,6 +1,7 @@
 .env
 .DS_Store
 saved_games.json
+mistakes_bank.json
 update_github.command
 __pycache__/
 *.pyc

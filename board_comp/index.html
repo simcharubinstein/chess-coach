@@ -3,10 +3,10 @@
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google" content="notranslate">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css">
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chessboard-js/1.0.0/chessboard-1.0.0.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
@@ -437,8 +437,12 @@
       return { x: x, y: y };
     }
 
+    function isValidUci(uci) {
+      return typeof uci === 'string' && /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci);
+    }
+
     function buildArrowLine(uci, color, markerId) {
-      if (!uci || uci.length < 4) return '';
+      if (!isValidUci(uci)) return '';
       var p1 = sqToCenter(uci.slice(0, 2));
       var p2 = sqToCenter(uci.slice(2, 4));
       var dx = p2.x - p1.x;
@@ -807,8 +811,9 @@
     });
 
     window.addEventListener("message", function(event) {
+      if (event.source !== window.parent) return;
       var msg = event.data;
-      if (!msg) return;
+      if (!msg || typeof msg !== "object") return;
       if (msg.type === "rubinstein:nav") {
         if (msg.action === "back") jumpToIndex(historyIndex - 1);
         else if (msg.action === "forward") jumpToIndex(historyIndex + 1);
