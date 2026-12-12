@@ -635,9 +635,10 @@
 
     function makeMoveLabel(beforeFen, san) {
       try {
-        var tmp = new Chess(beforeFen);
-        var num = tmp.fullmove_number || 1;
-        return (tmp.turn() === 'w') ? (num + "." + san) : (num + "..." + san);
+        var parts = (beforeFen || "").trim().split(/\s+/);
+        var turn = parts[1] || "w";
+        var num = parseInt(parts[5], 10) || 1;
+        return (turn === "w") ? (num + "." + san) : (num + "..." + san);
       } catch (e) {
         return san;
       }

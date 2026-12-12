@@ -289,6 +289,37 @@ div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked) p {
     box-shadow: none !important;
 }
 
+[data-testid="stElementContainer"]:has(#mode-bar-anchor),
+.element-container:has(#mode-bar-anchor) {
+    margin-bottom: -8px !important;
+}
+
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stColumn"],
+.element-container:has(#mode-bar-anchor) + div [data-testid="stColumn"] {
+    background-color: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}
+
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button,
+.element-container:has(#mode-bar-anchor) + div div.stButton > button {
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 2px 14px !important;
+    margin-top: 0 !important;
+    margin-bottom: 4px !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+}
+
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button p,
+.element-container:has(#mode-bar-anchor) + div div.stButton > button p {
+    font-size: 0.82rem !important;
+    line-height: 1.2 !important;
+}
+
 .panel-heading {
     font-family: 'Heebo', sans-serif;
     font-size: 0.96rem;
@@ -820,41 +851,30 @@ if st.session_state.usage_date != today_iso:
     st.session_state.usage_date = today_iso
     st.session_state.usage_count = 0
 
-top_bar_l, top_bar_r = st.columns([1.2, 1], gap="small")
-with top_bar_l:
-    st.session_state.skill_level = st.radio(
-        "רמת ניתוח:",
-        ["מתחיל", "מתקדם"],
-        index=0 if st.session_state.skill_level == "מתחיל" else 1,
-        horizontal=True,
-        key="skill_level_radio"
-    )
-with top_bar_r:
-    expected_pass = get_secret("PRO_PASSCODE")
-    if st.session_state.pro_unlocked:
-        st.session_state.plan_tier = st.radio(
-            "מסלול:",
-            ["Pro", "Free"],
-            index=0 if st.session_state.plan_tier == "Pro" else 1,
-            horizontal=True,
-            key="plan_tier_radio"
-        )
-    else:
-        st.session_state.plan_tier = "Free"
-        with st.expander("מסלול: Free (פתיחת Pro)", expanded=False):
-            if expected_pass:
-                entered_pass = st.text_input("קוד גישה ל-Pro:", type="password", key="pro_pass_input")
-                if entered_pass and hmac.compare_digest(entered_pass.strip(), expected_pass):
-                    st.session_state.pro_unlocked = True
-                    st.session_state.plan_tier = "Pro"
-                    st.rerun()
-                elif entered_pass:
-                    st.error("קוד גישה שגוי.")
-            else:
-                st.caption("מצב Free פעיל (עד 5 ניתוחים ליום). הגדר PRO_PASSCODE בהגדרות השרת לפתיחת Pro.")
+st.markdown('<div id="mode-bar-anchor"></div>', unsafe_allow_html=True)
+mode_col_1, mode_col_2, _ = st.columns([0.9, 0.9, 6.2], gap="small")
+with mode_col_1:
+    if st.button(
+        "מתחיל",
+        key="mode_beginner_btn",
+        type="primary" if st.session_state.skill_level == "מתחיל" else "secondary",
+        use_container_width=True
+    ):
+        if st.session_state.skill_level != "מתחיל":
+            st.session_state.skill_level = "מתחיל"
+            st.rerun()
+with mode_col_2:
+    if st.button(
+        "מתקדם",
+        key="mode_advanced_btn",
+        type="primary" if st.session_state.skill_level == "מתקדם" else "secondary",
+        use_container_width=True
+    ):
+        if st.session_state.skill_level != "מתקדם":
+            st.session_state.skill_level = "מתקדם"
+            st.rerun()
 
 is_beginner = (st.session_state.skill_level == "מתחיל")
-is_free_tier = (not st.session_state.pro_unlocked) or (st.session_state.plan_tier == "Free")
 
 col_board_side, col_coach_side = st.columns([1.05, 1.25], gap="large")
 
@@ -1001,11 +1021,9 @@ with col_coach_side:
             </div>
             """, unsafe_allow_html=True)
 
-    tier_badge = f"Free · {st.session_state.usage_count}/{FREE_DAILY_LIMIT}" if is_free_tier else "Pro · ללא הגבלה"
-    st.markdown(f"""
+    st.markdown("""
     <div class="panel-heading" style="margin-top:8px;">
         <span>שיחה וניתוח עם המאמן</span>
-        <span class="panel-meta">{tier_badge}</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -1185,9 +1203,6 @@ with col_coach_side:
                 st.rerun()
 
     if send_btn or blunder_btn or quick_prompt_clicked:
-        if is_free_tier and st.session_state.usage_count >= FREE_DAILY_LIMIT:
-            st.warning(f"הגעת למכסה היומית במסלול Free ({FREE_DAILY_LIMIT}/{FREE_DAILY_LIMIT} ניתוחים).")
-            st.stop()
         if not check_server_rate_limit():
             st.warning("יותר מדי בקשות בדקה האחרונה. נסה שוב בעוד מספר שניות.")
             st.stop()
@@ -1302,7 +1317,7 @@ with col_coach_side:
 
 {task_instructions}"""
 
-                if is_free_tier or is_followup:
+                if is_followup:
                     models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
                 else:
                     models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
