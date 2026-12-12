@@ -155,10 +155,10 @@ html, body, [class*="css"], .stApp {{
 }}
 
 .stApp {{
-    background-color: #1A130E !important;
+    background-color: #EEF2F7 !important;
     background-image:
-        linear-gradient(160deg, rgba(24, 18, 14, 0.56) 0%, rgba(16, 12, 10, 0.72) 100%),
-        url("https://upload.wikimedia.org/wikipedia/commons/9/97/Noce_canaletto.jpg") !important;
+        linear-gradient(160deg, rgba(248, 250, 253, 0.68) 0%, rgba(235, 241, 248, 0.76) 100%),
+        url("https://images.unsplash.com/photo-1654741522302-5e070439774c?fm=jpg&q=80&w=2400&auto=format&fit=crop") !important;
     background-size: cover !important;
     background-position: center !important;
     background-attachment: fixed !important;
@@ -596,10 +596,10 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         height: auto !important;
     }}
     .stApp {{
-        background-color: #1A130E !important;
+        background-color: #EEF2F7 !important;
         background-image:
-            linear-gradient(180deg, rgba(24, 18, 14, 0.48) 0%, rgba(15, 11, 9, 0.72) 100%),
-            url("https://upload.wikimedia.org/wikipedia/commons/9/97/Noce_canaletto.jpg") !important;
+            linear-gradient(180deg, rgba(248, 250, 253, 0.66) 0%, rgba(235, 241, 248, 0.78) 100%),
+            url("https://images.unsplash.com/photo-1654741522302-5e070439774c?fm=jpg&q=80&w=1600&auto=format&fit=crop") !important;
         background-size: cover !important;
         background-position: center top !important;
         background-attachment: scroll !important;
