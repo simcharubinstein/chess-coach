@@ -92,50 +92,86 @@ def get_base64_image(image_path):
     return None
 
 hero_b64 = get_base64_image(resolve_asset("hero.png")) or get_base64_image(resolve_asset("icon.png"))
+wk_b64 = get_base64_image(resolve_asset("assets/wK.svg"))
+bk_b64 = get_base64_image(resolve_asset("assets/bK.svg"))
 
-css_styles = """
+play_piece_css = ""
+if wk_b64:
+    play_piece_css += f"""
+.st-key-play_w_btn button::before {{
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    background-image: url("data:image/svg+xml;base64,{wk_b64}");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    flex-shrink: 0;
+}}
+.st-key-play_w_btn button p {{ display: none !important; }}
+"""
+if bk_b64:
+    play_piece_css += f"""
+.st-key-play_b_btn button::before {{
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    background-image: url("data:image/svg+xml;base64,{bk_b64}");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    flex-shrink: 0;
+}}
+.st-key-play_b_btn button p {{ display: none !important; }}
+"""
+
+css_styles = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
-:root {
-    --bg-canvas: #EEF4F9;
-    --bg-surface: rgba(255, 255, 255, 0.78);
+:root {{
+    --bg-canvas: #F5F5F7;
+    --bg-surface: rgba(255, 255, 255, 0.86);
     --bg-surface-solid: #FFFFFF;
-    --bg-subtle: rgba(226, 238, 248, 0.72);
-    --ink-primary: #0B1522;
-    --ink-secondary: #485C70;
+    --bg-subtle: rgba(232, 240, 248, 0.72);
+    --ink-primary: #1D1D1F;
+    --ink-secondary: #6E6E73;
     --accent-primary: #1E5B88;
     --accent-hover: #17496E;
-    --accent-tint: rgba(30, 91, 136, 0.10);
-    --border-hairline: rgba(15, 36, 56, 0.08);
-    --glass-border: rgba(255, 255, 255, 0.88);
-    --shadow-glass: 0 2px 6px rgba(15, 36, 56, 0.04), 0 16px 36px -14px rgba(30, 91, 136, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-}
+    --accent-tint: rgba(30, 91, 136, 0.09);
+    --border-hairline: rgba(0, 0, 0, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.94);
+    --shadow-apple: 0 2px 8px rgba(0, 0, 0, 0.03), 0 22px 48px -18px rgba(15, 36, 56, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    --shadow-apple-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px -4px rgba(15, 36, 56, 0.06);
+}}
 
-html, body, [class*="css"], .stApp {
+html, body, [class*="css"], .stApp {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Heebo", sans-serif !important;
     color: var(--ink-primary) !important;
     -webkit-font-smoothing: antialiased;
-}
+    -moz-osx-font-smoothing: grayscale;
+}}
 
-.stApp {
+.stApp {{
     background:
-        radial-gradient(ellipse at 88% -8%, rgba(164, 208, 236, 0.50) 0%, transparent 48%),
-        radial-gradient(ellipse at 8% 105%, rgba(116, 150, 178, 0.20) 0%, transparent 46%),
+        radial-gradient(ellipse 80% 50% at 85% -12%, rgba(164, 208, 236, 0.36) 0%, transparent 55%),
+        radial-gradient(ellipse 65% 45% at 12% 108%, rgba(116, 150, 178, 0.14) 0%, transparent 50%),
         var(--bg-canvas) !important;
-}
+}}
 
-header[data-testid="stHeader"] {
+header[data-testid="stHeader"] {{
     display: none !important;
-}
+}}
 
-.block-container {
-    padding-top: 0.85rem !important;
-    padding-bottom: 1.75rem !important;
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
-    max-width: 1380px !important;
-}
+.block-container {{
+    padding-top: 1.1rem !important;
+    padding-bottom: 2rem !important;
+    padding-left: 1.75rem !important;
+    padding-right: 1.75rem !important;
+    max-width: 1360px !important;
+}}
 
 [data-testid="stMarkdownContainer"],
 [data-testid="stMarkdownContainer"] p,
@@ -145,110 +181,111 @@ header[data-testid="stHeader"] {
 [data-testid="stMarkdownContainer"] h1,
 [data-testid="stMarkdownContainer"] h2,
 [data-testid="stMarkdownContainer"] h3,
-[data-testid="stMarkdownContainer"] h4 {
+[data-testid="stMarkdownContainer"] h4 {{
     direction: rtl !important;
     text-align: right !important;
     unicode-bidi: isolate !important;
-    line-height: 1.68 !important;
+    line-height: 1.65 !important;
     color: var(--ink-primary) !important;
     max-width: 72ch;
-}
+}}
 
 [data-testid="stMarkdownContainer"] p,
-[data-testid="stMarkdownContainer"] li {
+[data-testid="stMarkdownContainer"] li {{
     font-size: 0.96rem !important;
-}
+}}
 
-[data-testid="stMarkdownContainer"] h3 {
+[data-testid="stMarkdownContainer"] h3 {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Heebo", sans-serif !important;
     font-weight: 700 !important;
-    font-size: 1.12rem !important;
-    letter-spacing: -0.01em !important;
+    font-size: 1.1rem !important;
+    letter-spacing: -0.02em !important;
     color: var(--ink-primary) !important;
     border-bottom: 1px solid var(--border-hairline);
     padding-bottom: 6px;
     margin-top: 16px !important;
-}
+}}
 
-[data-testid="stMarkdownContainer"] code {
+[data-testid="stMarkdownContainer"] code {{
     direction: ltr !important;
     unicode-bidi: embed !important;
     display: inline-block !important;
     font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace !important;
     background-color: var(--accent-tint) !important;
     color: var(--accent-primary) !important;
-    border: 1px solid rgba(30, 91, 136, 0.14) !important;
+    border: 1px solid rgba(30, 91, 136, 0.12) !important;
     border-radius: 7px !important;
     padding: 1px 7px !important;
     font-size: 0.83rem !important;
     font-weight: 600 !important;
     margin: 0 2px !important;
-}
+}}
 
-.studio-hero {
+.studio-hero {{
     display: flex;
     justify-content: space-between;
     align-items: center;
     background: var(--bg-surface);
-    backdrop-filter: blur(22px) saturate(180%);
-    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
     border: 1px solid var(--glass-border);
-    border-radius: 20px;
-    padding: 12px 20px;
-    margin-bottom: 12px;
-    box-shadow: var(--shadow-glass);
+    border-radius: 22px;
+    padding: 14px 22px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-apple);
     direction: rtl;
     color: var(--ink-primary);
-}
+}}
 
-.studio-brand {
+.studio-brand {{
     display: flex;
     align-items: center;
     gap: 14px;
-}
+}}
 
-.studio-avatar {
-    width: 46px;
-    height: 46px;
+.studio-avatar {{
+    width: 48px;
+    height: 48px;
     border-radius: 14px;
     object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.95);
     background: linear-gradient(145deg, #EBF4FA 0%, #D5E7F5 100%);
-    box-shadow: 0 4px 12px rgba(30, 91, 136, 0.16);
+    box-shadow: 0 4px 14px rgba(15, 36, 56, 0.14);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--accent-primary);
     flex-shrink: 0;
-}
+}}
 
-.studio-title {
+.studio-title {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Heebo", sans-serif;
-    font-size: 1.42rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-size: 1.48rem;
+    font-weight: 700;
+    letter-spacing: -0.028em;
     color: var(--ink-primary);
-    line-height: 1.15;
-}
+    line-height: 1.12;
+}}
 
-.studio-subtitle {
-    font-size: 0.85rem;
+.studio-subtitle {{
+    font-size: 0.84rem;
     font-weight: 500;
+    letter-spacing: -0.01em;
     color: var(--ink-secondary);
-    margin-top: 2px;
-}
+    margin-top: 3px;
+}}
 
-[data-testid="stColumn"] {
+[data-testid="stColumn"] {{
     background-color: var(--bg-surface) !important;
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
     border: 1px solid var(--glass-border) !important;
-    border-radius: 22px !important;
-    padding: 18px 20px !important;
-    box-shadow: var(--shadow-glass) !important;
-}
+    border-radius: 24px !important;
+    padding: 20px 22px !important;
+    box-shadow: var(--shadow-apple) !important;
+}}
 
-[data-testid="stColumn"] [data-testid="stColumn"] {
+[data-testid="stColumn"] [data-testid="stColumn"] {{
     background-color: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -256,19 +293,19 @@ header[data-testid="stHeader"] {
     border-radius: 0 !important;
     padding: 0 !important;
     box-shadow: none !important;
-}
+}}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor),
 .element-container:has(#mode-bar-anchor),
 [data-testid="stElementContainer"]:has(#play-bar-anchor),
-.element-container:has(#play-bar-anchor) {
+.element-container:has(#play-bar-anchor) {{
     margin-bottom: -8px !important;
-}
+}}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stColumn"],
 .element-container:has(#mode-bar-anchor) + div [data-testid="stColumn"],
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stColumn"],
-.element-container:has(#play-bar-anchor) + div [data-testid="stColumn"] {
+.element-container:has(#play-bar-anchor) + div [data-testid="stColumn"] {{
     background-color: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -276,54 +313,56 @@ header[data-testid="stHeader"] {
     border-radius: 0 !important;
     padding: 0 !important;
     box-shadow: none !important;
-}
+}}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button,
 .element-container:has(#mode-bar-anchor) + div div.stButton > button,
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 .element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button,
-.element-container:has(#play-bar-anchor) + div div.stButton > button {
-    min-height: 36px !important;
-    height: 36px !important;
-    padding: 0 10px !important;
+.element-container:has(#play-bar-anchor) + div div.stButton > button {{
+    min-height: 38px !important;
+    height: 38px !important;
+    padding: 0 11px !important;
     margin-top: 0 !important;
-    margin-bottom: 6px !important;
-    border-radius: 999px !important;
+    margin-bottom: 8px !important;
+    border-radius: 980px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-}
+}}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
 .element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 .element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"],
-.element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"] {
-    background: rgba(255, 255, 255, 0.78) !important;
-    backdrop-filter: blur(12px) !important;
-    border: 1px solid rgba(15, 36, 56, 0.09) !important;
-    box-shadow: 0 1px 3px rgba(15, 36, 56, 0.04) !important;
-}
+.element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"] {{
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(0, 0, 0, 0.07) !important;
+    box-shadow: var(--shadow-apple-sm) !important;
+}}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button p,
 .element-container:has(#mode-bar-anchor) + div div.stButton > button p,
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button p,
 .element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button p,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button p,
-.element-container:has(#play-bar-anchor) + div div.stButton > button p {
+.element-container:has(#play-bar-anchor) + div div.stButton > button p {{
     font-size: 1.02rem !important;
     font-weight: 600 !important;
     line-height: 1 !important;
     margin: 0 !important;
-}
+}}
 
-.panel-heading {
+{play_piece_css}
+
+.panel-heading {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Heebo", sans-serif;
     font-size: 0.98rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.018em;
     color: var(--ink-primary);
     padding-bottom: 10px;
     margin-bottom: 12px;
@@ -332,130 +371,132 @@ header[data-testid="stHeader"] {
     justify-content: space-between;
     align-items: center;
     direction: rtl;
-}
+}}
 
-.panel-meta {
+.panel-meta {{
     font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--accent-primary);
     background: var(--accent-tint);
-    border: 1px solid rgba(30, 91, 136, 0.14);
-    padding: 4px 11px;
-    border-radius: 999px;
+    border: 1px solid rgba(30, 91, 136, 0.12);
+    padding: 4px 12px;
+    border-radius: 980px;
     direction: ltr;
-}
+}}
 
-[data-testid="stChatMessage"] {
-    background-color: rgba(244, 248, 252, 0.88) !important;
-    border: 1px solid rgba(15, 36, 56, 0.07) !important;
-    border-radius: 16px !important;
-    padding: 13px 16px !important;
+[data-testid="stChatMessage"] {{
+    background-color: rgba(247, 249, 252, 0.92) !important;
+    border: 1px solid rgba(0, 0, 0, 0.05) !important;
+    border-radius: 18px !important;
+    padding: 14px 18px !important;
     margin-bottom: 10px !important;
-    box-shadow: 0 1px 3px rgba(15, 36, 56, 0.03) !important;
-}
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.025) !important;
+}}
 
-[data-testid="stExpander"] {
-    background: rgba(255, 255, 255, 0.68) !important;
+[data-testid="stExpander"] {{
+    background: rgba(255, 255, 255, 0.76) !important;
     border: 1px solid var(--border-hairline) !important;
-    border-radius: 14px !important;
+    border-radius: 16px !important;
     overflow: hidden;
-}
+}}
 
-label, .stTextInput label, .stTextArea label {
+label, .stTextInput label, .stTextArea label {{
     direction: rtl !important;
     text-align: right !important;
     width: 100% !important;
     display: block !important;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
     font-weight: 600 !important;
-    font-size: 0.88rem !important;
+    font-size: 0.87rem !important;
     color: var(--ink-secondary) !important;
     margin-bottom: 6px !important;
-}
+}}
 
-[data-testid="stFileUploaderDropzone"] {
-    background-color: rgba(244, 248, 252, 0.8) !important;
-    border: 1px dashed rgba(30, 91, 136, 0.25) !important;
-    border-radius: 14px !important;
+[data-testid="stFileUploaderDropzone"] {{
+    background-color: rgba(245, 247, 250, 0.85) !important;
+    border: 1px dashed rgba(30, 91, 136, 0.24) !important;
+    border-radius: 16px !important;
     padding: 12px 14px !important;
-}
+}}
 
-textarea {
+textarea {{
     direction: rtl !important;
     text-align: right !important;
     unicode-bidi: plaintext !important;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
     font-size: 0.95rem !important;
     line-height: 1.55 !important;
-    background-color: rgba(244, 248, 252, 0.85) !important;
+    background-color: rgba(247, 248, 250, 0.92) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(15, 36, 56, 0.11) !important;
-    border-radius: 14px !important;
-    padding: 11px 14px !important;
-    box-shadow: inset 0 1px 2px rgba(15, 36, 56, 0.03) !important;
-    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
-}
+    border: 1px solid rgba(0, 0, 0, 0.09) !important;
+    border-radius: 16px !important;
+    padding: 12px 15px !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+}}
 
-textarea:focus {
+textarea:focus {{
     background-color: #FFFFFF !important;
     border-color: var(--accent-primary) !important;
-    box-shadow: 0 0 0 3px rgba(30, 91, 136, 0.16) !important;
-}
+    box-shadow: 0 0 0 4px rgba(30, 91, 136, 0.14) !important;
+}}
 
-button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, [data-testid="stExpander"] summary:focus-visible {
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, [data-testid="stExpander"] summary:focus-visible {{
     outline: 2px solid var(--accent-primary) !important;
     outline-offset: 2px !important;
-}
+}}
 
-[data-testid="stHorizontalBlock"] {
+[data-testid="stHorizontalBlock"] {{
     gap: 10px !important;
-}
+}}
 
-div.stButton > button[kind="primary"] {
-    background: linear-gradient(180deg, #276FA3 0%, var(--accent-primary) 100%) !important;
+div.stButton > button[kind="primary"] {{
+    background: linear-gradient(180deg, #256BA0 0%, #1B5480 100%) !important;
     color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 13px !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border-radius: 980px !important;
     width: 100% !important;
     min-height: 44px !important;
-    padding: 0.65rem 1.2rem !important;
+    padding: 0.65rem 1.3rem !important;
     margin-top: 8px !important;
-    box-shadow: 0 6px 16px -4px rgba(30, 91, 136, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
-    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease !important;
-}
+    box-shadow: 0 6px 18px -4px rgba(30, 91, 136, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    transition: transform 0.18s cubic-bezier(0.25, 0.1, 0.25, 1), filter 0.18s ease, box-shadow 0.18s ease !important;
+}}
 
-div.stButton > button[kind="primary"] p {
+div.stButton > button[kind="primary"] p {{
     color: #FFFFFF !important;
     font-weight: 600 !important;
     font-size: 0.94rem !important;
-}
+    letter-spacing: -0.01em !important;
+}}
 
-div.stButton > button[kind="primary"]:hover {
-    filter: brightness(1.04);
+div.stButton > button[kind="primary"]:hover {{
+    filter: brightness(1.05);
     transform: translateY(-1px);
-}
+    box-shadow: 0 10px 22px -6px rgba(30, 91, 136, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}}
 
-div.stButton > button[kind="primary"]:active {
-    transform: scale(0.985);
-}
+div.stButton > button[kind="primary"]:active {{
+    transform: scale(0.98);
+}}
 
-div.stButton > button[kind="secondary"], div.stDownloadButton > button {
-    background-color: rgba(255, 255, 255, 0.86) !important;
+div.stButton > button[kind="secondary"], div.stDownloadButton > button {{
+    background-color: rgba(255, 255, 255, 0.92) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(15, 36, 56, 0.09) !important;
-    border-radius: 13px !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: 980px !important;
     width: 100% !important;
     min-height: 44px !important;
     height: auto !important;
-    padding: 0.55rem 0.85rem !important;
+    padding: 0.55rem 0.95rem !important;
     margin-top: 6px !important;
-    box-shadow: 0 1px 2px rgba(15, 36, 56, 0.04) !important;
-    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
+    box-shadow: var(--shadow-apple-sm) !important;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.25, 0.1, 0.25, 1) !important;
+}}
 
-div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {
+div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {{
     color: var(--ink-primary) !important;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
     font-weight: 600 !important;
@@ -466,61 +507,61 @@ div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {
     text-overflow: unset !important;
     text-align: center !important;
     margin: 0 !important;
-}
+}}
 
-div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {
-    background-color: rgba(235, 244, 250, 0.95) !important;
-    border-color: rgba(30, 91, 136, 0.28) !important;
-}
+div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {{
+    background-color: rgba(238, 245, 251, 0.96) !important;
+    border-color: rgba(30, 91, 136, 0.25) !important;
+}}
 
-div.stButton > button[kind="secondary"]:hover p {
+div.stButton > button[kind="secondary"]:hover p {{
     color: var(--accent-primary) !important;
-}
+}}
 
-div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:active {
-    transform: scale(0.985);
-}
+div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:active {{
+    transform: scale(0.98);
+}}
 
-.pv-row {
+.pv-row {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(244, 248, 252, 0.86);
+    background: rgba(247, 248, 250, 0.92);
     border: 1px solid var(--border-hairline);
-    border-radius: 12px;
-    padding: 7px 12px;
+    border-radius: 13px;
+    padding: 8px 13px;
     margin-bottom: 6px;
     direction: ltr;
     font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
     font-size: 0.78rem;
     gap: 10px;
-}
+}}
 
-.score-badge {
+.score-badge {{
     background-color: var(--bg-subtle);
     color: var(--ink-primary);
-    border-radius: 8px;
-    padding: 3px 9px;
+    border-radius: 980px;
+    padding: 3px 10px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     min-width: 52px;
     text-align: center;
-}
+}}
 
-.score-badge-top {
+.score-badge-top {{
     background-color: var(--accent-primary);
     color: #FFFFFF;
-    border-radius: 8px;
-    padding: 3px 9px;
+    border-radius: 980px;
+    padding: 3px 10px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    font-size: 0.74rem;
+    font-size: 0.73rem;
     min-width: 52px;
     text-align: center;
-}
+}}
 
-.quick-prompts-label {
+.quick-prompts-label {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif;
     font-size: 0.82rem;
     font-weight: 600;
@@ -529,28 +570,28 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     margin-bottom: 2px;
     direction: rtl;
     text-align: right;
-}
+}}
 
-#MainMenu, footer, header {visibility: hidden;}
+#MainMenu, footer, header {{visibility: hidden;}}
 
-@media (max-width: 768px) {
-    html, body, .stApp { overflow-x: hidden !important; }
-    .block-container { padding-left: 0.75rem !important; padding-right: 0.75rem !important; padding-top: 0.6rem !important; padding-bottom: 2rem !important; }
-    .studio-hero { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; margin-bottom: 10px; border-radius: 18px; }
-    .studio-title { font-size: 1.24rem; }
-    .studio-subtitle { font-size: 0.81rem; }
-    [data-testid="stColumn"] { padding: 14px 12px !important; border-radius: 18px !important; }
-    .panel-heading { font-size: 0.94rem; margin-bottom: 8px; }
-    .pv-row { font-size: 0.78rem; padding: 8px 10px; }
-    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { font-size: 0.95rem !important; line-height: 1.68 !important; }
-}
+@media (max-width: 768px) {{
+    html, body, .stApp {{ overflow-x: hidden !important; }}
+    .block-container {{ padding-left: 0.75rem !important; padding-right: 0.75rem !important; padding-top: 0.6rem !important; padding-bottom: 2rem !important; }}
+    .studio-hero {{ flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; margin-bottom: 10px; border-radius: 18px; }}
+    .studio-title {{ font-size: 1.26rem; }}
+    .studio-subtitle {{ font-size: 0.81rem; }}
+    [data-testid="stColumn"] {{ padding: 14px 12px !important; border-radius: 18px !important; }}
+    .panel-heading {{ font-size: 0.94rem; margin-bottom: 8px; }}
+    .pv-row {{ font-size: 0.78rem; padding: 8px 10px; }}
+    [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li {{ font-size: 0.95rem !important; line-height: 1.68 !important; }}
+}}
 
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+@media (prefers-reduced-motion: reduce) {{
+    *, *::before, *::after {{
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
-    }
-}
+    }}
+}}
 </style>
 """
 st.markdown(css_styles, unsafe_allow_html=True)
@@ -1128,12 +1169,12 @@ if st.session_state.game_mode == "play":
     st.markdown('<div id="play-bar-anchor"></div>', unsafe_allow_html=True)
     pc1, pc2, ps1, pd1, pd2, pd3, ps2, pn1, _ = st.columns([0.5, 0.5, 0.15, 0.5, 0.5, 0.5, 0.15, 0.5, 4.7], gap="small")
     with pc1:
-        if st.button("♔", key="play_w_btn", help="שחק בלבן", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
+        if st.button(" ", key="play_w_btn", help="שחק בלבן", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
             if st.session_state.play_color != "w":
                 start_new_play_game("w")
                 st.rerun()
     with pc2:
-        if st.button("♚", key="play_b_btn", help="שחק בשחור", type="primary" if st.session_state.play_color == "b" else "secondary", use_container_width=True):
+        if st.button(" ", key="play_b_btn", help="שחק בשחור", type="primary" if st.session_state.play_color == "b" else "secondary", use_container_width=True):
             if st.session_state.play_color != "b":
                 start_new_play_game("b")
                 st.rerun()

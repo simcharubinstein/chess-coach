@@ -15,11 +15,11 @@
       --board-dark: #7496B2;
       --accent: #1E5B88;
       --accent-soft: rgba(30, 91, 136, 0.10);
-      --ink: #0B1522;
-      --ink-muted: #5A6F84;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-subtle: rgba(240, 246, 251, 0.85);
-      --border: rgba(15, 36, 56, 0.10);
+      --ink: #1D1D1F;
+      --ink-muted: #6E6E73;
+      --surface: rgba(255, 255, 255, 0.90);
+      --surface-subtle: rgba(245, 247, 250, 0.88);
+      --border: rgba(0, 0, 0, 0.07);
     }
 
     body {
@@ -47,10 +47,10 @@
       flex: 1;
       min-width: 0;
       max-width: 400px;
-      border-radius: 18px;
+      border-radius: 20px;
       overflow: hidden;
-      border: 1px solid rgba(15, 36, 56, 0.14);
-      box-shadow: 0 14px 32px -10px rgba(30, 91, 136, 0.22), 0 2px 8px rgba(15, 36, 56, 0.06);
+      border: 1px solid rgba(15, 36, 56, 0.10);
+      box-shadow: 0 20px 44px -14px rgba(15, 36, 56, 0.20), 0 2px 8px rgba(15, 36, 56, 0.05);
     }
 
     #myBoard {
@@ -196,16 +196,16 @@
     }
 
     .eval-badge {
-      margin-top: 8px;
+      margin-top: 10px;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif;
       font-size: 0.78rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
       background: var(--accent-soft);
-      border: 1px solid rgba(30, 91, 136, 0.16);
-      border-radius: 999px;
-      padding: 5px 15px;
+      border: 1px solid rgba(30, 91, 136, 0.14);
+      border-radius: 980px;
+      padding: 5px 16px;
       direction: rtl;
       unicode-bidi: plaintext;
     }
@@ -226,18 +226,18 @@
       gap: 6px;
       min-height: 40px;
       background: var(--surface);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: var(--ink);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px 8px;
+      border-radius: 980px;
+      padding: 6px 10px;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif;
       font-weight: 600;
       font-size: 0.84rem;
       cursor: pointer;
-      box-shadow: 0 1px 3px rgba(15, 36, 56, 0.05);
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
 
     .nav-btn-sm {
@@ -263,17 +263,17 @@
 
     .moves-panel {
       width: min(432px, 100%);
-      margin-top: 8px;
+      margin-top: 10px;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       background: var(--surface);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       max-height: 124px;
       overflow-y: auto;
       direction: ltr;
       box-sizing: border-box;
-      box-shadow: 0 2px 6px rgba(15, 36, 56, 0.04);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
 
     .moves-empty {
