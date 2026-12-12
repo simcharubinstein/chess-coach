@@ -2,6 +2,7 @@
 .DS_Store
 saved_games.json
 mistakes_bank.json
+rubinstein_data.db*
 update_github.command
 __pycache__/
 *.pyc
