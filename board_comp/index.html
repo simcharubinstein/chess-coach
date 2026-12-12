@@ -416,8 +416,14 @@
       }, data || {}), "*");
     }
 
+    var clientEventSeq = 0;
+
     function sendValueToStreamlit(val) {
-      postMsg("streamlit:setComponentValue", { value: val, dataType: "json" });
+      clientEventSeq += 1;
+      postMsg("streamlit:setComponentValue", {
+        value: Object.assign({ event_seq: clientEventSeq }, val),
+        dataType: "json"
+      });
     }
 
     function setFrameHeight(h) {

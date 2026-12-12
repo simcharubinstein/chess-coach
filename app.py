@@ -600,6 +600,8 @@ if "play_difficulty" not in st.session_state:
     st.session_state.play_difficulty = "בינוני"
 if "orientation_nonce" not in st.session_state:
     st.session_state.orientation_nonce = 0
+if "last_board_state" not in st.session_state:
+    st.session_state.last_board_state = None
 
 def format_human_eval(eval_data):
     if not eval_data or not eval_data.get("pvs"):
@@ -1156,7 +1158,8 @@ with col_board_side:
         height=500
     )
 
-    if isinstance(board_state, dict) and "fen" in board_state:
+    if isinstance(board_state, dict) and "fen" in board_state and board_state != st.session_state.last_board_state:
+        st.session_state.last_board_state = board_state
         new_board_fen = board_state["fen"]
         new_positions = board_state.get("positions")
         positions_changed = False
