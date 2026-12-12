@@ -110,10 +110,11 @@ if wk_b64:
     flex-shrink: 0;
 }}
 .st-key-play_w_btn button p {{ display: none !important; }}
-.st-key-play_w_btn button[kind="primary"] {{
-    background: #E8F2FA !important;
-    border: 2px solid #1E5B88 !important;
-    box-shadow: 0 4px 12px -3px rgba(30, 91, 136, 0.22) !important;
+div.st-key-play_w_btn > button[kind="primary"],
+.st-key-play_w_btn div.stButton > button[kind="primary"] {{
+    background: #EFEAFF !important;
+    border: 2px solid #5B3DF5 !important;
+    box-shadow: 0 4px 14px -3px rgba(91, 61, 245, 0.28) !important;
 }}
 """
 if bk_b64:
@@ -130,10 +131,11 @@ if bk_b64:
     flex-shrink: 0;
 }}
 .st-key-play_b_btn button p {{ display: none !important; }}
-.st-key-play_b_btn button[kind="primary"] {{
-    background: #E8F2FA !important;
-    border: 2px solid #1E5B88 !important;
-    box-shadow: 0 4px 12px -3px rgba(30, 91, 136, 0.22) !important;
+div.st-key-play_b_btn > button[kind="primary"],
+.st-key-play_b_btn div.stButton > button[kind="primary"] {{
+    background: #EFEAFF !important;
+    border: 2px solid #5B3DF5 !important;
+    box-shadow: 0 4px 14px -3px rgba(91, 61, 245, 0.28) !important;
 }}
 """
 
@@ -142,19 +144,19 @@ css_styles = f"""
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 :root {{
-    --bg-canvas: #F6F8FC;
-    --bg-surface: rgba(255, 255, 255, 0.96);
+    --bg-canvas: #F4F5FA;
+    --bg-surface: rgba(255, 255, 255, 0.78);
     --bg-surface-solid: #FFFFFF;
-    --bg-subtle: #EFF4FA;
-    --ink-primary: #18202C;
-    --ink-secondary: #5B6678;
-    --accent-primary: #1E5B88;
-    --accent-hover: #17496E;
-    --accent-tint: rgba(30, 91, 136, 0.08);
-    --border-hairline: rgba(15, 23, 42, 0.07);
-    --glass-border: rgba(255, 255, 255, 0.95);
-    --shadow-apple: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -10px rgba(15, 36, 56, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
-    --shadow-apple-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 3px 10px -3px rgba(15, 36, 56, 0.06);
+    --bg-subtle: rgba(239, 236, 255, 0.75);
+    --ink-primary: #141522;
+    --ink-secondary: #646B82;
+    --accent-primary: #5B3DF5;
+    --accent-hover: #4A2CE0;
+    --accent-tint: rgba(91, 61, 245, 0.09);
+    --border-hairline: rgba(20, 21, 34, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.94);
+    --shadow-apple: 0 18px 44px -14px rgba(78, 86, 122, 0.14), 0 2px 8px rgba(78, 86, 122, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    --shadow-apple-sm: 0 4px 14px -4px rgba(78, 86, 122, 0.10), 0 1px 3px rgba(78, 86, 122, 0.04);
 }}
 
 html, body, [class*="css"], .stApp {{
@@ -166,11 +168,12 @@ html, body, [class*="css"], .stApp {{
 }}
 
 .stApp {{
-    background-color: #F6F8FC !important;
+    background-color: #F4F5FA !important;
     background-image:
-        radial-gradient(1100px 620px at 88% -8%, rgba(214, 232, 248, 0.55) 0%, transparent 62%),
-        radial-gradient(900px 540px at 10% 105%, rgba(226, 236, 247, 0.52) 0%, transparent 60%),
-        linear-gradient(180deg, #FAFBFD 0%, #F2F5FA 100%) !important;
+        radial-gradient(920px 580px at 86% 6%, rgba(214, 206, 255, 0.46) 0%, transparent 62%),
+        radial-gradient(840px 560px at 12% 38%, rgba(209, 229, 255, 0.48) 0%, transparent 60%),
+        radial-gradient(760px 520px at 66% 94%, rgba(238, 222, 252, 0.36) 0%, transparent 60%),
+        linear-gradient(180deg, #F7F7FC 0%, #EFF2FA 100%) !important;
     background-attachment: fixed !important;
 }}
 
@@ -226,8 +229,8 @@ header[data-testid="stHeader"] {{
     font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace !important;
     background-color: var(--accent-tint) !important;
     color: var(--accent-primary) !important;
-    border: 1px solid rgba(30, 91, 136, 0.12) !important;
-    border-radius: 7px !important;
+    border: 1px solid rgba(91, 61, 245, 0.14) !important;
+    border-radius: 8px !important;
     padding: 1px 7px !important;
     font-size: 0.83rem !important;
     font-weight: 600 !important;
@@ -238,9 +241,11 @@ header[data-testid="stHeader"] {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: var(--bg-surface-solid);
-    border: 1px solid var(--border-hairline);
-    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    border: 1px solid var(--glass-border);
+    border-radius: 26px;
     padding: 14px 22px;
     margin-bottom: 14px;
     box-shadow: var(--shadow-apple);
@@ -265,11 +270,12 @@ header[data-testid="stHeader"] {{
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     font-weight: 600;
     color: var(--ink-secondary);
-    background: #F4F7FB;
-    border: 1px solid rgba(15, 23, 42, 0.06);
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    box-shadow: 0 2px 8px -2px rgba(78, 86, 122, 0.08);
     border-radius: 980px;
     padding: 5px 12px;
     white-space: nowrap;
@@ -277,18 +283,18 @@ header[data-testid="stHeader"] {{
 
 .studio-pill-accent {{
     color: var(--accent-primary);
-    background: var(--accent-tint);
-    border-color: rgba(30, 91, 136, 0.14);
+    background: rgba(91, 61, 245, 0.09);
+    border-color: rgba(91, 61, 245, 0.16);
 }}
 
 .studio-avatar {{
     width: 48px;
     height: 48px;
-    border-radius: 14px;
+    border-radius: 15px;
     object-fit: cover;
-    border: 1px solid rgba(15, 36, 56, 0.08);
-    background: linear-gradient(145deg, #EBF4FA 0%, #D9EAF6 100%);
-    box-shadow: 0 4px 12px rgba(15, 36, 56, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    background: linear-gradient(145deg, #F3F0FF 0%, #E4E8FF 100%);
+    box-shadow: 0 6px 16px -4px rgba(91, 61, 245, 0.18);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -298,11 +304,15 @@ header[data-testid="stHeader"] {{
 
 .studio-title {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Heebo", sans-serif;
-    font-size: 1.48rem;
-    font-weight: 700;
-    letter-spacing: -0.028em;
+    font-size: 1.54rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
     color: var(--ink-primary);
-    line-height: 1.12;
+    line-height: 1.1;
+}}
+
+.title-dot {{
+    color: var(--accent-primary);
 }}
 
 .studio-subtitle {{
@@ -314,9 +324,11 @@ header[data-testid="stHeader"] {{
 }}
 
 [data-testid="stColumn"] {{
-    background-color: var(--bg-surface-solid) !important;
-    border: 1px solid var(--border-hairline) !important;
-    border-radius: 24px !important;
+    background-color: var(--bg-surface) !important;
+    backdrop-filter: blur(28px) saturate(185%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%);
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 26px !important;
     padding: 20px 22px !important;
     box-shadow: var(--shadow-apple) !important;
 }}
@@ -335,7 +347,26 @@ header[data-testid="stHeader"] {{
 .element-container:has(#mode-bar-anchor),
 [data-testid="stElementContainer"]:has(#play-bar-anchor),
 .element-container:has(#play-bar-anchor) {{
-    margin-bottom: -8px !important;
+    margin-bottom: -10px !important;
+}}
+
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
+.element-container:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
+[data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
+.element-container:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"] {{
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(26px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.94) !important;
+    border-radius: 999px !important;
+    padding: 5px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 12px 32px -10px rgba(84, 92, 132, 0.16), 0 2px 8px rgba(84, 92, 132, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+    width: fit-content !important;
+    min-width: 340px !important;
+    max-width: 100% !important;
+    gap: 5px !important;
+    align-items: center !important;
 }}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stColumn"],
@@ -357,15 +388,28 @@ header[data-testid="stHeader"] {{
 .element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button,
 .element-container:has(#play-bar-anchor) + div div.stButton > button {{
-    min-height: 38px !important;
-    height: 38px !important;
-    padding: 0 11px !important;
-    margin-top: 0 !important;
-    margin-bottom: 8px !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 14px !important;
+    margin: 0 !important;
     border-radius: 980px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+    gap: 6px !important;
+}}
+
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"],
+.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] {{
+    background: #141522 !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 8px 20px -6px rgba(20, 21, 34, 0.42) !important;
+}}
+
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] p,
+.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] p {{
+    color: #FFFFFF !important;
 }}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
@@ -374,9 +418,10 @@ header[data-testid="stHeader"] {{
 .element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"],
 .element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"] {{
-    background: #FFFFFF !important;
-    border: 1px solid rgba(15, 23, 42, 0.08) !important;
-    box-shadow: var(--shadow-apple-sm) !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    color: var(--ink-secondary) !important;
 }}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
@@ -385,8 +430,10 @@ header[data-testid="stHeader"] {{
 .element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button:hover,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
 .element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"]:hover {{
-    background: #EFF5FB !important;
-    border-color: rgba(30, 91, 136, 0.24) !important;
+    background: rgba(255, 255, 255, 0.86) !important;
+    border-color: rgba(91, 61, 245, 0.14) !important;
+    color: var(--ink-primary) !important;
+    box-shadow: 0 3px 10px -3px rgba(84, 92, 132, 0.16) !important;
 }}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button p,
@@ -395,10 +442,11 @@ header[data-testid="stHeader"] {{
 .element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button p,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button p,
 .element-container:has(#play-bar-anchor) + div div.stButton > button p {{
-    font-size: 1.02rem !important;
+    font-size: 0.9rem !important;
     font-weight: 600 !important;
     line-height: 1 !important;
     margin: 0 !important;
+    white-space: nowrap !important;
 }}
 
 {play_piece_css}
@@ -425,47 +473,49 @@ header[data-testid="stHeader"] {{
     font-variant-numeric: tabular-nums;
     color: var(--accent-primary);
     background: var(--accent-tint);
-    border: 1px solid rgba(30, 91, 136, 0.12);
+    border: 1px solid rgba(91, 61, 245, 0.14);
     padding: 4px 12px;
     border-radius: 980px;
     direction: ltr;
 }}
 
 [data-testid="stChatMessage"] {{
-    background-color: #F7FAFD !important;
-    border: 1px solid rgba(30, 91, 136, 0.08) !important;
-    border-radius: 18px !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+    border: 1px solid rgba(91, 61, 245, 0.08) !important;
+    border-radius: 20px !important;
     padding: 14px 18px !important;
     margin-bottom: 10px !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+    box-shadow: 0 4px 14px -6px rgba(78, 86, 122, 0.08) !important;
 }}
 
 [data-testid="stExpander"] {{
-    background: #FAFBFD !important;
-    border: 1px solid var(--border-hairline) !important;
-    border-radius: 16px !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+    border: 1px solid rgba(20, 21, 34, 0.07) !important;
+    border-radius: 18px !important;
     overflow: hidden;
 }}
 
 [data-testid="stPopoverBody"] {{
-    background: #FFFFFF !important;
-    border: 1px solid var(--border-hairline) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 14px 36px -8px rgba(15, 36, 56, 0.14) !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(26px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.96) !important;
+    border-radius: 22px !important;
+    box-shadow: 0 20px 44px -10px rgba(78, 86, 122, 0.22) !important;
 }}
 
 [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
 [data-testid="stTextInput"] input {{
-    background-color: #F8FAFC !important;
+    background-color: rgba(246, 246, 253, 0.9) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(15, 23, 42, 0.09) !important;
-    border-radius: 12px !important;
+    border: 1px solid rgba(20, 21, 34, 0.09) !important;
+    border-radius: 14px !important;
 }}
 
 [data-testid="stCodeBlock"] pre, pre {{
-    background-color: #F4F7FB !important;
+    background-color: #F6F6FC !important;
     border: 1px solid var(--border-hairline) !important;
-    border-radius: 12px !important;
+    border-radius: 14px !important;
     color: var(--ink-primary) !important;
 }}
 
@@ -482,8 +532,8 @@ label, .stTextInput label, .stTextArea label {{
 }}
 
 [data-testid="stFileUploaderDropzone"] {{
-    background-color: #F8FAFC !important;
-    border: 1px dashed rgba(30, 91, 136, 0.28) !important;
+    background-color: rgba(246, 246, 253, 0.85) !important;
+    border: 1px dashed rgba(91, 61, 245, 0.28) !important;
     border-radius: 16px !important;
     padding: 12px 14px !important;
 }}
@@ -495,19 +545,19 @@ textarea {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
     font-size: 0.95rem !important;
     line-height: 1.55 !important;
-    background-color: #F8FAFC !important;
+    background-color: rgba(247, 247, 253, 0.9) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(15, 23, 42, 0.09) !important;
-    border-radius: 16px !important;
+    border: 1px solid rgba(20, 21, 34, 0.09) !important;
+    border-radius: 18px !important;
     padding: 12px 15px !important;
-    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.02) !important;
+    box-shadow: inset 0 1px 2px rgba(20, 21, 34, 0.02) !important;
     transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
 }}
 
 textarea:focus {{
     background-color: #FFFFFF !important;
     border-color: var(--accent-primary) !important;
-    box-shadow: 0 0 0 4px rgba(30, 91, 136, 0.14) !important;
+    box-shadow: 0 0 0 4px rgba(91, 61, 245, 0.14) !important;
 }}
 
 button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, [data-testid="stExpander"] summary:focus-visible {{
@@ -520,15 +570,15 @@ button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-
 }}
 
 div.stButton > button[kind="primary"] {{
-    background: linear-gradient(180deg, #256BA0 0%, #1B5480 100%) !important;
+    background: linear-gradient(135deg, #6849FF 0%, #5032E8 100%) !important;
     color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
     border-radius: 980px !important;
     width: 100% !important;
     min-height: 44px !important;
     padding: 0.65rem 1.3rem !important;
     margin-top: 8px !important;
-    box-shadow: 0 6px 18px -4px rgba(30, 91, 136, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    box-shadow: 0 8px 22px -6px rgba(91, 61, 245, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
     transition: transform 0.18s cubic-bezier(0.25, 0.1, 0.25, 1), filter 0.18s ease, box-shadow 0.18s ease !important;
 }}
 
@@ -540,9 +590,9 @@ div.stButton > button[kind="primary"] p {{
 }}
 
 div.stButton > button[kind="primary"]:hover {{
-    filter: brightness(1.05);
+    filter: brightness(1.06);
     transform: translateY(-1px);
-    box-shadow: 0 10px 22px -6px rgba(30, 91, 136, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    box-shadow: 0 12px 26px -6px rgba(91, 61, 245, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
 }}
 
 div.stButton > button[kind="primary"]:active {{
@@ -550,9 +600,9 @@ div.stButton > button[kind="primary"]:active {{
 }}
 
 div.stButton > button[kind="secondary"], div.stDownloadButton > button {{
-    background-color: #FFFFFF !important;
+    background-color: rgba(255, 255, 255, 0.88) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    border: 1px solid rgba(20, 21, 34, 0.08) !important;
     border-radius: 980px !important;
     width: 100% !important;
     min-height: 44px !important;
@@ -583,8 +633,8 @@ div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {{
 }}
 
 div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {{
-    background-color: rgba(238, 245, 251, 0.96) !important;
-    border-color: rgba(30, 91, 136, 0.25) !important;
+    background-color: rgba(242, 239, 255, 0.95) !important;
+    border-color: rgba(91, 61, 245, 0.25) !important;
 }}
 
 div.stButton > button[kind="secondary"]:hover p {{
@@ -599,9 +649,9 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(247, 248, 250, 0.92);
+    background: rgba(248, 248, 254, 0.9);
     border: 1px solid var(--border-hairline);
-    border-radius: 13px;
+    border-radius: 14px;
     padding: 8px 13px;
     margin-bottom: 6px;
     direction: ltr;
@@ -666,20 +716,25 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         height: auto !important;
     }}
     .stApp {{
-        background-color: #F6F8FC !important;
+        background-color: #F4F5FA !important;
         background-image:
-            radial-gradient(600px 420px at 85% 0%, rgba(214, 232, 248, 0.52) 0%, transparent 65%),
-            linear-gradient(180deg, #FAFBFD 0%, #F1F5FA 100%) !important;
+            radial-gradient(560px 420px at 85% 4%, rgba(214, 206, 255, 0.45) 0%, transparent 65%),
+            radial-gradient(480px 380px at 12% 45%, rgba(209, 229, 255, 0.44) 0%, transparent 65%),
+            linear-gradient(180deg, #F7F7FC 0%, #EFF2FA 100%) !important;
         background-attachment: scroll !important;
     }}
-    .block-container {{ padding: 0.7rem 0.9rem 2.5rem !important; }}
-    .studio-hero {{ flex-direction: row !important; align-items: center !important; gap: 10px; padding: 10px 14px !important; margin-bottom: 10px !important; border-radius: 18px !important; }}
-    .studio-status-pills {{ gap: 5px; }}
+    .block-container {{ padding: 0.6rem 0.75rem 2.2rem !important; }}
+    .studio-hero {{ flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px; padding: 10px 14px !important; margin-bottom: 10px !important; border-radius: 20px !important; }}
+    .studio-status-pills {{ gap: 5px; justify-content: flex-start; }}
     .studio-pill {{ font-size: 0.7rem; padding: 3px 9px; }}
-    .studio-avatar {{ width: 38px !important; height: 38px !important; border-radius: 11px !important; }}
-    .studio-title {{ font-size: 1.1rem !important; }}
-    .studio-subtitle {{ font-size: 0.76rem !important; margin-top: 1px !important; }}
-    [data-testid="stColumn"] {{ padding: 18px 16px !important; border-radius: 22px !important; box-sizing: border-box !important; }}
+    .studio-avatar {{ width: 38px !important; height: 38px !important; border-radius: 12px !important; }}
+    .studio-title {{ font-size: 1.15rem !important; }}
+    .studio-subtitle {{ font-size: 0.75rem !important; margin-top: 1px !important; }}
+    textarea, input, select {{ font-size: 16px !important; }}
+    [data-testid="stPopoverBody"] {{
+        max-width: min(92vw, 370px) !important;
+    }}
+    [data-testid="stColumn"] {{ padding: 16px 14px !important; border-radius: 22px !important; box-sizing: border-box !important; }}
     [data-testid="stHorizontalBlock"]:has(.panel-heading),
     [data-testid="stHorizontalBlock"]:has(iframe),
     [data-testid="stElementContainer"]:has(#main-split-anchor) + div [data-testid="stHorizontalBlock"] {{
@@ -702,7 +757,7 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     }}
     [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"]:nth-child(2),
     [data-testid="stElementContainer"]:has(#main-split-anchor) + div [data-testid="stColumn"]:nth-child(2) {{
-        padding: 18px 16px !important;
+        padding: 16px 14px !important;
         border-radius: 22px !important;
     }}
     [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"]:nth-child(2) > div,
@@ -726,31 +781,52 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         max-width: 100% !important;
         display: block !important;
     }}
+    [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
+    .element-container:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
+    [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
+    .element-container:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
     div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn),
     div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
-        justify-content: flex-start !important;
+        justify-content: space-between !important;
         align-items: center !important;
-        gap: 6px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        gap: 4px !important;
+        padding: 5px !important;
+        margin-bottom: 10px !important;
+        box-sizing: border-box !important;
     }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > div[data-testid="stColumn"],
     div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"] {{
         width: auto !important;
         min-width: 0 !important;
         max-width: none !important;
-        flex: 0 0 auto !important;
+        flex: 1 1 0 !important;
         padding: 0 !important;
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
     }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > div[data-testid="stColumn"]:last-child,
-    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"]:nth-child(3),
-    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"]:nth-child(7),
-    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"]:last-child {{
-        display: none !important;
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button,
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button {{
+        padding: 0 8px !important;
+        min-height: 42px !important;
+        height: 42px !important;
+        width: 100% !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) div.stButton > button {{
+        padding: 0 6px !important;
+        min-height: 40px !important;
+        height: 40px !important;
+        width: 100% !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button p,
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button p {{
+        font-size: 0.84rem !important;
     }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) {{
         display: flex !important;
@@ -781,13 +857,17 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         height: 44px !important;
         padding: 0 10px !important;
     }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-engine_free_btn),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-save_gemini_key_btn) {{
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         gap: 6px !important;
     }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) > div[data-testid="stColumn"] {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.st-key-engine_free_btn) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.st-key-save_gemini_key_btn) > div[data-testid="stColumn"] {{
         flex: 1 1 0 !important;
         min-width: 0 !important;
         max-width: none !important;
@@ -846,6 +926,14 @@ if "user_gemini_api_key" not in st.session_state:
     st.session_state.user_gemini_api_key = ""
 if "ai_engine_mode" not in st.session_state:
     st.session_state.ai_engine_mode = "free"
+if "settings_hydrated" not in st.session_state:
+    st.session_state.settings_hydrated = False
+if "settings_nonce" not in st.session_state:
+    st.session_state.settings_nonce = 0
+if "settings_save_nonce" not in st.session_state:
+    st.session_state.settings_save_nonce = 0
+if "gemini_save_feedback" not in st.session_state:
+    st.session_state.gemini_save_feedback = ""
 if "pro_unlocked" not in st.session_state:
     st.session_state.pro_unlocked = False
 if "plan_tier" not in st.session_state:
@@ -996,12 +1084,12 @@ def is_invalid_gemini_key_error(err_str):
     ])
 
 def call_free_ai_engine(system_prompt, user_payload, status_placeholder=None):
-    models_to_try = ["openai", "openai-fast", "mistral"]
+    models_to_try = ["openai-fast", "openai"]
     headers = {"Content-Type": "application/json"}
-    max_rounds = 3
+    max_rounds = 2
     for round_idx in range(1, max_rounds + 1):
         backoff_sec = min(6, round_idx * 2)
-        for idx, model_name in enumerate(models_to_try):
+        for model_name in models_to_try:
             payload = {
                 "messages": [
                     {"role": "system", "content": system_prompt},
@@ -1024,9 +1112,18 @@ def call_free_ai_engine(system_prompt, user_payload, status_placeholder=None):
                     reply_text = (res.text or "").strip()
                     if reply_text and not reply_text.lstrip().startswith("<!DOCTYPE") and not reply_text.lstrip().startswith("<html"):
                         return reply_text
-                elif res.status_code in (429, 500, 502, 503, 504):
+                elif res.status_code in (402, 429):
+                    retry_hdr = res.headers.get("Retry-After", "")
+                    wait_match = re.search(r"wait\s+(\d+)\s+seconds?", res.text or "", re.I)
+                    wait_sec = int(retry_hdr) if retry_hdr.isdigit() else (int(wait_match.group(1)) + 1 if wait_match else 15)
+                    wait_sec = max(3, min(48, wait_sec))
                     if status_placeholder:
-                        status_placeholder.info(f"המנוע החינמי עמוס רגעית — ניסיון חוזר אוטומטי בעוד {backoff_sec} שניות (סבב {round_idx}/{max_rounds})...")
+                        status_placeholder.info(f"המנוע החינמי ממתין {wait_sec} שניות (מגבלת שרת חינמי — בקשה אחת ל-45 שניות)...")
+                    time.sleep(wait_sec)
+                    break
+                elif res.status_code in (500, 502, 503, 504):
+                    if status_placeholder:
+                        status_placeholder.info(f"המנוע החינמי עמוס רגעית — ניסיון חוזר בעוד {backoff_sec} שניות (סבב {round_idx}/{max_rounds})...")
                     time.sleep(backoff_sec)
             except Exception as e:
                 logger.warning("Free AI engine call failed on %s (round %d): %s", model_name, round_idx, e)
@@ -1376,22 +1473,24 @@ king_svg = '<div class="studio-avatar" aria-hidden="true"><svg width="24" height
 avatar_html = f'<img class="studio-avatar" src="data:image/png;base64,{hero_b64}" alt="Rubinstein" />' if hero_b64 else king_svg
 mode_pill_label = "משחק מול מחשב" if st.session_state.game_mode == "play" else "ניתוח עמדה"
 level_pill_label = f"רמה: {st.session_state.skill_level}"
+ai_pill_label = "Gemini אישי" if (st.session_state.ai_engine_mode == "gemini" and clean_api_key(st.session_state.get("user_gemini_api_key", ""))) else ("Gemini" if st.session_state.ai_engine_mode == "gemini" else "AI חינמי")
 header_html = (
     f'<div class="studio-hero">'
-    f'<div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין</div><div class="studio-subtitle">מאמן שחמט אישי</div></div></div>'
+    f'<div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין<span class="title-dot">.</span></div><div class="studio-subtitle">מאמן שחמט אישי · ניתוח ומשחק חכם</div></div></div>'
     f'<div class="studio-status-pills">'
     f'<span class="studio-pill studio-pill-accent">{mode_pill_label}</span>'
     f'<span class="studio-pill">{level_pill_label}</span>'
+    f'<span class="studio-pill">{ai_pill_label}</span>'
     f'</div>'
     f'</div>'
 )
 st.markdown(header_html, unsafe_allow_html=True)
 
 st.markdown('<div id="mode-bar-anchor"></div>', unsafe_allow_html=True)
-mode_col_1, mode_col_2, mode_col_set, _ = st.columns([0.55, 0.55, 0.55, 6.35], gap="small")
+mode_col_1, mode_col_2, mode_col_set = st.columns([1, 1, 1], gap="small")
 with mode_col_1:
     if st.button(
-        "",
+        "ניתוח",
         icon=":material/analytics:",
         key="gm_analysis_btn",
         help="מצב ניתוח",
@@ -1403,7 +1502,7 @@ with mode_col_1:
             st.rerun()
 with mode_col_2:
     if st.button(
-        "",
+        "משחק",
         icon=":material/smart_toy:",
         key="gm_play_btn",
         help="שחק מול המחשב",
@@ -1416,7 +1515,7 @@ with mode_col_2:
             apply_ai_move_if_needed()
             st.rerun()
 with mode_col_set:
-    with st.popover("⚙️", help="הגדרות אפליקציה", use_container_width=True):
+    with st.popover("⚙️ הגדרות", help="הגדרות אפליקציה", use_container_width=True):
         st.caption("רמת ניתוח")
         sc1, sc2 = st.columns(2, gap="small")
         with sc1:
@@ -1428,6 +1527,7 @@ with mode_col_set:
             ):
                 if st.session_state.skill_level != "מתחיל":
                     st.session_state.skill_level = "מתחיל"
+                    st.session_state.settings_save_nonce += 1
                     st.rerun()
         with sc2:
             if st.button(
@@ -1438,6 +1538,7 @@ with mode_col_set:
             ):
                 if st.session_state.skill_level != "מתקדם":
                     st.session_state.skill_level = "מתקדם"
+                    st.session_state.settings_save_nonce += 1
                     st.rerun()
 
         st.divider()
@@ -1452,6 +1553,7 @@ with mode_col_set:
             ):
                 if st.session_state.ai_engine_mode != "free":
                     st.session_state.ai_engine_mode = "free"
+                    st.session_state.settings_save_nonce += 1
                     st.rerun()
         with ec2:
             if st.button(
@@ -1462,46 +1564,65 @@ with mode_col_set:
             ):
                 if st.session_state.ai_engine_mode != "gemini":
                     st.session_state.ai_engine_mode = "gemini"
+                    st.session_state.settings_save_nonce += 1
                     st.rerun()
 
         active_user_key = clean_api_key(st.session_state.get("user_gemini_api_key", ""))
         system_gemini_key = get_secret("GEMINI_API_KEY")
         if st.session_state.ai_engine_mode == "gemini":
             if active_user_key:
-                st.success("פעיל: Gemini שלי (מפתח אישי)", icon=":material/key:")
+                st.success("פעיל: Gemini שלי (מפתח אישי שמור בדפדפן)", icon=":material/key:")
             elif system_gemini_key:
                 st.success("פעיל: Gemini שלי (מפתח המערכת)", icon=":material/key:")
             else:
                 st.warning("לא הוגדר מפתח Gemini — הדבק מפתח למטה או עבור לחינמי", icon=":material/warning:")
         else:
-            st.info("פעיל: מנוע חינמי (ללא מפתח)", icon=":material/bolt:")
+            st.info("פעיל: מנוע חינמי ללא מפתח (Pollinations GPT-6 Luna)", icon=":material/bolt:")
 
+        key_input_widget_key = f"user_gemini_key_input_{st.session_state.settings_nonce}"
         entered_key = st.text_input(
-            "מפתח Gemini אישי (אופציונלי):",
+            "מפתח Gemini אישי (נשמר בדפדפן):",
             value=st.session_state.user_gemini_api_key,
             type="password",
-            key="user_gemini_key_input",
+            key=key_input_widget_key,
             placeholder="הדבק מפתח AIza..."
         )
+        cleaned_entered = clean_api_key(entered_key)
         kc1, kc2 = st.columns(2, gap="small")
+        save_clicked = False
+        clear_clicked = False
         with kc1:
-            if st.button("שמור מפתח", key="save_gemini_key_btn", type="primary", use_container_width=True):
-                cleaned = clean_api_key(entered_key)
-                st.session_state.user_gemini_api_key = cleaned
-                if cleaned:
-                    st.session_state.ai_engine_mode = "gemini"
-                st.rerun()
+            save_clicked = st.button("שמור מפתח", key="save_gemini_key_btn", type="primary", use_container_width=True)
         with kc2:
-            if st.button("הסר מפתח", key="clear_gemini_key_btn", use_container_width=True):
-                st.session_state.user_gemini_api_key = ""
-                if not system_gemini_key:
-                    st.session_state.ai_engine_mode = "free"
-                st.rerun()
-        st.caption("[קבל מפתח חינמי מ-Google AI Studio](https://aistudio.google.com/apikey) · נשמר לזמן השימוש בלבד.")
+            clear_clicked = st.button("הסר מפתח", key="clear_gemini_key_btn", use_container_width=True)
+
+        if clear_clicked:
+            st.session_state.user_gemini_api_key = ""
+            if not system_gemini_key:
+                st.session_state.ai_engine_mode = "free"
+            st.session_state.settings_hydrated = True
+            st.session_state.settings_nonce += 1
+            st.session_state.settings_save_nonce += 1
+            st.session_state.gemini_save_feedback = "המפתח הוסר ונמחק מהדפדפן."
+            st.rerun()
+        elif save_clicked or (cleaned_entered and cleaned_entered != active_user_key):
+            st.session_state.user_gemini_api_key = cleaned_entered
+            st.session_state.settings_hydrated = True
+            if cleaned_entered:
+                st.session_state.ai_engine_mode = "gemini"
+                st.session_state.gemini_save_feedback = "המפתח נשמר בדפדפן ויישמר גם ברענון הבא!"
+            else:
+                st.session_state.gemini_save_feedback = "לא הוזן מפתח תקין."
+            st.session_state.settings_save_nonce += 1
+            st.rerun()
+
+        if st.session_state.gemini_save_feedback:
+            st.caption(f"✓ {st.session_state.gemini_save_feedback}")
+        st.caption("[קבל מפתח חינמי מ-Google AI Studio](https://aistudio.google.com/apikey) · המפתח נשמר בדפדפן שלך בלבד.")
 
 if st.session_state.game_mode == "play":
     st.markdown('<div id="play-bar-anchor"></div>', unsafe_allow_html=True)
-    pc1, pc2, ps1, pd1, pd2, pd3, ps2, pn1, _ = st.columns([0.5, 0.5, 0.15, 0.5, 0.5, 0.5, 0.15, 0.5, 4.7], gap="small")
+    pc1, pc2, pd1, pd2, pd3, pn1 = st.columns(6, gap="small")
     with pc1:
         if st.button(" ", key="play_w_btn", help="שחק בלבן", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
             if st.session_state.play_color != "w":
@@ -1588,9 +1709,36 @@ with col_board_side:
         player_color=st.session_state.play_color,
         board_orientation="black" if (is_play_mode and st.session_state.play_color == "b") else "white",
         orientation_nonce=st.session_state.orientation_nonce,
+        settings_save_nonce=st.session_state.settings_save_nonce,
+        saved_gemini_key=st.session_state.user_gemini_api_key,
+        saved_ai_mode=st.session_state.ai_engine_mode,
+        saved_skill_level=st.session_state.skill_level,
         key=dynamic_board_key,
         height=500
     )
+
+    if isinstance(board_state, dict) and board_state.get("settings_init"):
+        if not st.session_state.settings_hydrated:
+            st.session_state.settings_hydrated = True
+            restored_key = clean_api_key(board_state.get("gemini_key", ""))
+            restored_mode = board_state.get("ai_mode", "")
+            restored_skill = board_state.get("skill_level", "")
+            changed_from_storage = False
+            if restored_key and restored_key != st.session_state.user_gemini_api_key:
+                st.session_state.user_gemini_api_key = restored_key
+                st.session_state.settings_nonce += 1
+                changed_from_storage = True
+            if restored_mode in ("free", "gemini") and restored_mode != st.session_state.ai_engine_mode:
+                if restored_mode == "gemini" and not (restored_key or get_secret("GEMINI_API_KEY")):
+                    pass
+                else:
+                    st.session_state.ai_engine_mode = restored_mode
+                    changed_from_storage = True
+            if restored_skill in ("מתחיל", "מתקדם") and restored_skill != st.session_state.skill_level:
+                st.session_state.skill_level = restored_skill
+                changed_from_storage = True
+            if changed_from_storage:
+                st.rerun()
 
     if isinstance(board_state, dict) and "fen" in board_state and board_state != st.session_state.last_board_state:
         st.session_state.last_board_state = board_state
@@ -1967,9 +2115,9 @@ with col_coach_side:
                 else:
                     client = genai.Client(api_key=gemini_key)
                     if is_followup:
-                        models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash"]
+                        models_to_try = ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
                     else:
-                        models_to_try = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-3.5-flash-lite"]
+                        models_to_try = ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3.5-flash-lite"]
                     success = False
                     invalid_key_err = False
                     for m_name in models_to_try:
