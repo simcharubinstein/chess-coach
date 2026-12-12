@@ -436,6 +436,9 @@
     var pendingPromotion = null;
     var lastPgnKey = "";
     var lastSyncNonce = -1;
+    var playMode = 'analysis';
+    var playerColor = 'w';
+    var lastOrientationNonce = -1;
 
     function sqToCenter(sq) {
       var fileIdx = sq.charCodeAt(0) - 97;
@@ -464,6 +467,10 @@
     function drawArrows(bestUci, mistakeUci) {
       var svg = document.getElementById('arrowOverlay');
       if (!svg) return;
+      if (playMode === 'play') {
+        svg.innerHTML = '';
+        return;
+      }
       var lines = '';
       if (mistakeUci && mistakeUci.length >= 4) {
         lines += buildArrowLine(mistakeUci, 'rgba(239,68,68,0.85)', 'ah-mistake');
@@ -691,6 +698,10 @@
 
     function onDragStart(source, piece, position, orientation) {
       if (game.game_over()) return false;
+      if (playMode === 'play') {
+        if (historyIndex !== historyStack.length - 1) return false;
+        if (game.turn() !== playerColor) return false;
+      }
       if ((game.turn() === 'w' && piece.search(/^b/) !== -1) ||
           (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
         return false;
@@ -789,6 +800,10 @@
 
       $('#myBoard').on('click', '.square-55d63', function() {
         if (game.game_over()) return;
+        if (playMode === 'play') {
+          if (historyIndex !== historyStack.length - 1) return;
+          if (game.turn() !== playerColor) return;
+        }
         var sq = $(this).attr('data-square');
         if (!sq) return;
 
@@ -832,6 +847,21 @@
       }
       if (msg.type !== "streamlit:render") return;
       var args = msg.args || {};
+      if (typeof args.play_mode === "string") {
+        playMode = args.play_mode;
+      }
+      if (typeof args.player_color === "string") {
+        playerColor = args.player_color;
+      }
+      if (typeof args.orientation_nonce === "number" && args.orientation_nonce !== lastOrientationNonce) {
+        lastOrientationNonce = args.orientation_nonce;
+        if (args.board_orientation === "white" || args.board_orientation === "black") {
+          currentOrientation = args.board_orientation;
+          if (board) board.orientation(currentOrientation);
+          var barEl = document.getElementById('evalBar');
+          if (barEl) barEl.style.flexDirection = (currentOrientation === 'white') ? 'column' : 'column-reverse';
+        }
+      }
       if (typeof args.white_pct === "number") {
         var pct = Math.max(5, Math.min(95, args.white_pct));
         document.getElementById("whiteFill").style.height = pct + "%";
@@ -862,7 +892,7 @@
             game = gLoad;
             selectedSquare = null;
             clearHighlights();
-            if (board) board.position(game.fen(), false);
+            if (board) board.position(game.fen(), playMode === 'play');
           }
           updateNavButtons();
           syncHeight();

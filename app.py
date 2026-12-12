@@ -4,6 +4,7 @@ import re
 import hmac
 import json
 import time
+import random
 import shutil
 import logging
 import datetime
@@ -258,12 +259,16 @@ header[data-testid="stHeader"] {
 }
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor),
-.element-container:has(#mode-bar-anchor) {
+.element-container:has(#mode-bar-anchor),
+[data-testid="stElementContainer"]:has(#play-bar-anchor),
+.element-container:has(#play-bar-anchor) {
     margin-bottom: -8px !important;
 }
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stColumn"],
-.element-container:has(#mode-bar-anchor) + div [data-testid="stColumn"] {
+.element-container:has(#mode-bar-anchor) + div [data-testid="stColumn"],
+[data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stColumn"],
+.element-container:has(#play-bar-anchor) + div [data-testid="stColumn"] {
     background-color: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -274,17 +279,21 @@ header[data-testid="stHeader"] {
 }
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button {
+.element-container:has(#mode-bar-anchor) + div div.stButton > button,
+[data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button,
+.element-container:has(#play-bar-anchor) + div div.stButton > button {
     min-height: 34px !important;
     height: 34px !important;
-    padding: 2px 16px !important;
+    padding: 2px 14px !important;
     margin-top: 0 !important;
     margin-bottom: 6px !important;
     border-radius: 999px !important;
 }
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
-.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"] {
+.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
+[data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"],
+.element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"] {
     background: rgba(255, 255, 255, 0.72) !important;
     backdrop-filter: blur(12px) !important;
     border: 1px solid rgba(15, 36, 56, 0.09) !important;
@@ -292,8 +301,10 @@ header[data-testid="stHeader"] {
 }
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button p,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button p {
-    font-size: 0.83rem !important;
+.element-container:has(#mode-bar-anchor) + div div.stButton > button p,
+[data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button p,
+.element-container:has(#play-bar-anchor) + div div.stButton > button p {
+    font-size: 0.82rem !important;
     font-weight: 600 !important;
     line-height: 1.2 !important;
 }
@@ -581,6 +592,14 @@ if "saved_games" not in st.session_state:
     st.session_state.saved_games = []
 if "mistakes_bank" not in st.session_state:
     st.session_state.mistakes_bank = []
+if "game_mode" not in st.session_state:
+    st.session_state.game_mode = "analysis"
+if "play_color" not in st.session_state:
+    st.session_state.play_color = "w"
+if "play_difficulty" not in st.session_state:
+    st.session_state.play_difficulty = "בינוני"
+if "orientation_nonce" not in st.session_state:
+    st.session_state.orientation_nonce = 0
 
 def format_human_eval(eval_data):
     if not eval_data or not eval_data.get("pvs"):
@@ -840,13 +859,168 @@ def find_pgn_blunders(pgn_text, max_plies=40):
     except Exception:
         return "", []
 
+def choose_computer_move(fen, difficulty="בינוני"):
+    board = chess.Board(fen)
+    if board.is_game_over():
+        return None
+    legal_moves = list(board.legal_moves)
+    if not legal_moves:
+        return None
+
+    sf_path = find_stockfish_binary()
+    if sf_path:
+        try:
+            with get_stockfish_semaphore():
+                with chess.engine.SimpleEngine.popen_uci(sf_path) as engine:
+                    if difficulty == "קל":
+                        engine.configure({"Skill Level": 1})
+                        limit = chess.engine.Limit(time=0.05)
+                        multipv = min(5, len(legal_moves))
+                    elif difficulty == "בינוני":
+                        engine.configure({"Skill Level": 8})
+                        limit = chess.engine.Limit(time=0.12)
+                        multipv = min(3, len(legal_moves))
+                    else:
+                        engine.configure({"Skill Level": 20})
+                        limit = chess.engine.Limit(time=0.30)
+                        multipv = 1
+
+                    info_list = engine.analyse(board, limit, multipv=multipv)
+                    if not isinstance(info_list, list):
+                        info_list = [info_list]
+                    candidates = [item["pv"][0] for item in info_list if item.get("pv") and item["pv"][0] in legal_moves]
+                    if candidates:
+                        if difficulty == "קל":
+                            return random.choice(candidates)
+                        if difficulty == "בינוני" and len(candidates) > 1:
+                            return random.choices(candidates[:2], weights=[0.7, 0.3], k=1)[0]
+                        return candidates[0]
+        except Exception:
+            pass
+
+    cloud = get_lichess_eval(fen)
+    if cloud and cloud.get("pvs"):
+        cand_uci = []
+        for pv in cloud["pvs"][:3]:
+            toks = pv.get("moves", "").split()
+            if toks:
+                try:
+                    mv = chess.Move.from_uci(toks[0])
+                    if mv in legal_moves:
+                        cand_uci.append(mv)
+                except Exception:
+                    pass
+        if cand_uci:
+            if difficulty == "קל" and len(cand_uci) > 1:
+                return random.choice(cand_uci)
+            if difficulty == "בינוני" and len(cand_uci) > 1:
+                return random.choices(cand_uci[:2], weights=[0.7, 0.3], k=1)[0]
+            return cand_uci[0]
+
+    piece_vals = {
+        chess.PAWN: 100, chess.KNIGHT: 320, chess.BISHOP: 330,
+        chess.ROOK: 500, chess.QUEEN: 900, chess.KING: 0
+    }
+    def eval_board_quick(b, perspective):
+        if b.is_checkmate():
+            return -99999 if b.turn == perspective else 99999
+        if b.is_stalemate() or b.is_insufficient_material():
+            return 0
+        score = 0
+        for sq in chess.SQUARES:
+            p = b.piece_at(sq)
+            if p:
+                val = piece_vals[p.piece_type]
+                score += val if p.color == perspective else -val
+        return score
+
+    perspective = board.turn
+    scored = []
+    for mv in legal_moves:
+        board.push(mv)
+        s = eval_board_quick(board, perspective)
+        if board.is_check():
+            s += 35
+        board.pop()
+        scored.append((s, random.random(), mv))
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
+    if difficulty == "קל":
+        return random.choice(scored[:min(6, len(scored))])[2]
+    if difficulty == "בינוני":
+        top_n = scored[:min(3, len(scored))]
+        return top_n[0][2] if random.random() < 0.7 else random.choice(top_n)[2]
+    return scored[0][2]
+
+def apply_ai_move_if_needed():
+    if st.session_state.game_mode != "play":
+        return
+    try:
+        b = chess.Board(st.session_state.current_fen)
+    except Exception:
+        return
+    if b.is_game_over():
+        return
+    ai_color = chess.BLACK if st.session_state.play_color == "w" else chess.WHITE
+    if b.turn != ai_color:
+        return
+    if st.session_state.loaded_game_fens and st.session_state.loaded_game_ply != len(st.session_state.loaded_game_fens) - 1:
+        return
+    ai_mv = choose_computer_move(st.session_state.current_fen, st.session_state.play_difficulty)
+    if not ai_mv or ai_mv not in b.legal_moves:
+        return
+    dot = "." if b.turn == chess.WHITE else "..."
+    label = f"{b.fullmove_number}{dot} {b.san(ai_mv)}"
+    b.push(ai_mv)
+    new_fen = b.fen()
+    if not st.session_state.loaded_game_fens:
+        st.session_state.loaded_game_fens = [(START_FEN, "עמדת פתיחה")]
+    base_list = st.session_state.loaded_game_fens[:st.session_state.loaded_game_ply + 1]
+    base_list.append((new_fen, label))
+    st.session_state.loaded_game_fens = base_list
+    st.session_state.loaded_game_ply = len(base_list) - 1
+    st.session_state.current_fen = new_fen
+    st.session_state.current_pgn = " ".join(lbl for _, lbl in base_list[1:])
+    st.session_state.mistake_move_uci = ""
+    st.session_state.fen_box_nonce += 1
+
+def start_new_play_game(player_color):
+    st.session_state.play_color = player_color
+    st.session_state.current_fen = START_FEN
+    st.session_state.current_pgn = ""
+    st.session_state.loaded_game_fens = [(START_FEN, "עמדת פתיחה")]
+    st.session_state.loaded_game_ply = 0
+    st.session_state.mistake_move_uci = ""
+    st.session_state.fen_error_msg = ""
+    st.session_state.board_sync_nonce += 1
+    st.session_state.fen_box_nonce += 1
+    st.session_state.orientation_nonce += 1
+    if player_color == "b":
+        apply_ai_move_if_needed()
+
+def get_game_status_he(fen, player_color):
+    try:
+        b = chess.Board(fen)
+    except Exception:
+        return ""
+    if b.is_checkmate():
+        winner = "השחור" if b.turn == chess.WHITE else "הלבן"
+        return f"מט! ניצחון ל{winner}"
+    if b.is_stalemate():
+        return "תיקו (פט)"
+    if b.is_insufficient_material():
+        return "תיקו (חומר לא מספיק)"
+    if b.is_seventyfive_moves() or b.is_fivefold_repetition():
+        return "תיקו"
+    p_col = chess.WHITE if player_color == "w" else chess.BLACK
+    return "תורך לשחק" if b.turn == p_col else "תור התוכנה..."
+
 today_iso = datetime.date.today().isoformat()
 if st.session_state.usage_date != today_iso:
     st.session_state.usage_date = today_iso
     st.session_state.usage_count = 0
 
 st.markdown('<div id="mode-bar-anchor"></div>', unsafe_allow_html=True)
-mode_col_1, mode_col_2, _ = st.columns([0.9, 0.9, 6.2], gap="small")
+mode_col_1, mode_col_2, mode_spacer, mode_col_3, mode_col_4, _ = st.columns([0.85, 0.85, 0.3, 0.85, 1.35, 3.8], gap="small")
 with mode_col_1:
     if st.button(
         "מתחיל",
@@ -866,6 +1040,58 @@ with mode_col_2:
     ):
         if st.session_state.skill_level != "מתקדם":
             st.session_state.skill_level = "מתקדם"
+            st.rerun()
+with mode_col_3:
+    if st.button(
+        "ניתוח",
+        key="gm_analysis_btn",
+        type="primary" if st.session_state.game_mode == "analysis" else "secondary",
+        use_container_width=True
+    ):
+        if st.session_state.game_mode != "analysis":
+            st.session_state.game_mode = "analysis"
+            st.rerun()
+with mode_col_4:
+    if st.button(
+        "שחק מול התוכנה",
+        key="gm_play_btn",
+        type="primary" if st.session_state.game_mode == "play" else "secondary",
+        use_container_width=True
+    ):
+        if st.session_state.game_mode != "play":
+            st.session_state.game_mode = "play"
+            st.session_state.orientation_nonce += 1
+            apply_ai_move_if_needed()
+            st.rerun()
+
+if st.session_state.game_mode == "play":
+    st.markdown('<div id="play-bar-anchor"></div>', unsafe_allow_html=True)
+    pc1, pc2, ps1, pd1, pd2, pd3, ps2, pn1, _ = st.columns([0.7, 0.7, 0.25, 0.65, 0.8, 0.65, 0.25, 1.05, 2.95], gap="small")
+    with pc1:
+        if st.button("לבן", key="play_w_btn", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
+            if st.session_state.play_color != "w":
+                start_new_play_game("w")
+                st.rerun()
+    with pc2:
+        if st.button("שחור", key="play_b_btn", type="primary" if st.session_state.play_color == "b" else "secondary", use_container_width=True):
+            if st.session_state.play_color != "b":
+                start_new_play_game("b")
+                st.rerun()
+    with pd1:
+        if st.button("קל", key="diff_easy_btn", type="primary" if st.session_state.play_difficulty == "קל" else "secondary", use_container_width=True):
+            st.session_state.play_difficulty = "קל"
+            st.rerun()
+    with pd2:
+        if st.button("בינוני", key="diff_med_btn", type="primary" if st.session_state.play_difficulty == "בינוני" else "secondary", use_container_width=True):
+            st.session_state.play_difficulty = "בינוני"
+            st.rerun()
+    with pd3:
+        if st.button("חזק", key="diff_hard_btn", type="primary" if st.session_state.play_difficulty == "חזק" else "secondary", use_container_width=True):
+            st.session_state.play_difficulty = "חזק"
+            st.rerun()
+    with pn1:
+        if st.button("משחק חדש", key="new_play_game_btn", use_container_width=True):
+            start_new_play_game(st.session_state.play_color)
             st.rerun()
 
 is_beginner = (st.session_state.skill_level == "מתחיל")
@@ -904,8 +1130,10 @@ if eval_data and "pvs" in eval_data and len(eval_data["pvs"]) > 0:
         san_line = uci_line_to_san(st.session_state.current_fen, pv.get("moves", ""))
         formatted_pvs.append((sc_str, san_line, idx == 0))
 
+is_play_mode = (st.session_state.game_mode == "play")
 human_eval_str = format_human_eval(eval_data)
-eval_badge_text = human_eval_str if is_beginner else f"STOCKFISH EVAL: {eval_display_str} · {human_eval_str}"
+play_status_str = get_game_status_he(st.session_state.current_fen, st.session_state.play_color) if is_play_mode else ""
+eval_badge_text = play_status_str if is_play_mode else (human_eval_str if is_beginner else f"STOCKFISH EVAL: {eval_display_str} · {human_eval_str}")
 
 with col_board_side:
     dynamic_board_key = f"rubinstein_board_{st.session_state.board_sync_nonce}"
@@ -915,11 +1143,15 @@ with col_board_side:
         white_pct=white_bar_pct,
         eval_str=eval_display_str,
         eval_label=eval_badge_text,
-        best_move=top_best_uci,
-        mistake_move=st.session_state.mistake_move_uci,
+        best_move="" if is_play_mode else top_best_uci,
+        mistake_move="" if is_play_mode else st.session_state.mistake_move_uci,
         pgn_positions=pgn_pos_payload,
         active_ply=st.session_state.loaded_game_ply,
         sync_nonce=st.session_state.board_sync_nonce,
+        play_mode=st.session_state.game_mode,
+        player_color=st.session_state.play_color,
+        board_orientation="black" if (is_play_mode and st.session_state.play_color == "b") else "white",
+        orientation_nonce=st.session_state.orientation_nonce,
         key=dynamic_board_key,
         height=500
     )
@@ -951,27 +1183,50 @@ with col_board_side:
             st.session_state.fen_error_msg = ""
             st.session_state.current_pgn = board_state.get("pgn", "")
             st.session_state.fen_box_nonce += 1
+            if is_play_mode:
+                apply_ai_move_if_needed()
             st.rerun()
 
 
 
 with col_coach_side:
-    depth_val = eval_data.get("depth", "LIVE") if eval_data else "AI"
-    st.markdown(f"""
-    <div class="panel-heading">
-        <span>קווי מנוע מובילים</span>
-        <span class="panel-meta">Stockfish · Depth {depth_val}</span>
-    </div>
-    """, unsafe_allow_html=True)
-
-    if is_beginner:
+    if is_play_mode:
         st.markdown(f"""
-        <div class="pv-row">
-            <span class="score-badge-top">{human_eval_str}</span>
+        <div class="panel-heading">
+            <span>משחק מול התוכנה</span>
+            <span class="panel-meta">{st.session_state.play_difficulty}</span>
+        </div>
+        <div class="pv-row" style="direction:rtl;">
+            <span class="score-badge-top">{play_status_str}</span>
         </div>
         """, unsafe_allow_html=True)
-        if formatted_pvs:
-            with st.expander("הצג קווי מנוע טכניים (Stockfish)", expanded=False):
+    else:
+        depth_val = eval_data.get("depth", "LIVE") if eval_data else "AI"
+        st.markdown(f"""
+        <div class="panel-heading">
+            <span>קווי מנוע מובילים</span>
+            <span class="panel-meta">Stockfish · Depth {depth_val}</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if is_beginner:
+            st.markdown(f"""
+            <div class="pv-row">
+                <span class="score-badge-top">{human_eval_str}</span>
+            </div>
+            """, unsafe_allow_html=True)
+            if formatted_pvs:
+                with st.expander("הצג קווי מנוע טכניים (Stockfish)", expanded=False):
+                    for sc_str, san_line, is_top in formatted_pvs:
+                        tag_cls = "score-badge-top" if is_top else "score-badge"
+                        st.markdown(f"""
+                        <div class="pv-row">
+                            <span class="{tag_cls}">{sc_str}</span>
+                            <span style="color:#11161F;">{san_line}</span>
+                        </div>
+                        """, unsafe_allow_html=True)
+        else:
+            if formatted_pvs:
                 for sc_str, san_line, is_top in formatted_pvs:
                     tag_cls = "score-badge-top" if is_top else "score-badge"
                     st.markdown(f"""
@@ -980,23 +1235,13 @@ with col_coach_side:
                         <span style="color:#11161F;">{san_line}</span>
                     </div>
                     """, unsafe_allow_html=True)
-    else:
-        if formatted_pvs:
-            for sc_str, san_line, is_top in formatted_pvs:
-                tag_cls = "score-badge-top" if is_top else "score-badge"
-                st.markdown(f"""
+            else:
+                st.markdown("""
                 <div class="pv-row">
-                    <span class="{tag_cls}">{sc_str}</span>
-                    <span style="color:#11161F;">{san_line}</span>
+                    <span class="score-badge">Ready</span>
+                    <span style="color:#525D70; font-family:'Assistant',sans-serif;">העמדה מסונכרנת — שאל את המאמן למטה</span>
                 </div>
                 """, unsafe_allow_html=True)
-        else:
-            st.markdown("""
-            <div class="pv-row">
-                <span class="score-badge">Ready</span>
-                <span style="color:#525D70; font-family:'Assistant',sans-serif;">העמדה מסונכרנת — שאל את המאמן למטה</span>
-            </div>
-            """, unsafe_allow_html=True)
 
     st.markdown("""
     <div class="panel-heading" style="margin-top:8px;">
