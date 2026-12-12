@@ -11,8 +11,8 @@
     @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
     :root {
-      --board-light: #EDF3F7;
-      --board-dark: #7496B2;
+      --board-light: #DCE6EE;
+      --board-dark: #6F92B0;
       --accent: #1E5B88;
       --accent-soft: rgba(30, 91, 136, 0.10);
       --ink: #1D1D1F;
@@ -61,11 +61,19 @@
 
     #myBoard .white-1e1d7 {
       background-color: var(--board-light) !important;
+      background-image:
+        radial-gradient(ellipse at 25% 20%, rgba(255, 255, 255, 0.55) 0%, transparent 55%),
+        radial-gradient(ellipse at 78% 75%, rgba(185, 205, 222, 0.38) 0%, transparent 58%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(190, 210, 226, 0.18) 100%) !important;
       color: var(--board-dark) !important;
     }
 
     #myBoard .black-3c85d {
       background-color: var(--board-dark) !important;
+      background-image:
+        radial-gradient(ellipse at 30% 25%, rgba(145, 180, 208, 0.40) 0%, transparent 58%),
+        radial-gradient(ellipse at 75% 80%, rgba(76, 108, 136, 0.36) 0%, transparent 60%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(35, 58, 78, 0.14) 100%) !important;
       color: var(--board-light) !important;
     }
 
@@ -490,14 +498,14 @@
         lines += buildArrowLine(mistakeUci, 'rgba(239,68,68,0.85)', 'ah-mistake');
       }
       if (bestUci && bestUci.length >= 4) {
-        lines += buildArrowLine(bestUci, 'rgba(37,99,235,0.85)', 'ah-best');
+        lines += buildArrowLine(bestUci, 'rgba(56,189,248,0.82)', 'ah-best');
       }
       if (!lines) {
         svg.innerHTML = '';
         return;
       }
       svg.innerHTML = '<defs>' +
-        '<marker id="ah-best" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(37,99,235,0.88)"/></marker>' +
+        '<marker id="ah-best" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(56,189,248,0.88)"/></marker>' +
         '<marker id="ah-mistake" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(239,68,68,0.88)"/></marker>' +
         '</defs>' + lines;
     }

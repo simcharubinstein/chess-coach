@@ -155,11 +155,12 @@ html, body, [class*="css"], .stApp {{
 }}
 
 .stApp {{
-    background:
-        radial-gradient(ellipse 75% 55% at 14% 8%, rgba(30, 91, 136, 0.42) 0%, transparent 58%),
-        radial-gradient(ellipse 65% 50% at 88% 12%, rgba(201, 162, 101, 0.20) 0%, transparent 52%),
-        radial-gradient(ellipse 80% 55% at 50% 100%, rgba(44, 68, 92, 0.46) 0%, transparent 60%),
-        linear-gradient(160deg, #0E141D 0%, #16202C 48%, #101720 100%) !important;
+    background-color: #1A130E !important;
+    background-image:
+        linear-gradient(160deg, rgba(24, 18, 14, 0.56) 0%, rgba(16, 12, 10, 0.72) 100%),
+        url("https://upload.wikimedia.org/wikipedia/commons/9/97/Noce_canaletto.jpg") !important;
+    background-size: cover !important;
+    background-position: center !important;
     background-attachment: fixed !important;
 }}
 
@@ -579,9 +580,13 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 @media (max-width: 768px) {{
     html, body, .stApp {{ overflow-x: hidden !important; }}
     .stApp {{
-        background:
-            radial-gradient(ellipse 90% 45% at 50% 0%, rgba(72, 54, 42, 0.42) 0%, transparent 60%),
-            linear-gradient(180deg, #251D18 0%, #1B1512 52%, #130F0D 100%) !important;
+        background-color: #1A130E !important;
+        background-image:
+            linear-gradient(180deg, rgba(24, 18, 14, 0.52) 0%, rgba(15, 11, 9, 0.74) 100%),
+            url("https://upload.wikimedia.org/wikipedia/commons/9/97/Noce_canaletto.jpg") !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
     }}
     .block-container {{ padding: 0.45rem 0.5rem 1.5rem !important; }}
     .studio-hero {{ flex-direction: row !important; align-items: center !important; gap: 10px; padding: 8px 12px !important; margin-bottom: 8px !important; border-radius: 16px !important; }}
