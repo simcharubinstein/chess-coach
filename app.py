@@ -544,24 +544,30 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     background-color: var(--bg-subtle);
     color: var(--ink-primary);
     border-radius: 980px;
-    padding: 3px 10px;
+    padding: 4px 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
+    letter-spacing: 0 !important;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    font-size: 0.73rem;
+    font-size: 0.78rem;
     min-width: 52px;
     text-align: center;
+    direction: rtl;
 }}
 
 .score-badge-top {{
     background-color: var(--accent-primary);
     color: #FFFFFF;
     border-radius: 980px;
-    padding: 3px 10px;
+    padding: 4px 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
+    letter-spacing: 0 !important;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    font-size: 0.73rem;
+    font-size: 0.8rem;
     min-width: 52px;
     text-align: center;
+    direction: rtl;
 }}
 
 .quick-prompts-label {{
@@ -598,12 +604,12 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         background-position: center top !important;
         background-attachment: scroll !important;
     }}
-    .block-container {{ padding: 0.45rem 0.5rem 2rem !important; }}
-    .studio-hero {{ flex-direction: row !important; align-items: center !important; gap: 10px; padding: 8px 12px !important; margin-bottom: 8px !important; border-radius: 16px !important; }}
-    .studio-avatar {{ width: 36px !important; height: 36px !important; border-radius: 10px !important; }}
-    .studio-title {{ font-size: 1.08rem !important; }}
-    .studio-subtitle {{ font-size: 0.75rem !important; margin-top: 1px !important; }}
-    [data-testid="stColumn"] {{ padding: 12px 10px !important; border-radius: 18px !important; }}
+    .block-container {{ padding: 0.7rem 0.9rem 2.5rem !important; }}
+    .studio-hero {{ flex-direction: row !important; align-items: center !important; gap: 10px; padding: 10px 14px !important; margin-bottom: 10px !important; border-radius: 18px !important; }}
+    .studio-avatar {{ width: 38px !important; height: 38px !important; border-radius: 11px !important; }}
+    .studio-title {{ font-size: 1.1rem !important; }}
+    .studio-subtitle {{ font-size: 0.76rem !important; margin-top: 1px !important; }}
+    [data-testid="stColumn"] {{ padding: 18px 16px !important; border-radius: 22px !important; box-sizing: border-box !important; }}
     [data-testid="stHorizontalBlock"]:has(.panel-heading),
     [data-testid="stHorizontalBlock"]:has(iframe),
     [data-testid="stElementContainer"]:has(#main-split-anchor) + div [data-testid="stHorizontalBlock"] {{
@@ -611,7 +617,7 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         flex-direction: column !important;
         flex-wrap: nowrap !important;
         width: 100% !important;
-        gap: 12px !important;
+        gap: 14px !important;
     }}
     [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"],
     [data-testid="stHorizontalBlock"]:has(iframe) > [data-testid="stColumn"],
@@ -621,6 +627,18 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         max-width: 100% !important;
         min-width: 100% !important;
         flex: 0 0 auto !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"]:nth-child(2),
+    [data-testid="stElementContainer"]:has(#main-split-anchor) + div [data-testid="stColumn"]:nth-child(2) {{
+        padding: 18px 16px !important;
+        border-radius: 22px !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"]:nth-child(2) > div,
+    [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"]:nth-child(2) [data-testid="stVerticalBlock"],
+    [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"]:nth-child(2) [data-testid="stElementContainer"] {{
+        max-width: 100% !important;
         box-sizing: border-box !important;
     }}
     [data-testid="stHorizontalBlock"]:has(.panel-heading) > [data-testid="stColumn"]:first-child,
@@ -638,60 +656,77 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         max-width: 100% !important;
         display: block !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn),
-    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
+        display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         justify-content: flex-start !important;
         align-items: center !important;
         gap: 6px !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > [data-testid="stColumn"],
-    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > [data-testid="stColumn"] {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"] {{
         width: auto !important;
         min-width: 0 !important;
+        max-width: none !important;
         flex: 0 0 auto !important;
         padding: 0 !important;
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > [data-testid="stColumn"]:last-child,
-    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > [data-testid="stColumn"]:nth-child(3),
-    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > [data-testid="stColumn"]:nth-child(7),
-    [data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > [data-testid="stColumn"]:last-child {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > div[data-testid="stColumn"]:last-child,
+    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"]:nth-child(3),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"]:nth-child(7),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"]:last-child {{
         display: none !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) {{
+        display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
-        align-items: stretch !important;
-        gap: 6px !important;
+        align-items: center !important;
+        gap: 8px !important;
+        width: 100% !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) > [data-testid="stColumn"] {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) > div[data-testid="stColumn"] {{
+        display: block !important;
         flex: 1 1 0 !important;
         min-width: 0 !important;
+        max-width: none !important;
         width: auto !important;
         padding: 0 !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) > [data-testid="stColumn"]:last-child {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) > div[data-testid="stColumn"]:last-child {{
         flex: 0 0 46px !important;
         min-width: 46px !important;
+        max-width: 46px !important;
         width: 46px !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) div.stButton > button {{
+        margin-top: 4px !important;
+        margin-bottom: 4px !important;
+        min-height: 44px !important;
+        height: 44px !important;
+        padding: 0 10px !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) {{
+        display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         gap: 6px !important;
     }}
-    [data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) > [data-testid="stColumn"] {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) > div[data-testid="stColumn"] {{
         flex: 1 1 0 !important;
         min-width: 0 !important;
+        max-width: none !important;
         width: auto !important;
         padding: 0 !important;
     }}
-    .panel-heading {{ font-size: 0.92rem; margin-bottom: 8px; }}
-    .pv-row {{ font-size: 0.76rem; padding: 7px 10px; }}
+    .panel-heading {{ font-size: 0.96rem; padding-bottom: 10px; margin-bottom: 12px; }}
+    .pv-row {{ font-size: 0.8rem; padding: 10px 14px; margin-bottom: 10px; border-radius: 14px; }}
+    [data-testid="stExpander"] {{ margin-top: 8px !important; margin-bottom: 4px !important; }}
     [data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li {{ font-size: 0.94rem !important; line-height: 1.65 !important; }}
 }}
 
@@ -1425,7 +1460,7 @@ with col_coach_side:
 
         if is_beginner:
             st.markdown(f"""
-            <div class="pv-row">
+            <div class="pv-row" style="direction:rtl; justify-content:flex-start;">
                 <span class="score-badge-top">{human_eval_str}</span>
             </div>
             """, unsafe_allow_html=True)
