@@ -280,21 +280,28 @@ header[data-testid="stHeader"] {
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button,
 .element-container:has(#mode-bar-anchor) + div div.stButton > button,
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
+.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button,
 .element-container:has(#play-bar-anchor) + div div.stButton > button {
-    min-height: 34px !important;
-    height: 34px !important;
-    padding: 2px 14px !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 10px !important;
     margin-top: 0 !important;
     margin-bottom: 6px !important;
     border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
 .element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
+.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"],
 .element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"] {
-    background: rgba(255, 255, 255, 0.72) !important;
+    background: rgba(255, 255, 255, 0.78) !important;
     backdrop-filter: blur(12px) !important;
     border: 1px solid rgba(15, 36, 56, 0.09) !important;
     box-shadow: 0 1px 3px rgba(15, 36, 56, 0.04) !important;
@@ -302,11 +309,14 @@ header[data-testid="stHeader"] {
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button p,
 .element-container:has(#mode-bar-anchor) + div div.stButton > button p,
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button p,
+.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button p,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button p,
 .element-container:has(#play-bar-anchor) + div div.stButton > button p {
-    font-size: 0.82rem !important;
+    font-size: 1.02rem !important;
     font-weight: 600 !important;
-    line-height: 1.2 !important;
+    line-height: 1 !important;
+    margin: 0 !important;
 }
 
 .panel-heading {
@@ -1062,41 +1072,25 @@ if st.session_state.usage_date != today_iso:
     st.session_state.usage_count = 0
 
 st.markdown('<div id="mode-bar-anchor"></div>', unsafe_allow_html=True)
-mode_col_1, mode_col_2, mode_spacer, mode_col_3, mode_col_4, _ = st.columns([0.85, 0.85, 0.3, 0.85, 1.35, 3.8], gap="small")
+mode_col_1, mode_col_2, mode_col_set, _ = st.columns([0.55, 0.55, 0.55, 6.35], gap="small")
 with mode_col_1:
     if st.button(
-        "מתחיל",
-        key="mode_beginner_btn",
-        type="primary" if st.session_state.skill_level == "מתחיל" else "secondary",
-        use_container_width=True
-    ):
-        if st.session_state.skill_level != "מתחיל":
-            st.session_state.skill_level = "מתחיל"
-            st.rerun()
-with mode_col_2:
-    if st.button(
-        "מתקדם",
-        key="mode_advanced_btn",
-        type="primary" if st.session_state.skill_level == "מתקדם" else "secondary",
-        use_container_width=True
-    ):
-        if st.session_state.skill_level != "מתקדם":
-            st.session_state.skill_level = "מתקדם"
-            st.rerun()
-with mode_col_3:
-    if st.button(
-        "ניתוח",
+        "",
+        icon=":material/analytics:",
         key="gm_analysis_btn",
+        help="מצב ניתוח",
         type="primary" if st.session_state.game_mode == "analysis" else "secondary",
         use_container_width=True
     ):
         if st.session_state.game_mode != "analysis":
             st.session_state.game_mode = "analysis"
             st.rerun()
-with mode_col_4:
+with mode_col_2:
     if st.button(
-        "שחק מול התוכנה",
+        "",
+        icon=":material/smart_toy:",
         key="gm_play_btn",
+        help="שחק מול המחשב",
         type="primary" if st.session_state.game_mode == "play" else "secondary",
         use_container_width=True
     ):
@@ -1105,34 +1099,58 @@ with mode_col_4:
             st.session_state.orientation_nonce += 1
             apply_ai_move_if_needed()
             st.rerun()
+with mode_col_set:
+    with st.popover("⚙️", help="הגדרות אפליקציה", use_container_width=True):
+        st.caption("רמת ניתוח")
+        sc1, sc2 = st.columns(2, gap="small")
+        with sc1:
+            if st.button(
+                "מתחיל",
+                key="mode_beginner_btn",
+                type="primary" if st.session_state.skill_level == "מתחיל" else "secondary",
+                use_container_width=True
+            ):
+                if st.session_state.skill_level != "מתחיל":
+                    st.session_state.skill_level = "מתחיל"
+                    st.rerun()
+        with sc2:
+            if st.button(
+                "מתקדם",
+                key="mode_advanced_btn",
+                type="primary" if st.session_state.skill_level == "מתקדם" else "secondary",
+                use_container_width=True
+            ):
+                if st.session_state.skill_level != "מתקדם":
+                    st.session_state.skill_level = "מתקדם"
+                    st.rerun()
 
 if st.session_state.game_mode == "play":
     st.markdown('<div id="play-bar-anchor"></div>', unsafe_allow_html=True)
-    pc1, pc2, ps1, pd1, pd2, pd3, ps2, pn1, _ = st.columns([0.7, 0.7, 0.25, 0.65, 0.8, 0.65, 0.25, 1.05, 2.95], gap="small")
+    pc1, pc2, ps1, pd1, pd2, pd3, ps2, pn1, _ = st.columns([0.5, 0.5, 0.15, 0.5, 0.5, 0.5, 0.15, 0.5, 4.7], gap="small")
     with pc1:
-        if st.button("לבן", key="play_w_btn", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
+        if st.button("♔", key="play_w_btn", help="שחק בלבן", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
             if st.session_state.play_color != "w":
                 start_new_play_game("w")
                 st.rerun()
     with pc2:
-        if st.button("שחור", key="play_b_btn", type="primary" if st.session_state.play_color == "b" else "secondary", use_container_width=True):
+        if st.button("♚", key="play_b_btn", help="שחק בשחור", type="primary" if st.session_state.play_color == "b" else "secondary", use_container_width=True):
             if st.session_state.play_color != "b":
                 start_new_play_game("b")
                 st.rerun()
     with pd1:
-        if st.button("קל", key="diff_easy_btn", type="primary" if st.session_state.play_difficulty == "קל" else "secondary", use_container_width=True):
+        if st.button("", icon=":material/signal_cellular_alt_1_bar:", key="diff_easy_btn", help="קושי: קל", type="primary" if st.session_state.play_difficulty == "קל" else "secondary", use_container_width=True):
             st.session_state.play_difficulty = "קל"
             st.rerun()
     with pd2:
-        if st.button("בינוני", key="diff_med_btn", type="primary" if st.session_state.play_difficulty == "בינוני" else "secondary", use_container_width=True):
+        if st.button("", icon=":material/signal_cellular_alt_2_bar:", key="diff_med_btn", help="קושי: בינוני", type="primary" if st.session_state.play_difficulty == "בינוני" else "secondary", use_container_width=True):
             st.session_state.play_difficulty = "בינוני"
             st.rerun()
     with pd3:
-        if st.button("חזק", key="diff_hard_btn", type="primary" if st.session_state.play_difficulty == "חזק" else "secondary", use_container_width=True):
+        if st.button("", icon=":material/signal_cellular_alt:", key="diff_hard_btn", help="קושי: חזק", type="primary" if st.session_state.play_difficulty == "חזק" else "secondary", use_container_width=True):
             st.session_state.play_difficulty = "חזק"
             st.rerun()
     with pn1:
-        if st.button("משחק חדש", key="new_play_game_btn", use_container_width=True):
+        if st.button("", icon=":material/refresh:", key="new_play_game_btn", help="משחק חדש", use_container_width=True):
             start_new_play_game(st.session_state.play_color)
             st.rerun()
 
@@ -1313,13 +1331,17 @@ with col_coach_side:
         placeholder="שאל על העמדה, מסע מומלץ או תוכנית..."
     )
 
-    col_btn_send, col_btn_blunder = st.columns([1, 1], gap="small")
+    col_btn_send, col_btn_blunder, col_btn_clear = st.columns([1.15, 1.15, 0.4], gap="small")
     with col_btn_send:
-        send_btn = st.button("שלח / נתח", type="primary", use_container_width=True)
+        send_btn = st.button("שלח / נתח", icon=":material/send:", type="primary", use_container_width=True)
     with col_btn_blunder:
-        blunder_btn = st.button("נתח טעויות", use_container_width=True)
+        blunder_btn = st.button("נתח טעויות", icon=":material/troubleshoot:", use_container_width=True)
+    with col_btn_clear:
+        if st.button("", icon=":material/delete_sweep:", key="clear_chat_icon_btn", help="נקה צ׳אט", use_container_width=True):
+            st.session_state.chat_messages = []
+            st.rerun()
 
-    with st.expander("טעינת משחק (FEN / PGN)", expanded=False):
+    with st.expander("📂 טעינת משחק (FEN / PGN)", expanded=False):
         if st.button("טען משחק לדוגמה עם טעות גסה", key="load_sample_blunder_btn", use_container_width=True):
             parsed_fen, parsed_pgn, err_msg = parse_position_input(SAMPLE_BLUNDER_PGN)
             if parsed_fen:
@@ -1395,11 +1417,7 @@ with col_coach_side:
     if st.session_state.fen_error_msg:
         st.error(st.session_state.fen_error_msg)
 
-    if st.button("נקה צ׳אט", use_container_width=True):
-        st.session_state.chat_messages = []
-        st.rerun()
-
-    with st.expander("משחקים שמורים ובנק טעויות", expanded=False):
+    with st.expander("💾 משחקים שמורים ובנק טעויות", expanded=False):
         pgn_to_save = st.session_state.full_pgn or st.session_state.current_pgn
         if pgn_to_save:
             st.code(pgn_to_save, language=None)
