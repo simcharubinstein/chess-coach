@@ -594,6 +594,18 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     .studio-title {{ font-size: 1.08rem !important; }}
     .studio-subtitle {{ font-size: 0.75rem !important; margin-top: 1px !important; }}
     [data-testid="stColumn"] {{ padding: 12px 10px !important; border-radius: 18px !important; }}
+    [data-testid="stHorizontalBlock"]:has(iframe) {{
+        flex-direction: column !important;
+        flex-wrap: nowrap !important;
+        gap: 12px !important;
+    }}
+    [data-testid="stHorizontalBlock"]:has(iframe) > [data-testid="stColumn"] {{
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 100% !important;
+        box-sizing: border-box !important;
+    }}
     [data-testid="stHorizontalBlock"]:has(iframe) > [data-testid="stColumn"]:first-child {{
         background-color: transparent !important;
         backdrop-filter: none !important;
