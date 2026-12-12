@@ -112,9 +112,9 @@ if wk_b64:
 .st-key-play_w_btn button p {{ display: none !important; }}
 div.st-key-play_w_btn > button[kind="primary"],
 .st-key-play_w_btn div.stButton > button[kind="primary"] {{
-    background: #EFEAFF !important;
-    border: 2px solid #5B3DF5 !important;
-    box-shadow: 0 4px 14px -3px rgba(91, 61, 245, 0.28) !important;
+    background: #E2F4FA !important;
+    border: 2px solid #0B7494 !important;
+    box-shadow: 0 4px 14px -3px rgba(11, 116, 148, 0.28) !important;
 }}
 """
 if bk_b64:
@@ -133,9 +133,9 @@ if bk_b64:
 .st-key-play_b_btn button p {{ display: none !important; }}
 div.st-key-play_b_btn > button[kind="primary"],
 .st-key-play_b_btn div.stButton > button[kind="primary"] {{
-    background: #EFEAFF !important;
-    border: 2px solid #5B3DF5 !important;
-    box-shadow: 0 4px 14px -3px rgba(91, 61, 245, 0.28) !important;
+    background: #E2F4FA !important;
+    border: 2px solid #0B7494 !important;
+    box-shadow: 0 4px 14px -3px rgba(11, 116, 148, 0.28) !important;
 }}
 """
 
@@ -144,19 +144,19 @@ css_styles = f"""
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 :root {{
-    --bg-canvas: #F4F5FA;
-    --bg-surface: rgba(255, 255, 255, 0.78);
+    --bg-canvas: #EFF7FB;
+    --bg-surface: rgba(255, 255, 255, 0.80);
     --bg-surface-solid: #FFFFFF;
-    --bg-subtle: rgba(239, 236, 255, 0.75);
-    --ink-primary: #141522;
-    --ink-secondary: #646B82;
-    --accent-primary: #5B3DF5;
-    --accent-hover: #4A2CE0;
-    --accent-tint: rgba(91, 61, 245, 0.09);
-    --border-hairline: rgba(20, 21, 34, 0.06);
-    --glass-border: rgba(255, 255, 255, 0.94);
-    --shadow-apple: 0 18px 44px -14px rgba(78, 86, 122, 0.14), 0 2px 8px rgba(78, 86, 122, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.98);
-    --shadow-apple-sm: 0 4px 14px -4px rgba(78, 86, 122, 0.10), 0 1px 3px rgba(78, 86, 122, 0.04);
+    --bg-subtle: rgba(226, 243, 250, 0.82);
+    --ink-primary: #0D2230;
+    --ink-secondary: #4D6B7E;
+    --accent-primary: #0B7494;
+    --accent-hover: #085C76;
+    --accent-tint: rgba(11, 116, 148, 0.10);
+    --border-hairline: rgba(13, 34, 48, 0.07);
+    --glass-border: rgba(255, 255, 255, 0.95);
+    --shadow-apple: 0 18px 44px -14px rgba(13, 56, 78, 0.13), 0 2px 8px rgba(13, 56, 78, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    --shadow-apple-sm: 0 4px 14px -4px rgba(13, 56, 78, 0.10), 0 1px 3px rgba(13, 56, 78, 0.04);
 }}
 
 html, body, [class*="css"], .stApp {{
@@ -168,12 +168,12 @@ html, body, [class*="css"], .stApp {{
 }}
 
 .stApp {{
-    background-color: #F4F5FA !important;
+    background-color: #EFF7FB !important;
     background-image:
-        radial-gradient(920px 580px at 86% 6%, rgba(214, 206, 255, 0.46) 0%, transparent 62%),
-        radial-gradient(840px 560px at 12% 38%, rgba(209, 229, 255, 0.48) 0%, transparent 60%),
-        radial-gradient(760px 520px at 66% 94%, rgba(238, 222, 252, 0.36) 0%, transparent 60%),
-        linear-gradient(180deg, #F7F7FC 0%, #EFF2FA 100%) !important;
+        radial-gradient(920px 580px at 86% 6%, rgba(173, 224, 242, 0.54) 0%, transparent 62%),
+        radial-gradient(840px 560px at 12% 38%, rgba(196, 232, 248, 0.52) 0%, transparent 60%),
+        radial-gradient(760px 520px at 66% 94%, rgba(182, 236, 232, 0.38) 0%, transparent 60%),
+        linear-gradient(180deg, #F5FBFE 0%, #E9F4FA 100%) !important;
     background-attachment: fixed !important;
 }}
 
@@ -229,7 +229,7 @@ header[data-testid="stHeader"] {{
     font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace !important;
     background-color: var(--accent-tint) !important;
     color: var(--accent-primary) !important;
-    border: 1px solid rgba(91, 61, 245, 0.14) !important;
+    border: 1px solid rgba(11, 116, 148, 0.16) !important;
     border-radius: 8px !important;
     padding: 1px 7px !important;
     font-size: 0.83rem !important;
@@ -273,9 +273,9 @@ header[data-testid="stHeader"] {{
     font-size: 0.77rem;
     font-weight: 600;
     color: var(--ink-secondary);
-    background: rgba(255, 255, 255, 0.82);
+    background: rgba(255, 255, 255, 0.84);
     border: 1px solid rgba(255, 255, 255, 0.96);
-    box-shadow: 0 2px 8px -2px rgba(78, 86, 122, 0.08);
+    box-shadow: 0 2px 8px -2px rgba(13, 56, 78, 0.08);
     border-radius: 980px;
     padding: 5px 12px;
     white-space: nowrap;
@@ -283,8 +283,8 @@ header[data-testid="stHeader"] {{
 
 .studio-pill-accent {{
     color: var(--accent-primary);
-    background: rgba(91, 61, 245, 0.09);
-    border-color: rgba(91, 61, 245, 0.16);
+    background: rgba(11, 116, 148, 0.10);
+    border-color: rgba(11, 116, 148, 0.18);
 }}
 
 .studio-avatar {{
@@ -293,8 +293,8 @@ header[data-testid="stHeader"] {{
     border-radius: 15px;
     object-fit: cover;
     border: 1px solid rgba(255, 255, 255, 0.96);
-    background: linear-gradient(145deg, #F3F0FF 0%, #E4E8FF 100%);
-    box-shadow: 0 6px 16px -4px rgba(91, 61, 245, 0.18);
+    background: linear-gradient(145deg, #EBF7FC 0%, #D4EEF8 100%);
+    box-shadow: 0 6px 16px -4px rgba(11, 116, 148, 0.18);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -354,14 +354,14 @@ header[data-testid="stHeader"] {{
 .element-container:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
 .element-container:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"] {{
-    background: rgba(255, 255, 255, 0.72) !important;
+    background: rgba(255, 255, 255, 0.74) !important;
     backdrop-filter: blur(26px) saturate(185%) !important;
     -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.94) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
     border-radius: 999px !important;
     padding: 5px !important;
     margin-bottom: 12px !important;
-    box-shadow: 0 12px 32px -10px rgba(84, 92, 132, 0.16), 0 2px 8px rgba(84, 92, 132, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+    box-shadow: 0 12px 32px -10px rgba(13, 56, 78, 0.15), 0 2px 8px rgba(13, 56, 78, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
     width: fit-content !important;
     min-width: 340px !important;
     max-width: 100% !important;
@@ -401,10 +401,10 @@ header[data-testid="stHeader"] {{
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"],
 .element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] {{
-    background: #141522 !important;
+    background: #0D2230 !important;
     color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    box-shadow: 0 8px 20px -6px rgba(20, 21, 34, 0.42) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow: 0 8px 20px -6px rgba(13, 34, 48, 0.38) !important;
 }}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] p,
@@ -430,10 +430,10 @@ header[data-testid="stHeader"] {{
 .element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button:hover,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
 .element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"]:hover {{
-    background: rgba(255, 255, 255, 0.86) !important;
-    border-color: rgba(91, 61, 245, 0.14) !important;
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-color: rgba(11, 116, 148, 0.18) !important;
     color: var(--ink-primary) !important;
-    box-shadow: 0 3px 10px -3px rgba(84, 92, 132, 0.16) !important;
+    box-shadow: 0 3px 10px -3px rgba(13, 56, 78, 0.16) !important;
 }}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button p,
@@ -473,24 +473,24 @@ header[data-testid="stHeader"] {{
     font-variant-numeric: tabular-nums;
     color: var(--accent-primary);
     background: var(--accent-tint);
-    border: 1px solid rgba(91, 61, 245, 0.14);
+    border: 1px solid rgba(11, 116, 148, 0.16);
     padding: 4px 12px;
     border-radius: 980px;
     direction: ltr;
 }}
 
 [data-testid="stChatMessage"] {{
-    background-color: rgba(255, 255, 255, 0.85) !important;
-    border: 1px solid rgba(91, 61, 245, 0.08) !important;
+    background-color: rgba(255, 255, 255, 0.86) !important;
+    border: 1px solid rgba(11, 116, 148, 0.10) !important;
     border-radius: 20px !important;
     padding: 14px 18px !important;
     margin-bottom: 10px !important;
-    box-shadow: 0 4px 14px -6px rgba(78, 86, 122, 0.08) !important;
+    box-shadow: 0 4px 14px -6px rgba(13, 56, 78, 0.08) !important;
 }}
 
 [data-testid="stExpander"] {{
-    background: rgba(255, 255, 255, 0.72) !important;
-    border: 1px solid rgba(20, 21, 34, 0.07) !important;
+    background: rgba(255, 255, 255, 0.76) !important;
+    border: 1px solid rgba(13, 34, 48, 0.08) !important;
     border-radius: 18px !important;
     overflow: hidden;
 }}
@@ -501,19 +501,19 @@ header[data-testid="stHeader"] {{
     -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
     border: 1px solid rgba(255, 255, 255, 0.96) !important;
     border-radius: 22px !important;
-    box-shadow: 0 20px 44px -10px rgba(78, 86, 122, 0.22) !important;
+    box-shadow: 0 20px 44px -10px rgba(13, 56, 78, 0.20) !important;
 }}
 
 [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
 [data-testid="stTextInput"] input {{
-    background-color: rgba(246, 246, 253, 0.9) !important;
+    background-color: rgba(242, 249, 253, 0.92) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(20, 21, 34, 0.09) !important;
+    border: 1px solid rgba(13, 34, 48, 0.10) !important;
     border-radius: 14px !important;
 }}
 
 [data-testid="stCodeBlock"] pre, pre {{
-    background-color: #F6F6FC !important;
+    background-color: #F2F9FD !important;
     border: 1px solid var(--border-hairline) !important;
     border-radius: 14px !important;
     color: var(--ink-primary) !important;
@@ -532,8 +532,8 @@ label, .stTextInput label, .stTextArea label {{
 }}
 
 [data-testid="stFileUploaderDropzone"] {{
-    background-color: rgba(246, 246, 253, 0.85) !important;
-    border: 1px dashed rgba(91, 61, 245, 0.28) !important;
+    background-color: rgba(242, 249, 253, 0.88) !important;
+    border: 1px dashed rgba(11, 116, 148, 0.28) !important;
     border-radius: 16px !important;
     padding: 12px 14px !important;
 }}
@@ -545,19 +545,19 @@ textarea {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
     font-size: 0.95rem !important;
     line-height: 1.55 !important;
-    background-color: rgba(247, 247, 253, 0.9) !important;
+    background-color: rgba(242, 249, 253, 0.92) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(20, 21, 34, 0.09) !important;
+    border: 1px solid rgba(13, 34, 48, 0.10) !important;
     border-radius: 18px !important;
     padding: 12px 15px !important;
-    box-shadow: inset 0 1px 2px rgba(20, 21, 34, 0.02) !important;
+    box-shadow: inset 0 1px 2px rgba(13, 34, 48, 0.02) !important;
     transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
 }}
 
 textarea:focus {{
     background-color: #FFFFFF !important;
     border-color: var(--accent-primary) !important;
-    box-shadow: 0 0 0 4px rgba(91, 61, 245, 0.14) !important;
+    box-shadow: 0 0 0 4px rgba(11, 116, 148, 0.14) !important;
 }}
 
 button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, [data-testid="stExpander"] summary:focus-visible {{
@@ -570,15 +570,15 @@ button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-
 }}
 
 div.stButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, #6849FF 0%, #5032E8 100%) !important;
+    background: linear-gradient(135deg, #108FB3 0%, #0A6B8A 100%) !important;
     color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
     border-radius: 980px !important;
     width: 100% !important;
     min-height: 44px !important;
     padding: 0.65rem 1.3rem !important;
     margin-top: 8px !important;
-    box-shadow: 0 8px 22px -6px rgba(91, 61, 245, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    box-shadow: 0 8px 22px -6px rgba(11, 116, 148, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
     transition: transform 0.18s cubic-bezier(0.25, 0.1, 0.25, 1), filter 0.18s ease, box-shadow 0.18s ease !important;
 }}
 
@@ -592,7 +592,7 @@ div.stButton > button[kind="primary"] p {{
 div.stButton > button[kind="primary"]:hover {{
     filter: brightness(1.06);
     transform: translateY(-1px);
-    box-shadow: 0 12px 26px -6px rgba(91, 61, 245, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+    box-shadow: 0 12px 26px -6px rgba(11, 116, 148, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
 }}
 
 div.stButton > button[kind="primary"]:active {{
@@ -633,8 +633,8 @@ div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {{
 }}
 
 div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {{
-    background-color: rgba(242, 239, 255, 0.95) !important;
-    border-color: rgba(91, 61, 245, 0.25) !important;
+    background-color: rgba(229, 245, 251, 0.95) !important;
+    border-color: rgba(11, 116, 148, 0.26) !important;
 }}
 
 div.stButton > button[kind="secondary"]:hover p {{
@@ -649,7 +649,7 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(248, 248, 254, 0.9);
+    background: rgba(242, 249, 253, 0.92);
     border: 1px solid var(--border-hairline);
     border-radius: 14px;
     padding: 8px 13px;
@@ -716,11 +716,11 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         height: auto !important;
     }}
     .stApp {{
-        background-color: #F4F5FA !important;
+        background-color: #EFF7FB !important;
         background-image:
-            radial-gradient(560px 420px at 85% 4%, rgba(214, 206, 255, 0.45) 0%, transparent 65%),
-            radial-gradient(480px 380px at 12% 45%, rgba(209, 229, 255, 0.44) 0%, transparent 65%),
-            linear-gradient(180deg, #F7F7FC 0%, #EFF2FA 100%) !important;
+            radial-gradient(560px 420px at 85% 4%, rgba(173, 224, 242, 0.50) 0%, transparent 65%),
+            radial-gradient(480px 380px at 12% 45%, rgba(196, 232, 248, 0.46) 0%, transparent 65%),
+            linear-gradient(180deg, #F5FBFE 0%, #E9F4FA 100%) !important;
         background-attachment: scroll !important;
     }}
     .block-container {{ padding: 0.6rem 0.75rem 2.2rem !important; }}
