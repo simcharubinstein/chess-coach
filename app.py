@@ -1127,10 +1127,10 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
     flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: space-between !important;
-    width: min(276px, calc(100vw - 56px)) !important;
+    width: min(296px, calc(100vw - 44px)) !important;
     min-width: 240px !important;
     max-width: calc(100vw - 40px) !important;
-    height: 62px !important;
+    height: 64px !important;
     padding: 5px !important;
     margin: 0 !important;
     gap: 4px !important;
@@ -1169,10 +1169,12 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > [data-testid
     justify-content: center !important;
 }}
 
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stColumn"] > div,
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stVerticalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stElementContainer"],
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) .stButton,
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > div {{
     width: 100% !important;
     height: 100% !important;
     margin: 0 !important;
@@ -1191,9 +1193,9 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button {{
     position: relative !important;
     z-index: 2 !important;
     width: 100% !important;
-    height: 50px !important;
-    min-height: 50px !important;
-    max-height: 50px !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    max-height: 52px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
@@ -2762,55 +2764,52 @@ components.html("""
       bar.insertBefore(pill, bar.firstChild);
     }
 
+    const PAD = 5;
+
     function getButtonsSorted() {
       return Array.from(bar.querySelectorAll('button')).sort(function(a, b) {
         return a.getBoundingClientRect().left - b.getBoundingClientRect().left;
       });
     }
 
-    function getActiveBtn() {
-      return bar.querySelector('button[kind="primary"], button[data-testid="stBaseButton-primary"]') || getButtonsSorted()[0];
-    }
-
-    function positionPillToBtn(btn, animate) {
-      if (!btn || !pill) return;
-      const barRect = bar.getBoundingClientRect();
-      const btnRect = btn.getBoundingClientRect();
-      if (btnRect.width <= 0) return;
-      pill.classList.remove('is-dragging');
-      pill.style.transition = animate ? 'transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), width 0.30s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-      pill.style.width = btnRect.width + 'px';
-      pill.style.transform = 'translateX(' + (btnRect.left - barRect.left) + 'px)';
-    }
-
-    function setDragHighlight(hoveredBtn) {
-      getButtonsSorted().forEach(function(b) {
-        b.classList.toggle('tab-drag-active', b === hoveredBtn);
+    function getActiveIdx(btns) {
+      const idx = btns.findIndex(function(b) {
+        return b.getAttribute('kind') === 'primary' || b.getAttribute('data-testid') === 'stBaseButton-primary';
       });
+      return idx >= 0 ? idx : 0;
     }
 
-    function findClosestButton(pillLeftX, pWidth) {
+    function getSlotMetrics(btns) {
       const barRect = bar.getBoundingClientRect();
-      const pillCenter = barRect.left + pillLeftX + (pWidth / 2);
+      const count = Math.max(1, btns.length);
+      const innerW = Math.max(0, barRect.width - PAD * 2);
+      const slotW = innerW / count;
+      return { barRect: barRect, count: count, slotW: slotW, minX: PAD, maxX: Math.max(PAD, barRect.width - PAD - slotW) };
+    }
+
+    function positionPillToIdx(idx, animate) {
       const btns = getButtonsSorted();
-      let closest = btns[0] || null;
-      let bestDist = Infinity;
-      btns.forEach(function(b) {
-        const r = b.getBoundingClientRect();
-        const dist = Math.abs((r.left + r.width / 2) - pillCenter);
-        if (dist < bestDist) {
-          bestDist = dist;
-          closest = b;
-        }
+      if (!btns.length || !pill) return;
+      const m = getSlotMetrics(btns);
+      if (m.slotW <= 10) return;
+      const clampedIdx = Math.max(0, Math.min(btns.length - 1, idx));
+      const targetX = PAD + clampedIdx * m.slotW;
+      pill.classList.remove('is-dragging');
+      pill.style.transition = animate ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      pill.style.width = m.slotW + 'px';
+      pill.style.transform = 'translateX(' + targetX + 'px)';
+    }
+
+    function setDragHighlight(hoveredIdx) {
+      const btns = getButtonsSorted();
+      btns.forEach(function(b, i) {
+        b.classList.toggle('tab-drag-active', i === hoveredIdx);
       });
-      return closest;
     }
 
     if (!bar.dataset.isDraggingNow) {
-      positionPillToBtn(getActiveBtn(), false);
-      setTimeout(function() {
-        if (!bar.dataset.isDraggingNow) positionPillToBtn(getActiveBtn(), true);
-      }, 60);
+      const btnsNow = getButtonsSorted();
+      positionPillToIdx(getActiveIdx(btnsNow), false);
     }
 
     if (bar.dataset.swipeBound === '1') return;
@@ -2818,12 +2817,8 @@ components.html("""
 
     let startX = 0;
     let startY = 0;
-    let lastX = 0;
-    let startPillX = 0;
-    let pillWidth = 0;
-    let minX = 5;
-    let maxX = 180;
     let dragging = false;
+    let currentHoveredIdx = 0;
 
     function getClientPoint(e) {
       if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -2831,36 +2826,38 @@ components.html("""
       return { x: e.clientX, y: e.clientY };
     }
 
+    function updatePillForFinger(clientX) {
+      const btns = getButtonsSorted();
+      if (!btns.length) return;
+      const m = getSlotMetrics(btns);
+      const relX = clientX - m.barRect.left;
+      const pillX = Math.max(m.minX, Math.min(m.maxX, relX - m.slotW / 2));
+      pill.classList.add('is-dragging');
+      pill.style.transition = 'none';
+      pill.style.width = m.slotW + 'px';
+      pill.style.transform = 'translateX(' + pillX + 'px) scale(1.04)';
+      const idx = Math.max(0, Math.min(btns.length - 1, Math.floor((relX - PAD) / m.slotW)));
+      currentHoveredIdx = idx;
+      setDragHighlight(idx);
+    }
+
     function onStart(e) {
       const pt = getClientPoint(e);
       startX = pt.x;
-      lastX = pt.x;
       startY = pt.y;
       dragging = false;
-      const barRect = bar.getBoundingClientRect();
-      const activeBtn = getActiveBtn();
-      const btnRect = activeBtn ? activeBtn.getBoundingClientRect() : null;
-      startPillX = btnRect ? (btnRect.left - barRect.left) : 5;
-      pillWidth = btnRect ? btnRect.width : 84;
-      minX = 5;
-      maxX = Math.max(5, barRect.width - pillWidth - 5);
+      currentHoveredIdx = getActiveIdx(getButtonsSorted());
     }
 
     function onMove(e) {
       const pt = getClientPoint(e);
-      lastX = pt.x;
       const dx = pt.x - startX;
       const dy = pt.y - startY;
-      if (dragging || (Math.abs(dx) > 4 && Math.abs(dx) >= Math.abs(dy))) {
+      if (dragging || (Math.abs(dx) > 5 && Math.abs(dx) >= Math.abs(dy))) {
         dragging = true;
         bar.dataset.isDraggingNow = '1';
         if (e.cancelable) e.preventDefault();
-        const clampedX = Math.max(minX, Math.min(maxX, startPillX + dx));
-        pill.classList.add('is-dragging');
-        pill.style.transition = 'none';
-        pill.style.transform = 'translateX(' + clampedX + 'px) scale(1.06)';
-        const hovered = findClosestButton(clampedX, pillWidth);
-        setDragHighlight(hovered);
+        updatePillForFinger(pt.x);
       }
     }
 
@@ -2869,46 +2866,28 @@ components.html("""
       if (e.cancelable) e.preventDefault();
       dragging = false;
       delete bar.dataset.isDraggingNow;
-      const pt = getClientPoint(e);
-      const dx = (pt.x || lastX) - startX;
       const btns = getButtonsSorted();
-      const activeBtn = getActiveBtn();
-      const activeIdx = btns.indexOf(activeBtn);
-
-      const finalPillX = Math.max(minX, Math.min(maxX, startPillX + dx));
-      let targetBtn = findClosestButton(finalPillX, pillWidth);
-
-      if (targetBtn === activeBtn && Math.abs(dx) >= 18 && activeIdx !== -1) {
-        if (dx > 0 && activeIdx < btns.length - 1) {
-          targetBtn = btns[activeIdx + 1];
-        } else if (dx < 0 && activeIdx > 0) {
-          targetBtn = btns[activeIdx - 1];
-        }
-      }
-
+      const activeIdx = getActiveIdx(btns);
+      const targetIdx = Math.max(0, Math.min(btns.length - 1, currentHoveredIdx));
       setDragHighlight(null);
-      if (targetBtn) {
-        positionPillToBtn(targetBtn, true);
-        if (targetBtn !== activeBtn) {
-          targetBtn.click();
-        }
-      } else {
-        positionPillToBtn(activeBtn, true);
+      positionPillToIdx(targetIdx, true);
+      if (btns[targetIdx] && targetIdx !== activeIdx) {
+        btns[targetIdx].click();
       }
     }
 
-    bar.addEventListener('touchstart', onStart, { passive: true });
-    bar.addEventListener('touchmove', onMove, { passive: false });
-    bar.addEventListener('touchend', onEnd, { passive: false });
+    bar.addEventListener('touchstart', onStart, { capture: true, passive: true });
+    bar.addEventListener('touchmove', onMove, { capture: true, passive: false });
+    bar.addEventListener('touchend', onEnd, { capture: true, passive: false });
     bar.addEventListener('touchcancel', function() {
       dragging = false;
       delete bar.dataset.isDraggingNow;
       setDragHighlight(null);
-      positionPillToBtn(getActiveBtn(), true);
-    }, { passive: true });
-    bar.addEventListener('pointerdown', function(e) { if (e.pointerType !== 'touch') onStart(e); });
-    bar.addEventListener('pointermove', function(e) { if (e.pointerType !== 'touch' && e.buttons === 1) onMove(e); });
-    bar.addEventListener('pointerup', function(e) { if (e.pointerType !== 'touch') onEnd(e); });
+      positionPillToIdx(getActiveIdx(getButtonsSorted()), true);
+    }, { capture: true, passive: true });
+    bar.addEventListener('pointerdown', function(e) { if (e.pointerType !== 'touch') onStart(e); }, true);
+    bar.addEventListener('pointermove', function(e) { if (e.pointerType !== 'touch' && e.buttons === 1) onMove(e); }, true);
+    bar.addEventListener('pointerup', function(e) { if (e.pointerType !== 'touch') onEnd(e); }, true);
   }
 
   attachAll();
