@@ -2766,49 +2766,92 @@ components.html("""
 
     const PAD = 5;
 
-    function getButtonsSorted() {
-      return Array.from(bar.querySelectorAll('button')).sort(function(a, b) {
+    function getThreeTabButtons() {
+      const bAnalysis = bar.querySelector('.st-key-gm_analysis_btn button');
+      const bPlay = bar.querySelector('.st-key-gm_play_btn button');
+      const cols = Array.from(bar.children).filter(function(el) {
+        return el.getAttribute && el.getAttribute('data-testid') === 'stColumn';
+      });
+      let bSettings = bar.querySelector('[data-testid="stPopover"] > button');
+      if (!bSettings && cols[2]) {
+        bSettings = cols[2].querySelector('button');
+      }
+      return [bAnalysis, bPlay, bSettings].filter(Boolean).sort(function(a, b) {
         return a.getBoundingClientRect().left - b.getBoundingClientRect().left;
       });
     }
 
+    function isPopoverOpen() {
+      return !!doc.querySelector('[data-testid="stPopoverBody"]');
+    }
+
+    function closePopoverIfOpen(bSettings) {
+      if (isPopoverOpen()) {
+        if (bSettings) {
+          bSettings.click();
+        } else {
+          doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        }
+      }
+    }
+
     function getActiveIdx(btns) {
+      if (isPopoverOpen()) {
+        const sIdx = btns.findIndex(function(b) { return !!b.closest('[data-testid="stPopover"]'); });
+        if (sIdx >= 0) return sIdx;
+      }
       const idx = btns.findIndex(function(b) {
         return b.getAttribute('kind') === 'primary' || b.getAttribute('data-testid') === 'stBaseButton-primary';
       });
       return idx >= 0 ? idx : 0;
     }
 
-    function getSlotMetrics(btns) {
+    function getSlotMetrics() {
       const barRect = bar.getBoundingClientRect();
-      const count = Math.max(1, btns.length);
       const innerW = Math.max(0, barRect.width - PAD * 2);
-      const slotW = innerW / count;
-      return { barRect: barRect, count: count, slotW: slotW, minX: PAD, maxX: Math.max(PAD, barRect.width - PAD - slotW) };
+      const pillW = innerW / 3;
+      return { barRect: barRect, pillW: pillW, minX: PAD, maxX: Math.max(PAD, barRect.width - PAD - pillW) };
     }
 
     function positionPillToIdx(idx, animate) {
-      const btns = getButtonsSorted();
+      const btns = getThreeTabButtons();
       if (!btns.length || !pill) return;
-      const m = getSlotMetrics(btns);
-      if (m.slotW <= 10) return;
+      const m = getSlotMetrics();
+      if (m.pillW <= 20) return;
       const clampedIdx = Math.max(0, Math.min(btns.length - 1, idx));
-      const targetX = PAD + clampedIdx * m.slotW;
+      const targetBtn = btns[clampedIdx];
+      const btnRect = targetBtn.getBoundingClientRect();
+      const btnCenterRel = (btnRect.left + btnRect.width / 2) - m.barRect.left;
+      const targetX = Math.max(m.minX, Math.min(m.maxX, btnCenterRel - m.pillW / 2));
       pill.classList.remove('is-dragging');
       pill.style.transition = animate ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
-      pill.style.width = m.slotW + 'px';
+      pill.style.width = m.pillW + 'px';
       pill.style.transform = 'translateX(' + targetX + 'px)';
     }
 
     function setDragHighlight(hoveredIdx) {
-      const btns = getButtonsSorted();
+      const btns = getThreeTabButtons();
       btns.forEach(function(b, i) {
         b.classList.toggle('tab-drag-active', i === hoveredIdx);
       });
     }
 
+    function findClosestIdx(clientX, btns) {
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      btns.forEach(function(b, i) {
+        const r = b.getBoundingClientRect();
+        const dist = Math.abs((r.left + r.width / 2) - clientX);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      });
+      return bestIdx;
+    }
+
     if (!bar.dataset.isDraggingNow) {
-      const btnsNow = getButtonsSorted();
+      const btnsNow = getThreeTabButtons();
       positionPillToIdx(getActiveIdx(btnsNow), false);
     }
 
@@ -2827,18 +2870,17 @@ components.html("""
     }
 
     function updatePillForFinger(clientX) {
-      const btns = getButtonsSorted();
+      const btns = getThreeTabButtons();
       if (!btns.length) return;
-      const m = getSlotMetrics(btns);
+      const m = getSlotMetrics();
       const relX = clientX - m.barRect.left;
-      const pillX = Math.max(m.minX, Math.min(m.maxX, relX - m.slotW / 2));
+      const pillX = Math.max(m.minX, Math.min(m.maxX, relX - m.pillW / 2));
       pill.classList.add('is-dragging');
       pill.style.transition = 'none';
-      pill.style.width = m.slotW + 'px';
+      pill.style.width = m.pillW + 'px';
       pill.style.transform = 'translateX(' + pillX + 'px) scale(1.04)';
-      const idx = Math.max(0, Math.min(btns.length - 1, Math.floor((relX - PAD) / m.slotW)));
-      currentHoveredIdx = idx;
-      setDragHighlight(idx);
+      currentHoveredIdx = findClosestIdx(clientX, btns);
+      setDragHighlight(currentHoveredIdx);
     }
 
     function onStart(e) {
@@ -2846,7 +2888,7 @@ components.html("""
       startX = pt.x;
       startY = pt.y;
       dragging = false;
-      currentHoveredIdx = getActiveIdx(getButtonsSorted());
+      currentHoveredIdx = getActiveIdx(getThreeTabButtons());
     }
 
     function onMove(e) {
@@ -2866,15 +2908,33 @@ components.html("""
       if (e.cancelable) e.preventDefault();
       dragging = false;
       delete bar.dataset.isDraggingNow;
-      const btns = getButtonsSorted();
+      const btns = getThreeTabButtons();
       const activeIdx = getActiveIdx(btns);
       const targetIdx = Math.max(0, Math.min(btns.length - 1, currentHoveredIdx));
+      const targetBtn = btns[targetIdx];
+      const bSettings = btns.find(function(b) { return !!b.closest('[data-testid="stPopover"]'); });
       setDragHighlight(null);
       positionPillToIdx(targetIdx, true);
-      if (btns[targetIdx] && targetIdx !== activeIdx) {
-        btns[targetIdx].click();
+      if (targetBtn) {
+        const isTargetSettings = (targetBtn === bSettings);
+        if (!isTargetSettings && isPopoverOpen()) {
+          closePopoverIfOpen(bSettings);
+        }
+        if (targetIdx !== activeIdx) {
+          targetBtn.click();
+        }
       }
     }
+
+    // Also close Settings popover if user taps Analysis/Play directly while popover is open
+    bar.addEventListener('click', function(e) {
+      const clickedBtn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!clickedBtn) return;
+      const bSettings = bar.querySelector('[data-testid="stPopover"] > button');
+      if (clickedBtn !== bSettings && isPopoverOpen()) {
+        closePopoverIfOpen(bSettings);
+      }
+    }, true);
 
     bar.addEventListener('touchstart', onStart, { capture: true, passive: true });
     bar.addEventListener('touchmove', onMove, { capture: true, passive: false });
@@ -2883,7 +2943,7 @@ components.html("""
       dragging = false;
       delete bar.dataset.isDraggingNow;
       setDragHighlight(null);
-      positionPillToIdx(getActiveIdx(getButtonsSorted()), true);
+      positionPillToIdx(getActiveIdx(getThreeTabButtons()), true);
     }, { capture: true, passive: true });
     bar.addEventListener('pointerdown', function(e) { if (e.pointerType !== 'touch') onStart(e); }, true);
     bar.addEventListener('pointermove', function(e) { if (e.pointerType !== 'touch' && e.buttons === 1) onMove(e); }, true);
