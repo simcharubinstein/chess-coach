@@ -110,8 +110,8 @@ if wk_b64:
     flex-shrink: 0;
 }}
 .st-key-play_w_btn button p {{ display: none !important; }}
-div.st-key-play_w_btn > button[kind="primary"],
-.st-key-play_w_btn div.stButton > button[kind="primary"] {{
+.st-key-play_w_btn button[kind="primary"],
+.st-key-play_w_btn button[data-testid="stBaseButton-primary"] {{
     background: #E2F4FA !important;
     border: 2px solid #0B7494 !important;
     box-shadow: 0 4px 14px -3px rgba(11, 116, 148, 0.28) !important;
@@ -131,8 +131,8 @@ if bk_b64:
     flex-shrink: 0;
 }}
 .st-key-play_b_btn button p {{ display: none !important; }}
-div.st-key-play_b_btn > button[kind="primary"],
-.st-key-play_b_btn div.stButton > button[kind="primary"] {{
+.st-key-play_b_btn button[kind="primary"],
+.st-key-play_b_btn button[data-testid="stBaseButton-primary"] {{
     background: #E2F4FA !important;
     border: 2px solid #0B7494 !important;
     box-shadow: 0 4px 14px -3px rgba(11, 116, 148, 0.28) !important;
@@ -364,11 +364,14 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
     padding: 6px !important;
     margin: 0 !important;
     box-shadow: 0 18px 42px -10px rgba(13, 56, 78, 0.24), 0 4px 14px rgba(13, 56, 78, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.99) !important;
-    width: min(380px, calc(100vw - 28px)) !important;
+    width: min(300px, calc(100vw - 48px)) !important;
     min-width: 0 !important;
-    max-width: calc(100vw - 28px) !important;
+    max-width: calc(100vw - 48px) !important;
     gap: 6px !important;
     align-items: center !important;
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
 }}
 
 div[data-baseweb="popover"],
@@ -406,34 +409,38 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="
 }}
 
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button {{
-    min-height: 54px !important;
-    height: 54px !important;
-    padding: 5px 10px !important;
+    min-height: 50px !important;
+    height: 50px !important;
+    padding: 0 !important;
     margin: 0 !important;
     border-radius: 999px !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 3px !important;
+    gap: 0 !important;
     transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
 }}
 
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button:active {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button:active,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.tab-drag-hover {{
     transform: scale(0.93) !important;
+    background: rgba(11, 116, 148, 0.10) !important;
 }}
 
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] svg {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] svg,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stColumn"]:nth-child(3) svg {{
     display: none !important;
 }}
 
 .st-key-gm_analysis_btn button::before,
 .st-key-gm_play_btn button::before,
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button::before {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] button::before,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stColumn"]:nth-child(3) button::before {{
     content: "";
     display: block;
-    width: 21px;
-    height: 21px;
+    width: 24px;
+    height: 24px;
     background-color: currentColor;
     -webkit-mask-size: contain;
     mask-size: contain;
@@ -498,11 +505,46 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="
 }}
 
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button p {{
-    font-size: 0.72rem !important;
-    font-weight: 600 !important;
-    line-height: 1.05 !important;
+    display: none !important;
+}}
+
+.play-group-label {{
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    text-align: center;
+    margin-bottom: 5px;
+    letter-spacing: -0.01em;
+    direction: rtl;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(26px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.96) !important;
+    border-radius: 24px !important;
+    padding: 10px 14px 12px !important;
+    margin-bottom: 12px !important;
+    box-shadow: var(--shadow-apple-sm) !important;
+    width: fit-content !important;
+    min-width: 360px !important;
+    max-width: 100% !important;
+    gap: 14px !important;
+    align-items: flex-end !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) [data-testid="stHorizontalBlock"] {{
+    background: rgba(242, 249, 253, 0.85) !important;
+    border: 1px solid rgba(11, 116, 148, 0.10) !important;
+    border-radius: 16px !important;
+    padding: 3px !important;
     margin: 0 !important;
-    white-space: nowrap !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 4px !important;
 }}
 
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button,
@@ -910,29 +952,46 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         flex-wrap: nowrap !important;
         justify-content: space-between !important;
         align-items: center !important;
-        width: calc(100vw - 28px) !important;
+        width: min(300px, calc(100vw - 48px)) !important;
         min-width: 0 !important;
-        max-width: 390px !important;
+        max-width: calc(100vw - 48px) !important;
         gap: 6px !important;
         padding: 6px !important;
         margin: 0 !important;
         box-sizing: border-box !important;
     }}
-    [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
-    .element-container:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
     div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         justify-content: space-between !important;
-        align-items: center !important;
+        align-items: flex-end !important;
         width: 100% !important;
         min-width: 0 !important;
         max-width: 100% !important;
-        gap: 4px !important;
-        padding: 5px !important;
+        gap: 8px !important;
+        padding: 10px 10px 10px !important;
+        border-radius: 22px !important;
         margin-bottom: 10px !important;
         box-sizing: border-box !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) [data-testid="stHorizontalBlock"] {{
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+        padding: 3px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        width: auto !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
     }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > div[data-testid="stColumn"],
     div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"] {{
@@ -945,11 +1004,10 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         border: none !important;
         box-shadow: none !important;
     }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button,
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button {{
-        padding: 5px 8px !important;
-        min-height: 54px !important;
-        height: 54px !important;
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button {{
+        padding: 0 !important;
+        min-height: 50px !important;
+        height: 50px !important;
         width: 100% !important;
     }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) div.stButton > button {{
@@ -1825,30 +1883,37 @@ with mode_col_set:
 
 if st.session_state.game_mode == "play":
     st.markdown('<div id="play-bar-anchor"></div>', unsafe_allow_html=True)
-    pc1, pc2, pd1, pd2, pd3, pn1 = st.columns(6, gap="small")
-    with pc1:
-        if st.button(" ", key="play_w_btn", help="שחק בלבן", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
-            if st.session_state.play_color != "w":
-                start_new_play_game("w")
+    p_grp_color, p_grp_diff, p_grp_new = st.columns([1.3, 1.9, 0.65], gap="small")
+    with p_grp_color:
+        st.markdown('<div class="play-group-label">צבע</div>', unsafe_allow_html=True)
+        pc1, pc2 = st.columns(2, gap="small")
+        with pc1:
+            if st.button(" ", key="play_w_btn", help="שחק בלבן", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
+                if st.session_state.play_color != "w":
+                    start_new_play_game("w")
+                    st.rerun()
+        with pc2:
+            if st.button(" ", key="play_b_btn", help="שחק בשחור", type="primary" if st.session_state.play_color == "b" else "secondary", use_container_width=True):
+                if st.session_state.play_color != "b":
+                    start_new_play_game("b")
+                    st.rerun()
+    with p_grp_diff:
+        st.markdown('<div class="play-group-label">קושי</div>', unsafe_allow_html=True)
+        pd1, pd2, pd3 = st.columns(3, gap="small")
+        with pd1:
+            if st.button("I", key="diff_easy_btn", help="קושי I · קל", type="primary" if st.session_state.play_difficulty == "קל" else "secondary", use_container_width=True):
+                st.session_state.play_difficulty = "קל"
                 st.rerun()
-    with pc2:
-        if st.button(" ", key="play_b_btn", help="שחק בשחור", type="primary" if st.session_state.play_color == "b" else "secondary", use_container_width=True):
-            if st.session_state.play_color != "b":
-                start_new_play_game("b")
+        with pd2:
+            if st.button("II", key="diff_med_btn", help="קושי II · בינוני", type="primary" if st.session_state.play_difficulty == "בינוני" else "secondary", use_container_width=True):
+                st.session_state.play_difficulty = "בינוני"
                 st.rerun()
-    with pd1:
-        if st.button("I", key="diff_easy_btn", help="קושי I · קל", type="primary" if st.session_state.play_difficulty == "קל" else "secondary", use_container_width=True):
-            st.session_state.play_difficulty = "קל"
-            st.rerun()
-    with pd2:
-        if st.button("II", key="diff_med_btn", help="קושי II · בינוני", type="primary" if st.session_state.play_difficulty == "בינוני" else "secondary", use_container_width=True):
-            st.session_state.play_difficulty = "בינוני"
-            st.rerun()
-    with pd3:
-        if st.button("III", key="diff_hard_btn", help="קושי III · חזק", type="primary" if st.session_state.play_difficulty == "חזק" else "secondary", use_container_width=True):
-            st.session_state.play_difficulty = "חזק"
-            st.rerun()
-    with pn1:
+        with pd3:
+            if st.button("III", key="diff_hard_btn", help="קושי III · חזק", type="primary" if st.session_state.play_difficulty == "חזק" else "secondary", use_container_width=True):
+                st.session_state.play_difficulty = "חזק"
+                st.rerun()
+    with p_grp_new:
+        st.markdown('<div class="play-group-label">חדש</div>', unsafe_allow_html=True)
         if st.button("", icon=":material/refresh:", key="new_play_game_btn", help="משחק חדש", use_container_width=True):
             start_new_play_game(st.session_state.play_color)
             st.rerun()
@@ -2475,8 +2540,90 @@ components.html("""
       }
     });
   }
+  function bindTabBarSwipe() {
+    const analysisBtnWrap = doc.querySelector('.st-key-gm_analysis_btn');
+    if (!analysisBtnWrap) return;
+    const bar = analysisBtnWrap.closest('[data-testid="stHorizontalBlock"]');
+    if (!bar || bar.dataset.swipeBound === '1') return;
+    bar.dataset.swipeBound = '1';
+
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+    let lastHoverBtn = null;
+
+    function clearHover() {
+      bar.querySelectorAll('button.tab-drag-hover').forEach(function(b) {
+        b.classList.remove('tab-drag-hover');
+      });
+      lastHoverBtn = null;
+    }
+
+    function getClientPoint(e) {
+      if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      if (e.changedTouches && e.changedTouches.length > 0) return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function onStart(e) {
+      const pt = getClientPoint(e);
+      startX = pt.x;
+      startY = pt.y;
+      dragging = false;
+      clearHover();
+    }
+
+    function onMove(e) {
+      const pt = getClientPoint(e);
+      const dx = pt.x - startX;
+      const dy = pt.y - startY;
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+        dragging = true;
+        if (e.cancelable) e.preventDefault();
+        const el = doc.elementFromPoint(pt.x, pt.y);
+        const targetBtn = el ? el.closest('button') : null;
+        if (targetBtn && bar.contains(targetBtn)) {
+          if (lastHoverBtn !== targetBtn) {
+            clearHover();
+            targetBtn.classList.add('tab-drag-hover');
+            lastHoverBtn = targetBtn;
+          }
+        }
+      }
+    }
+
+    function onEnd(e) {
+      if (!dragging) {
+        clearHover();
+        return;
+      }
+      const pt = getClientPoint(e);
+      const el = doc.elementFromPoint(pt.x, pt.y);
+      let targetBtn = el ? el.closest('button') : null;
+      if (!targetBtn || !bar.contains(targetBtn)) {
+        targetBtn = lastHoverBtn;
+      }
+      clearHover();
+      dragging = false;
+      if (targetBtn) {
+        setTimeout(function() { targetBtn.click(); }, 10);
+      }
+    }
+
+    bar.addEventListener('touchstart', onStart, { passive: true });
+    bar.addEventListener('touchmove', onMove, { passive: false });
+    bar.addEventListener('touchend', onEnd, { passive: true });
+    bar.addEventListener('pointerdown', function(e) { if (e.pointerType !== 'touch') onStart(e); });
+    bar.addEventListener('pointermove', function(e) { if (e.pointerType !== 'touch' && e.buttons === 1) onMove(e); });
+    bar.addEventListener('pointerup', function(e) { if (e.pointerType !== 'touch') onEnd(e); });
+  }
+
   attachAll();
-  const obs = new MutationObserver(attachAll);
+  bindTabBarSwipe();
+  const obs = new MutationObserver(function() {
+    attachAll();
+    bindTabBarSwipe();
+  });
   obs.observe(doc.body, { childList: true, subtree: true });
 
   if (!doc.dataset.rubinsteinArrowsBound) {
