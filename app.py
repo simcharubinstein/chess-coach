@@ -372,6 +372,22 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
     touch-action: none !important;
     user-select: none !important;
     -webkit-user-select: none !important;
+    overflow: hidden !important;
+}}
+
+.tab-sliding-pill {{
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 0;
+    border-radius: 999px;
+    background: rgba(11, 116, 148, 0.15);
+    border: 1px solid rgba(11, 116, 148, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 4px 12px -2px rgba(11, 116, 148, 0.20);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, width;
 }}
 
 div[data-baseweb="popover"],
@@ -409,6 +425,8 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="
 }}
 
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button {{
+    position: relative !important;
+    z-index: 1 !important;
     min-height: 50px !important;
     height: 50px !important;
     padding: 0 !important;
@@ -419,24 +437,28 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button {{
     align-items: center !important;
     justify-content: center !important;
     gap: 0 !important;
-    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    transition: color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }}
 
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button:active,
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.tab-drag-hover {{
-    transform: scale(0.93) !important;
-    background: rgba(11, 116, 148, 0.10) !important;
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button:active {{
+    transform: scale(0.92) !important;
 }}
 
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] button svg,
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] svg,
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stColumn"]:nth-child(3) svg {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stIconMaterial"] {{
     display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
 }}
 
 .st-key-gm_analysis_btn button::before,
 .st-key-gm_play_btn button::before,
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] button::before,
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stColumn"]:nth-child(3) button::before {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] button::before {{
     content: "";
     display: block;
     width: 24px;
@@ -453,42 +475,36 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="
 }}
 
 .st-key-gm_analysis_btn button::before {{
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='M7 15l4-4 4 3 5-6'/%3E%3Ccircle cx='20' cy='8' r='1.5' fill='black'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='M7 15l4-4 4 3 5-6'/%3E%3Ccircle cx='20' cy='8' r='1.5' fill='black'/%3E%3C/svg%3E");
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0zIDN2MThoMTgiLz48cGF0aCBkPSJNNyAxNWw0LTQgNCAzIDUtNiIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iOCIgcj0iMS41IiBmaWxsPSJibGFjayIvPjwvc3ZnPg==");
+    mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0zIDN2MThoMTgiLz48cGF0aCBkPSJNNyAxNWw0LTQgNCAzIDUtNiIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iOCIgcj0iMS41IiBmaWxsPSJibGFjayIvPjwvc3ZnPg==");
 }}
 
 .st-key-gm_play_btn button::before {{
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 20H5l1.5-3.5C7 14 9 12.5 11.5 11.5L9 10l-2.5 1.5L5 9.5 8.5 5l2-1.5 1.5 1.5c3 0 5.5 2.5 5.5 6.5 0 2-.5 3.5-1 5L19 20z'/%3E%3Ccircle cx='10.5' cy='7.5' r='0.8' fill='black'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 20H5l1.5-3.5C7 14 9 12.5 11.5 11.5L9 10l-2.5 1.5L5 9.5 8.5 5l2-1.5 1.5 1.5c3 0 5.5 2.5 5.5 6.5 0 2-.5 3.5-1 5L19 20z'/%3E%3Ccircle cx='10.5' cy='7.5' r='0.8' fill='black'/%3E%3C/svg%3E");
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE5IDIwSDVsMS41LTMuNUM3IDE0IDkgMTIuNSAxMS41IDExLjVMOSAxMGwtMi41IDEuNUw1IDkuNSA4LjUgNWwyLTEuNSAxLjUgMS41YzMgMCA1LjUgMi41IDUuNSA2LjUgMCAyLS41IDMuNS0xIDVMMTkgMjB6Ii8+PGNpcmNsZSBjeD0iMTAuNSIgY3k9IjcuNSIgcj0iMC44IiBmaWxsPSJibGFjayIvPjwvc3ZnPg==");
+    mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE5IDIwSDVsMS41LTMuNUM3IDE0IDkgMTIuNSAxMS41IDExLjVMOSAxMGwtMi41IDEuNUw1IDkuNSA4LjUgNWwyLTEuNSAxLjUgMS41YzMgMCA1LjUgMi41IDUuNSA2LjUgMCAyLS41IDMuNS0xIDVMMTkgMjB6Ii8+PGNpcmNsZSBjeD0iMTAuNSIgY3k9IjcuNSIgcj0iMC44IiBmaWxsPSJibGFjayIvPjwvc3ZnPg==");
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button::before {{
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E");
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E");
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] button::before {{
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMy4yIi8+PHBhdGggZD0iTTEyIDIuNXYyLjJNMTIgMTkuM3YyLjJNNC45IDQuOWwxLjYgMS42TTE3LjUgMTcuNWwxLjYgMS42TTIuNSAxMmgyLjJNMTkuMyAxMmgyLjJNNC45IDE5LjFsMS42LTEuNk0xNy41IDYuNWwxLjYtMS42Ii8+PC9zdmc+");
+    mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMy4yIi8+PHBhdGggZD0iTTEyIDIuNXYyLjJNMTIgMTkuM3YyLjJNNC45IDQuOWwxLjYgMS42TTE3LjUgMTcuNWwxLjYgMS42TTIuNSAxMmgyLjJNMTkuMyAxMmgyLjJNNC45IDE5LjFsMS42LTEuNk0xNy41IDYuNWwxLjYtMS42Ii8+PC9zdmc+");
 }}
 
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="primary"],
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-primary"] {{
-    background: rgba(11, 116, 148, 0.13) !important;
+    background: transparent !important;
     color: #0B7494 !important;
-    border: 1px solid rgba(11, 116, 148, 0.16) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 10px -3px rgba(11, 116, 148, 0.18) !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
 }}
 
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="primary"]::before,
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-primary"]::before {{
-    transform: translateY(-1px) scale(1.05);
-}}
-
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="primary"] p,
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-primary"] p {{
-    color: #0B7494 !important;
-    font-weight: 700 !important;
+    transform: scale(1.08);
 }}
 
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="secondary"],
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-secondary"],
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] button {{
     background: transparent !important;
     border: 1px solid transparent !important;
     box-shadow: none !important;
@@ -497,15 +513,45 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="
 
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="secondary"]:hover,
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-secondary"]:hover,
-div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button:hover {{
-    background: rgba(13, 34, 48, 0.05) !important;
-    border-color: transparent !important;
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] button:hover {{
+    background: transparent !important;
     color: var(--ink-primary) !important;
-    box-shadow: none !important;
 }}
 
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button p {{
     display: none !important;
+}}
+
+[data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
+.element-container:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"] {{
+    min-height: 40px !important;
+}}
+
+.play-card-wrap {{
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    border-radius: 24px;
+    padding: 12px 14px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-apple-sm);
+    max-width: 440px;
+}}
+
+.play-labels-row {{
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+    direction: rtl;
+}}
+
+.play-labels-row span {{
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    text-align: center;
 }}
 
 .play-group-label {{
@@ -519,32 +565,29 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button p {{
     direction: rtl;
 }}
 
-div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn),
+div[data-testid="stHorizontalBlock"]:has(.st-key-diff_easy_btn) {{
     background: rgba(255, 255, 255, 0.78) !important;
     backdrop-filter: blur(26px) saturate(185%) !important;
     -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
     border: 1px solid rgba(255, 255, 255, 0.96) !important;
-    border-radius: 24px !important;
-    padding: 10px 14px 12px !important;
-    margin-bottom: 12px !important;
+    border-radius: 22px !important;
+    padding: 6px !important;
+    margin-bottom: 10px !important;
     box-shadow: var(--shadow-apple-sm) !important;
-    width: fit-content !important;
-    min-width: 360px !important;
+    width: min(420px, 100%) !important;
+    min-width: 0 !important;
     max-width: 100% !important;
-    gap: 14px !important;
-    align-items: flex-end !important;
+    gap: 6px !important;
+    align-items: center !important;
 }}
 
-div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) [data-testid="stHorizontalBlock"] {{
-    background: rgba(242, 249, 253, 0.85) !important;
-    border: 1px solid rgba(11, 116, 148, 0.10) !important;
+div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) button,
+div[data-testid="stHorizontalBlock"]:has(.st-key-diff_easy_btn) button {{
+    min-height: 42px !important;
+    height: 42px !important;
     border-radius: 16px !important;
-    padding: 3px !important;
     margin: 0 !important;
-    box-shadow: none !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    gap: 4px !important;
 }}
 
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button,
@@ -960,34 +1003,27 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         margin: 0 !important;
         box-sizing: border-box !important;
     }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-diff_easy_btn) {{
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         justify-content: space-between !important;
-        align-items: flex-end !important;
+        align-items: center !important;
         width: 100% !important;
         min-width: 0 !important;
         max-width: 100% !important;
-        gap: 8px !important;
-        padding: 10px 10px 10px !important;
-        border-radius: 22px !important;
-        margin-bottom: 10px !important;
+        gap: 6px !important;
+        padding: 6px !important;
+        border-radius: 20px !important;
+        margin-bottom: 8px !important;
         box-sizing: border-box !important;
     }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) [data-testid="stHorizontalBlock"] {{
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        gap: 4px !important;
-        padding: 3px !important;
-        width: 100% !important;
-        min-width: 0 !important;
-    }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {{
-        flex: 1 1 0 !important;
-        min-width: 0 !important;
+    div[data-testid="stHorizontalBlock"]:has(.st-key-diff_easy_btn) > div[data-testid="stColumn"] {{
         width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: 1 1 0 !important;
         padding: 0 !important;
         background: transparent !important;
         border: none !important;
@@ -1883,39 +1919,36 @@ with mode_col_set:
 
 if st.session_state.game_mode == "play":
     st.markdown('<div id="play-bar-anchor"></div>', unsafe_allow_html=True)
-    p_grp_color, p_grp_diff, p_grp_new = st.columns([1.3, 1.9, 0.65], gap="small")
-    with p_grp_color:
-        st.markdown('<div class="play-group-label">צבע</div>', unsafe_allow_html=True)
-        pc1, pc2 = st.columns(2, gap="small")
-        with pc1:
-            if st.button(" ", key="play_w_btn", help="שחק בלבן", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
-                if st.session_state.play_color != "w":
-                    start_new_play_game("w")
-                    st.rerun()
-        with pc2:
-            if st.button(" ", key="play_b_btn", help="שחק בשחור", type="primary" if st.session_state.play_color == "b" else "secondary", use_container_width=True):
-                if st.session_state.play_color != "b":
-                    start_new_play_game("b")
-                    st.rerun()
-    with p_grp_diff:
-        st.markdown('<div class="play-group-label">קושי</div>', unsafe_allow_html=True)
-        pd1, pd2, pd3 = st.columns(3, gap="small")
-        with pd1:
-            if st.button("I", key="diff_easy_btn", help="קושי I · קל", type="primary" if st.session_state.play_difficulty == "קל" else "secondary", use_container_width=True):
-                st.session_state.play_difficulty = "קל"
+    st.markdown('<div class="play-labels-row" style="max-width:420px;"><span style="flex:2;">צבע</span><span style="flex:1;">חדש</span></div>', unsafe_allow_html=True)
+    pc1, pc2, pn1 = st.columns([1, 1, 1], gap="small")
+    with pc1:
+        if st.button(" ", key="play_w_btn", help="שחק בלבן", type="primary" if st.session_state.play_color == "w" else "secondary", use_container_width=True):
+            if st.session_state.play_color != "w":
+                start_new_play_game("w")
                 st.rerun()
-        with pd2:
-            if st.button("II", key="diff_med_btn", help="קושי II · בינוני", type="primary" if st.session_state.play_difficulty == "בינוני" else "secondary", use_container_width=True):
-                st.session_state.play_difficulty = "בינוני"
+    with pc2:
+        if st.button(" ", key="play_b_btn", help="שחק בשחור", type="primary" if st.session_state.play_color == "b" else "secondary", use_container_width=True):
+            if st.session_state.play_color != "b":
+                start_new_play_game("b")
                 st.rerun()
-        with pd3:
-            if st.button("III", key="diff_hard_btn", help="קושי III · חזק", type="primary" if st.session_state.play_difficulty == "חזק" else "secondary", use_container_width=True):
-                st.session_state.play_difficulty = "חזק"
-                st.rerun()
-    with p_grp_new:
-        st.markdown('<div class="play-group-label">חדש</div>', unsafe_allow_html=True)
+    with pn1:
         if st.button("", icon=":material/refresh:", key="new_play_game_btn", help="משחק חדש", use_container_width=True):
             start_new_play_game(st.session_state.play_color)
+            st.rerun()
+
+    st.markdown('<div class="play-group-label" style="max-width:420px;">קושי</div>', unsafe_allow_html=True)
+    pd1, pd2, pd3 = st.columns(3, gap="small")
+    with pd1:
+        if st.button("I", key="diff_easy_btn", help="קושי I · קל", type="primary" if st.session_state.play_difficulty == "קל" else "secondary", use_container_width=True):
+            st.session_state.play_difficulty = "קל"
+            st.rerun()
+    with pd2:
+        if st.button("II", key="diff_med_btn", help="קושי II · בינוני", type="primary" if st.session_state.play_difficulty == "בינוני" else "secondary", use_container_width=True):
+            st.session_state.play_difficulty = "בינוני"
+            st.rerun()
+    with pd3:
+        if st.button("III", key="diff_hard_btn", help="קושי III · חזק", type="primary" if st.session_state.play_difficulty == "חזק" else "secondary", use_container_width=True):
+            st.session_state.play_difficulty = "חזק"
             st.rerun()
 
 is_beginner = (st.session_state.skill_level == "מתחיל")
@@ -2544,20 +2577,46 @@ components.html("""
     const analysisBtnWrap = doc.querySelector('.st-key-gm_analysis_btn');
     if (!analysisBtnWrap) return;
     const bar = analysisBtnWrap.closest('[data-testid="stHorizontalBlock"]');
-    if (!bar || bar.dataset.swipeBound === '1') return;
+    if (!bar) return;
+
+    let pill = bar.querySelector('.tab-sliding-pill');
+    if (!pill) {
+      pill = doc.createElement('div');
+      pill.className = 'tab-sliding-pill';
+      bar.insertBefore(pill, bar.firstChild);
+    }
+
+    function getButtons() {
+      return Array.from(bar.querySelectorAll('button'));
+    }
+
+    function getActiveBtn() {
+      return bar.querySelector('button[kind="primary"], button[data-testid="stBaseButton-primary"]') || getButtons()[0];
+    }
+
+    function positionPillToBtn(btn, animate) {
+      if (!btn || !pill) return;
+      const barRect = bar.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      if (btnRect.width <= 0) return;
+      pill.style.transition = animate ? 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      pill.style.width = btnRect.width + 'px';
+      pill.style.transform = 'translateX(' + (btnRect.left - barRect.left) + 'px)';
+    }
+
+    positionPillToBtn(getActiveBtn(), false);
+    setTimeout(function() { positionPillToBtn(getActiveBtn(), true); }, 60);
+
+    if (bar.dataset.swipeBound === '1') return;
     bar.dataset.swipeBound = '1';
 
     let startX = 0;
     let startY = 0;
+    let startPillX = 0;
+    let pillWidth = 0;
+    let minX = 6;
+    let maxX = 200;
     let dragging = false;
-    let lastHoverBtn = null;
-
-    function clearHover() {
-      bar.querySelectorAll('button.tab-drag-hover').forEach(function(b) {
-        b.classList.remove('tab-drag-hover');
-      });
-      lastHoverBtn = null;
-    }
 
     function getClientPoint(e) {
       if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -2570,43 +2629,54 @@ components.html("""
       startX = pt.x;
       startY = pt.y;
       dragging = false;
-      clearHover();
+      const barRect = bar.getBoundingClientRect();
+      const activeBtn = getActiveBtn();
+      const btnRect = activeBtn ? activeBtn.getBoundingClientRect() : null;
+      startPillX = btnRect ? (btnRect.left - barRect.left) : 6;
+      pillWidth = btnRect ? btnRect.width : 90;
+      minX = 6;
+      maxX = Math.max(6, barRect.width - pillWidth - 6);
     }
 
     function onMove(e) {
       const pt = getClientPoint(e);
       const dx = pt.x - startX;
       const dy = pt.y - startY;
-      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
         dragging = true;
         if (e.cancelable) e.preventDefault();
-        const el = doc.elementFromPoint(pt.x, pt.y);
-        const targetBtn = el ? el.closest('button') : null;
-        if (targetBtn && bar.contains(targetBtn)) {
-          if (lastHoverBtn !== targetBtn) {
-            clearHover();
-            targetBtn.classList.add('tab-drag-hover');
-            lastHoverBtn = targetBtn;
-          }
-        }
+        const clampedX = Math.max(minX, Math.min(maxX, startPillX + dx));
+        pill.style.transition = 'none';
+        pill.style.transform = 'translateX(' + clampedX + 'px) scale(1.04)';
       }
     }
 
     function onEnd(e) {
-      if (!dragging) {
-        clearHover();
-        return;
-      }
-      const pt = getClientPoint(e);
-      const el = doc.elementFromPoint(pt.x, pt.y);
-      let targetBtn = el ? el.closest('button') : null;
-      if (!targetBtn || !bar.contains(targetBtn)) {
-        targetBtn = lastHoverBtn;
-      }
-      clearHover();
+      if (!dragging) return;
       dragging = false;
-      if (targetBtn) {
-        setTimeout(function() { targetBtn.click(); }, 10);
+      const pt = getClientPoint(e);
+      const dx = pt.x - startX;
+      const barRect = bar.getBoundingClientRect();
+      const finalPillX = Math.max(minX, Math.min(maxX, startPillX + dx));
+      const pillCenter = barRect.left + finalPillX + (pillWidth / 2);
+
+      let closestBtn = null;
+      let closestDist = Infinity;
+      getButtons().forEach(function(b) {
+        const r = b.getBoundingClientRect();
+        const c = r.left + r.width / 2;
+        const dist = Math.abs(c - pillCenter);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestBtn = b;
+        }
+      });
+
+      if (closestBtn) {
+        positionPillToBtn(closestBtn, true);
+        setTimeout(function() { closestBtn.click(); }, 90);
+      } else {
+        positionPillToBtn(getActiveBtn(), true);
       }
     }
 
