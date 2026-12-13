@@ -183,7 +183,7 @@ header[data-testid="stHeader"] {{
 
 .block-container {{
     padding-top: 1.1rem !important;
-    padding-bottom: 7.5rem !important;
+    padding-bottom: 8.5rem !important;
     padding-left: 1.75rem !important;
     padding-right: 1.75rem !important;
     max-width: 1360px !important;
@@ -350,15 +350,13 @@ header[data-testid="stHeader"] {{
     margin-bottom: -10px !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
-.element-container:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
     position: fixed !important;
-    bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px)) !important;
+    bottom: max(54px, calc(env(safe-area-inset-bottom) + 44px)) !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     z-index: 9999 !important;
-    background: rgba(255, 255, 255, 0.80) !important;
+    background: rgba(255, 255, 255, 0.82) !important;
     backdrop-filter: blur(32px) saturate(210%) !important;
     -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
     border: 1px solid rgba(255, 255, 255, 0.96) !important;
@@ -366,7 +364,7 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
     padding: 6px !important;
     margin: 0 !important;
     box-shadow: 0 18px 42px -10px rgba(13, 56, 78, 0.24), 0 4px 14px rgba(13, 56, 78, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.99) !important;
-    width: min(390px, calc(100vw - 28px)) !important;
+    width: min(380px, calc(100vw - 28px)) !important;
     min-width: 0 !important;
     max-width: calc(100vw - 28px) !important;
     gap: 6px !important;
@@ -395,8 +393,7 @@ div[data-baseweb="popover"],
     align-items: center !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stColumn"],
-.element-container:has(#mode-bar-anchor) + div [data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stColumn"],
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stColumn"],
 .element-container:has(#play-bar-anchor) + div [data-testid="stColumn"] {{
     background-color: transparent !important;
@@ -408,10 +405,7 @@ div[data-baseweb="popover"],
     box-shadow: none !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button,
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
-.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button {{
     min-height: 54px !important;
     height: 54px !important;
     padding: 5px 10px !important;
@@ -425,18 +419,17 @@ div[data-baseweb="popover"],
     transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button:active,
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button:active {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button:active {{
     transform: scale(0.93) !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button svg {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] svg {{
     display: none !important;
 }}
 
 .st-key-gm_analysis_btn button::before,
 .st-key-gm_play_btn button::before,
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button::before {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button::before {{
     content: "";
     display: block;
     width: 21px;
@@ -467,48 +460,44 @@ div[data-baseweb="popover"],
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'/%3E%3C/svg%3E");
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"],
-.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="primary"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-primary"] {{
     background: rgba(11, 116, 148, 0.13) !important;
     color: #0B7494 !important;
     border: 1px solid rgba(11, 116, 148, 0.16) !important;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 10px -3px rgba(11, 116, 148, 0.18) !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"]::before {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="primary"]::before,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-primary"]::before {{
     transform: translateY(-1px) scale(1.05);
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] p,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] p {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="primary"] p,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-primary"] p {{
     color: #0B7494 !important;
     font-weight: 700 !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
-.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
-.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="secondary"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-secondary"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button {{
     background: transparent !important;
     border: 1px solid transparent !important;
     box-shadow: none !important;
     color: var(--ink-secondary) !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button:hover,
-.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button:hover {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[kind="secondary"]:hover,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-secondary"]:hover,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button:hover {{
     background: rgba(13, 34, 48, 0.05) !important;
     border-color: transparent !important;
     color: var(--ink-primary) !important;
     box-shadow: none !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button p,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button p,
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button p,
-.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button p {{
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button p {{
     font-size: 0.72rem !important;
     font-weight: 600 !important;
     line-height: 1.05 !important;
@@ -852,7 +841,7 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
             linear-gradient(180deg, #F5FBFE 0%, #E9F4FA 100%) !important;
         background-attachment: scroll !important;
     }}
-    .block-container {{ padding: 0.6rem 0.75rem 7.5rem !important; }}
+    .block-container {{ padding: 0.6rem 0.75rem 8.5rem !important; }}
     .studio-hero {{ flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px; padding: 10px 14px !important; margin-bottom: 10px !important; border-radius: 20px !important; }}
     .studio-status-pills {{ gap: 5px; justify-content: flex-start; }}
     .studio-pill {{ font-size: 0.7rem; padding: 3px 9px; }}
@@ -910,11 +899,9 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         max-width: 100% !important;
         display: block !important;
     }}
-    [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
-    .element-container:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
     div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
         position: fixed !important;
-        bottom: max(22px, calc(env(safe-area-inset-bottom) + 14px)) !important;
+        bottom: max(54px, calc(env(safe-area-inset-bottom) + 44px)) !important;
         left: 50% !important;
         transform: translateX(-50%) !important;
         z-index: 9999 !important;
@@ -1994,10 +1981,11 @@ with col_board_side:
 
 with col_coach_side:
     if is_play_mode:
+        diff_display = {"קל": "I · קל", "בינוני": "II · בינוני", "חזק": "III · חזק"}.get(st.session_state.play_difficulty, st.session_state.play_difficulty)
         st.markdown(f"""
         <div class="panel-heading">
             <span>משחק מול התוכנה</span>
-            <span class="panel-meta">{{"קל": "I · קל", "בינוני": "II · בינוני", "חזק": "III · חזק"}}.get(st.session_state.play_difficulty, st.session_state.play_difficulty)</span>
+            <span class="panel-meta">{diff_display}</span>
         </div>
         <div class="pv-row" style="direction:rtl;">
             <span class="score-badge-top">{play_status_str}</span>
