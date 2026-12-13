@@ -1114,7 +1114,183 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         animation-duration: 0.01ms !important;
     }}
 }}
+
+/* === Definitive iOS Liquid Glass Bottom Tab Bar (highest priority) === */
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
+    position: fixed !important;
+    bottom: max(54px, calc(env(safe-area-inset-bottom) + 42px)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 9999 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: min(276px, calc(100vw - 56px)) !important;
+    min-width: 240px !important;
+    max-width: calc(100vw - 40px) !important;
+    height: 62px !important;
+    padding: 5px !important;
+    margin: 0 !important;
+    gap: 4px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(34px) saturate(210%) !important;
+    -webkit-backdrop-filter: blur(34px) saturate(210%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.94) !important;
+    box-shadow:
+        0 18px 40px -10px rgba(13, 56, 78, 0.22),
+        0 4px 12px rgba(13, 56, 78, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.98),
+        inset 0 -1px 1px rgba(13, 56, 78, 0.05) !important;
+    box-sizing: border-box !important;
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    overflow: hidden !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > [data-testid="stColumn"] {{
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stVerticalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stElementContainer"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) .stButton,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] {{
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button[kind="primary"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button[kind="secondary"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button {{
+    position: relative !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    max-height: 50px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #547183 !important;
+    cursor: pointer !important;
+    transition: color 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button > * {{
+    display: none !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button::before {{
+    content: "" !important;
+    display: block !important;
+    width: 24px !important;
+    height: 24px !important;
+    background-color: currentColor !important;
+    -webkit-mask-size: contain !important;
+    mask-size: contain !important;
+    -webkit-mask-repeat: no-repeat !important;
+    mask-repeat: no-repeat !important;
+    -webkit-mask-position: center !important;
+    mask-position: center !important;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) .st-key-gm_analysis_btn button::before {{
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjk1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDE5LjVoMTYiLz48cGF0aCBkPSJNNi41IDE1bDMuOC00LjIgMy40IDIuOCA0LjgtNi42Ii8+PGNpcmNsZSBjeD0iMTguNSIgY3k9IjciIHI9IjEuNCIgZmlsbD0iYmxhY2siIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPg==") !important;
+    mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjk1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik00IDE5LjVoMTYiLz48cGF0aCBkPSJNNi41IDE1bDMuOC00LjIgMy40IDIuOCA0LjgtNi42Ii8+PGNpcmNsZSBjeD0iMTguNSIgY3k9IjciIHI9IjEuNCIgZmlsbD0iYmxhY2siIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPg==") !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) .st-key-gm_play_btn button::before {{
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE4LjUgMjBoLTEzbDEuMy0zLjJjLjYtMi4yIDIuNC0zLjcgNC43LTQuNkw5LjIgMTAuNmwtMi40IDEuMy0xLjQtMiAzLjMtNC4yIDEuOC0xLjQgMS40IDEuM2MyLjkuMSA1LjMgMi41IDUuMyA2LjIgMCAxLjktLjQgMy40LS45IDQuOUwxOC41IDIweiIvPjxjaXJjbGUgY3g9IjEwLjQiIGN5PSI3LjYiIHI9IjAuOSIgZmlsbD0iYmxhY2siIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPg==") !important;
+    mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE4LjUgMjBoLTEzbDEuMy0zLjJjLjYtMi4yIDIuNC0zLjcgNC43LTQuNkw5LjIgMTAuNmwtMi40IDEuMy0xLjQtMiAzLjMtNC4yIDEuOC0xLjQgMS40IDEuM2MyLjkuMSA1LjMgMi41IDUuMyA2LjIgMCAxLjktLjQgMy40LS45IDQuOUwxOC41IDIweiIvPjxjaXJjbGUgY3g9IjEwLjQiIGN5PSI3LjYiIHI9IjAuOSIgZmlsbD0iYmxhY2siIHN0cm9rZT0ibm9uZSIvPjwvc3ZnPg==") !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] button::before {{
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMyIvPjxwYXRoIGQ9Ik0xOS40IDE1YTEuNjUgMS42NSAwIDAgMCAuMzMgMS44MmwuMDYuMDZhMiAyIDAgMSAxLTIuODMgMi44M2wtLjA2LS4wNmExLjY1IDEuNjUgMCAwIDAtMS44Mi0uMzMgMS42NSAxLjY1IDAgMCAwLTEgMS41MVYyMWEyIDIgMCAwIDEtNCAwdi0uMDlBMS42NSAxLjY1IDAgMCAwIDkgMTkuNGExLjY1IDEuNjUgMCAwIDAtMS44Mi4zM2wtLjA2LjA2YTIgMiAwIDEgMS0yLjgzLTIuODNsLjA2LS4wNmExLjY1IDEuNjUgMCAwIDAgLjMzLTEuODIgMS42NSAxLjY1IDAgMCAwLTEuNTEtMUgzYTIgMiAwIDAgMSAwLTRoLjA5QTEuNjUgMS42NSAwIDAgMCA0LjYgOWExLjY1IDEuNjUgMCAwIDAtLjMzLTEuODJsLS4wNi0uMDZhMiAyIDAgMSAxIDIuODMtMi44M2wuMDYuMDZhMS42NSAxLjY1IDAgMCAwIDEuODIuMzNIOWExLjY1IDEuNjUgMCAwIDAgMS0xLjUxVjNhMiAyIDAgMCAxIDQgMHYuMDlhMS42NSAxLjY1IDAgMCAwIDEgMS41MSAxLjY1IDEuNjUgMCAwIDAgMS44Mi0uMzNsLjA2LS4wNmEyIDIgMCAxIDEgMi44MyAyLjgzbC0uMDYuMDZhMS42NSAxLjY1IDAgMCAwLS4zMyAxLjgyVjljLjI2LjYuODUgMSAxLjUxIDFIMjFhMiAyIDAgMCAxIDAgNGgtLjA5YTEuNjUgMS42NSAwIDAgMC0xLjUxIDFaIi8+PC9zdmc+") !important;
+    mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMyIvPjxwYXRoIGQ9Ik0xOS40IDE1YTEuNjUgMS42NSAwIDAgMCAuMzMgMS44MmwuMDYuMDZhMiAyIDAgMSAxLTIuODMgMi44M2wtLjA2LS4wNmExLjY1IDEuNjUgMCAwIDAtMS44Mi0uMzMgMS42NSAxLjY1IDAgMCAwLTEgMS41MVYyMWEyIDIgMCAwIDEtNCAwdi0uMDlBMS42NSAxLjY1IDAgMCAwIDkgMTkuNGExLjY1IDEuNjUgMCAwIDAtMS44Mi4zM2wtLjA2LjA2YTIgMiAwIDEgMS0yLjgzLTIuODNsLjA2LS4wNmExLjY1IDEuNjUgMCAwIDAgLjMzLTEuODIgMS42NSAxLjY1IDAgMCAwLTEuNTEtMUgzYTIgMiAwIDAgMSAwLTRoLjA5QTEuNjUgMS42NSAwIDAgMCA0LjYgOWExLjY1IDEuNjUgMCAwIDAtLjMzLTEuODJsLS4wNi0uMDZhMiAyIDAgMSAxIDIuODMtMi44M2wuMDYuMDZhMS42NSAxLjY1IDAgMCAwIDEuODIuMzNIOWExLjY1IDEuNjUgMCAwIDAgMS0xLjUxVjNhMiAyIDAgMCAxIDQgMHYuMDlhMS42NSAxLjY1IDAgMCAwIDEgMS41MSAxLjY1IDEuNjUgMCAwIDAgMS44Mi0uMzNsLjA2LS4wNmEyIDIgMCAxIDEgMi44MyAyLjgzbC0uMDYuMDZhMS42NSAxLjY1IDAgMCAwLS4zMyAxLjgyVjljLjI2LjYuODUgMSAxLjUxIDFIMjFhMiAyIDAgMCAxIDAgNGgtLjA5YTEuNjUgMS42NSAwIDAgMC0xLjUxIDFaIi8+PC9zdmc+") !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button[kind="primary"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-primary"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.tab-drag-active {{
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #0B7494 !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button[kind="primary"]::before,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button[data-testid="stBaseButton-primary"]::before,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.tab-drag-active::before {{
+    transform: scale(1.1) !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button:hover {{
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #0D2230 !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) .tab-sliding-pill {{
+    position: absolute !important;
+    top: 5px !important;
+    bottom: 5px !important;
+    left: 0 !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, rgba(11, 116, 148, 0.16) 0%, rgba(11, 116, 148, 0.10) 100%) !important;
+    border: 1px solid rgba(11, 116, 148, 0.18) !important;
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        0 4px 14px -2px rgba(11, 116, 148, 0.18) !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+    transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), width 0.30s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease !important;
+    will-change: transform, width !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) .tab-sliding-pill.is-dragging {{
+    background: linear-gradient(180deg, rgba(11, 116, 148, 0.22) 0%, rgba(11, 116, 148, 0.14) 100%) !important;
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.92),
+        0 8px 20px -4px rgba(11, 116, 148, 0.28) !important;
+}}
 </style>
+
 """
 st.markdown(css_styles, unsafe_allow_html=True)
 
@@ -2601,13 +2777,41 @@ components.html("""
       const barRect = bar.getBoundingClientRect();
       const btnRect = btn.getBoundingClientRect();
       if (btnRect.width <= 0) return;
-      pill.style.transition = animate ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      pill.classList.remove('is-dragging');
+      pill.style.transition = animate ? 'transform 0.30s cubic-bezier(0.22, 1, 0.36, 1), width 0.30s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
       pill.style.width = btnRect.width + 'px';
       pill.style.transform = 'translateX(' + (btnRect.left - barRect.left) + 'px)';
     }
 
-    positionPillToBtn(getActiveBtn(), false);
-    setTimeout(function() { positionPillToBtn(getActiveBtn(), true); }, 50);
+    function setDragHighlight(hoveredBtn) {
+      getButtonsSorted().forEach(function(b) {
+        b.classList.toggle('tab-drag-active', b === hoveredBtn);
+      });
+    }
+
+    function findClosestButton(pillLeftX, pWidth) {
+      const barRect = bar.getBoundingClientRect();
+      const pillCenter = barRect.left + pillLeftX + (pWidth / 2);
+      const btns = getButtonsSorted();
+      let closest = btns[0] || null;
+      let bestDist = Infinity;
+      btns.forEach(function(b) {
+        const r = b.getBoundingClientRect();
+        const dist = Math.abs((r.left + r.width / 2) - pillCenter);
+        if (dist < bestDist) {
+          bestDist = dist;
+          closest = b;
+        }
+      });
+      return closest;
+    }
+
+    if (!bar.dataset.isDraggingNow) {
+      positionPillToBtn(getActiveBtn(), false);
+      setTimeout(function() {
+        if (!bar.dataset.isDraggingNow) positionPillToBtn(getActiveBtn(), true);
+      }, 60);
+    }
 
     if (bar.dataset.swipeBound === '1') return;
     bar.dataset.swipeBound = '1';
@@ -2617,8 +2821,8 @@ components.html("""
     let lastX = 0;
     let startPillX = 0;
     let pillWidth = 0;
-    let minX = 6;
-    let maxX = 200;
+    let minX = 5;
+    let maxX = 180;
     let dragging = false;
 
     function getClientPoint(e) {
@@ -2636,10 +2840,10 @@ components.html("""
       const barRect = bar.getBoundingClientRect();
       const activeBtn = getActiveBtn();
       const btnRect = activeBtn ? activeBtn.getBoundingClientRect() : null;
-      startPillX = btnRect ? (btnRect.left - barRect.left) : 6;
-      pillWidth = btnRect ? btnRect.width : 90;
-      minX = 6;
-      maxX = Math.max(6, barRect.width - pillWidth - 6);
+      startPillX = btnRect ? (btnRect.left - barRect.left) : 5;
+      pillWidth = btnRect ? btnRect.width : 84;
+      minX = 5;
+      maxX = Math.max(5, barRect.width - pillWidth - 5);
     }
 
     function onMove(e) {
@@ -2647,42 +2851,34 @@ components.html("""
       lastX = pt.x;
       const dx = pt.x - startX;
       const dy = pt.y - startY;
-      if (dragging || (Math.abs(dx) > 3 && Math.abs(dx) >= Math.abs(dy))) {
+      if (dragging || (Math.abs(dx) > 4 && Math.abs(dx) >= Math.abs(dy))) {
         dragging = true;
+        bar.dataset.isDraggingNow = '1';
         if (e.cancelable) e.preventDefault();
         const clampedX = Math.max(minX, Math.min(maxX, startPillX + dx));
+        pill.classList.add('is-dragging');
         pill.style.transition = 'none';
         pill.style.transform = 'translateX(' + clampedX + 'px) scale(1.06)';
+        const hovered = findClosestButton(clampedX, pillWidth);
+        setDragHighlight(hovered);
       }
     }
 
     function onEnd(e) {
       if (!dragging) return;
+      if (e.cancelable) e.preventDefault();
       dragging = false;
+      delete bar.dataset.isDraggingNow;
       const pt = getClientPoint(e);
       const dx = (pt.x || lastX) - startX;
-      const barRect = bar.getBoundingClientRect();
       const btns = getButtonsSorted();
       const activeBtn = getActiveBtn();
       const activeIdx = btns.indexOf(activeBtn);
 
       const finalPillX = Math.max(minX, Math.min(maxX, startPillX + dx));
-      const pillCenter = barRect.left + finalPillX + (pillWidth / 2);
+      let targetBtn = findClosestButton(finalPillX, pillWidth);
 
-      let targetBtn = activeBtn;
-      let closestDist = Infinity;
-      btns.forEach(function(b) {
-        const r = b.getBoundingClientRect();
-        const c = r.left + r.width / 2;
-        const dist = Math.abs(c - pillCenter);
-        if (dist < closestDist) {
-          closestDist = dist;
-          targetBtn = b;
-        }
-      });
-
-      // Effortless directional snap: if user swiped >= 20px and nearest is still current tab, advance in swipe direction
-      if (targetBtn === activeBtn && Math.abs(dx) >= 20 && activeIdx !== -1) {
+      if (targetBtn === activeBtn && Math.abs(dx) >= 18 && activeIdx !== -1) {
         if (dx > 0 && activeIdx < btns.length - 1) {
           targetBtn = btns[activeIdx + 1];
         } else if (dx < 0 && activeIdx > 0) {
@@ -2690,6 +2886,7 @@ components.html("""
         }
       }
 
+      setDragHighlight(null);
       if (targetBtn) {
         positionPillToBtn(targetBtn, true);
         if (targetBtn !== activeBtn) {
@@ -2702,9 +2899,11 @@ components.html("""
 
     bar.addEventListener('touchstart', onStart, { passive: true });
     bar.addEventListener('touchmove', onMove, { passive: false });
-    bar.addEventListener('touchend', onEnd, { passive: true });
+    bar.addEventListener('touchend', onEnd, { passive: false });
     bar.addEventListener('touchcancel', function() {
       dragging = false;
+      delete bar.dataset.isDraggingNow;
+      setDragHighlight(null);
       positionPillToBtn(getActiveBtn(), true);
     }, { passive: true });
     bar.addEventListener('pointerdown', function(e) { if (e.pointerType !== 'touch') onStart(e); });
