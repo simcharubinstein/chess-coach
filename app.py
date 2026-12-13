@@ -914,6 +914,8 @@ if "chesscom_games" not in st.session_state:
     st.session_state.chesscom_games = []
 if "chesscom_error" not in st.session_state:
     st.session_state.chesscom_error = ""
+if "chesscom_username" not in st.session_state:
+    st.session_state.chesscom_username = ""
 if "loaded_game_fens" not in st.session_state:
     st.session_state.loaded_game_fens = []
 if "loaded_game_ply" not in st.session_state:
@@ -1071,6 +1073,75 @@ def build_positions_from_pgn(raw_text):
         except Exception:
             pass
     return []
+
+def fetch_chesscom_games(username, limit=15):
+    clean_user = re.sub(r"[^a-zA-Z0-9_-]", "", (username or "").strip().lower())
+    if not clean_user:
+        return [], "נא להזין שם משתמש תקין ב-Chess.com."
+    headers = {"User-Agent": "RubinsteinChessCoach/1.0 (https://github.com/simcharubinstein/chess-coach)"}
+    archives_url = f"https://api.chess.com/pub/player/{clean_user}/games/archives"
+    try:
+        res = requests.get(archives_url, headers=headers, timeout=10)
+        if res.status_code == 404:
+            return [], f"שם המשתמש '{clean_user}' לא נמצא ב-Chess.com."
+        if res.status_code != 200:
+            return [], f"שגיאה בגישה ל-Chess.com (קוד {res.status_code}). נסה שוב בעוד רגע."
+        archives = res.json().get("archives", [])
+    except Exception:
+        return [], "לא ניתן להתחבר ל-Chess.com כרגע. בדוק חיבור לאינטרנט ונסה שוב."
+
+    if not archives:
+        return [], f"לא נמצאו משחקים זמינים עבור '{clean_user}'."
+
+    collected = []
+    for month_url in reversed(archives[-2:]):
+        try:
+            m_res = requests.get(month_url, headers=headers, timeout=12)
+            if m_res.status_code != 200:
+                continue
+            games_list = m_res.json().get("games", [])
+            for g in reversed(games_list):
+                pgn_str = (g.get("pgn") or "").strip()
+                if not pgn_str:
+                    continue
+                w_info = g.get("white") or {}
+                b_info = g.get("black") or {}
+                w_name = w_info.get("username", "?")
+                b_name = b_info.get("username", "?")
+                w_rating = w_info.get("rating", "")
+                b_rating = b_info.get("rating", "")
+                w_res = w_info.get("result", "")
+                b_res = b_info.get("result", "")
+                user_is_white = w_name.lower() == clean_user
+                if user_is_white:
+                    res_he = "ניצחון" if w_res == "win" else ("הפסד" if b_res == "win" else "תיקו")
+                else:
+                    res_he = "ניצחון" if b_res == "win" else ("הפסד" if w_res == "win" else "תיקו")
+                time_cls_map = {"rapid": "Rapid", "blitz": "Blitz", "bullet": "Bullet", "daily": "Daily"}
+                t_cls = time_cls_map.get((g.get("time_class") or "").lower(), g.get("time_class", ""))
+                end_ts = g.get("end_time", 0)
+                date_lbl = datetime.datetime.fromtimestamp(end_ts).strftime("%d.%m %H:%M") if end_ts else ""
+                w_disp = f"{w_name} ({w_rating})" if w_rating else w_name
+                b_disp = f"{b_name} ({b_rating})" if b_rating else b_name
+                label = f"{res_he} · {w_disp} vs {b_disp} · {t_cls} · {date_lbl}".strip(" ·")
+                collected.append({
+                    "label": label,
+                    "pgn": pgn_str,
+                    "user_color": "w" if user_is_white else "b",
+                    "url": g.get("url", ""),
+                    "end_time": end_ts
+                })
+                if len(collected) >= limit:
+                    break
+        except Exception:
+            continue
+        if len(collected) >= limit:
+            break
+
+    collected.sort(key=lambda x: x.get("end_time", 0), reverse=True)
+    if not collected:
+        return [], f"לא נמצאו משחקים עם PGN בחודשים האחרונים עבור '{clean_user}'."
+    return collected[:limit], ""
 
 def is_transient_503_or_overload(err_str):
     low = err_str.lower()
@@ -1929,6 +2000,51 @@ with col_coach_side:
                     st.session_state.current_pgn = parsed_pgn or ""
                     st.session_state.full_pgn = parsed_pgn or ""
                     positions = build_positions_from_pgn(raw_pgn_bytes) if parsed_pgn else []
+                    st.session_state.loaded_game_fens = positions
+                    st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
+                    st.session_state.mistake_move_uci = ""
+                    if parsed_pgn:
+                        auto_save_pgn_game(parsed_pgn, parsed_fen, max(0, len(positions) - 1))
+                    st.session_state.board_sync_nonce += 1
+                    st.session_state.fen_box_nonce += 1
+                    st.rerun()
+
+    with st.expander("♟️ ייבוא משחקים מ-Chess.com", expanded=False):
+        cc_user_val = st.text_input(
+            "שם משתמש ב-Chess.com:",
+            value=st.session_state.chesscom_username,
+            key="chesscom_username_input",
+            placeholder="למשל: Hikaru או שם המשתמש שלך"
+        )
+        if st.button("טען משחקים מ-Chess.com", key="fetch_chesscom_btn", type="primary", use_container_width=True):
+            st.session_state.chesscom_username = cc_user_val.strip()
+            with st.spinner("מייבא משחקים אחרונים מ-Chess.com..."):
+                games_found, cc_err = fetch_chesscom_games(st.session_state.chesscom_username, limit=15)
+            st.session_state.chesscom_games = games_found
+            st.session_state.chesscom_error = cc_err
+            st.rerun()
+
+        if st.session_state.chesscom_error:
+            st.error(st.session_state.chesscom_error)
+
+        if st.session_state.chesscom_games:
+            sel_cc = st.selectbox(
+                "בחר משחק לניתוח:",
+                options=range(len(st.session_state.chesscom_games)),
+                format_func=lambda i: st.session_state.chesscom_games[i]["label"],
+                key="chesscom_game_select"
+            )
+            if st.button("טען משחק נבחר ללוח", key="load_chesscom_game_btn", use_container_width=True):
+                chosen_cc = st.session_state.chesscom_games[sel_cc]
+                parsed_fen, parsed_pgn, err_msg = parse_position_input(chosen_cc["pgn"])
+                if err_msg:
+                    st.session_state.fen_error_msg = err_msg
+                elif parsed_fen:
+                    st.session_state.fen_error_msg = ""
+                    st.session_state.current_fen = parsed_fen
+                    st.session_state.current_pgn = parsed_pgn or ""
+                    st.session_state.full_pgn = parsed_pgn or chosen_cc["pgn"]
+                    positions = build_positions_from_pgn(chosen_cc["pgn"])
                     st.session_state.loaded_game_fens = positions
                     st.session_state.loaded_game_ply = len(positions) - 1 if positions else 0
                     st.session_state.mistake_move_uci = ""
