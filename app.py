@@ -485,7 +485,7 @@ div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="
 }}
 
 div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] button::before {{
-    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMy4yIi8+PHBhdGggZD0iTTEyIDIuNXYyLjJNMTIgMTkuM3YyLjJNNC45IDQuOWwxLjYgMS42TTE3LjUgMTcuNWwxLjYgMS42TTIuNSAxMmgyLjJNMTkuMyAxMmgyLjJNNC45IDE5LjFsMS42LTEuNk0xNy41IDYuNWwxLjYtMS42Ii8+PC9zdmc+");
+    -webkit-mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDE1YTMgMyAwIDEgMCAwLTYgMyAzIDAgMCAwIDAgNloiLz48cGF0aCBkPSJNMTkuNCAxNWExLjY1IDEuNjUgMCAwIDAgLjMzIDEuODJsLjA2LjA2YTIgMiAwIDEgMS0yLjgzIDIuODNsLS4wNi0uMDZhMS42NSAxLjY1IDAgMCAwLTEuODItLjMzIDEuNjUgMS42NSAwIDAgMC0xIDEuNTFWMjFhMiAyIDAgMCAxLTQgMHYtLjA5QTEuNjUgMS42NSAwIDAgMCA5IDE5LjRhMS42NSAxLjY1IDAgMCAwLTEuODIuMzNsLS4wNi4wNmEyIDIgMCAxIDEtMi44My0yLjgzbC4wNi0uMDZhMS42NSAxLjY1IDAgMCAwIC4zMy0xLjgyIDEuNjUgMS42NSAwIDAgMC0xLjUxLTFIM2EyIDIgMCAwIDEgMC00aC4wOUExLjY1IDEuNjUgMCAwIDAgNC42IDlhMS42NSAxLjY1IDAgMCAwLS4zMy0xLjgybC0uMDYtLjA2YTIgMiAwIDEgMSAyLjgzLTIuODNsLjA2LjA2YTEuNjUgMS42NSAwIDAgMCAxLjgyLjMzSDlhMS42NSAxLjY1IDAgMCAwIDEtMS41MVYzYTIgMiAwIDAgMSA0IDB2LjA5YTEuNjUgMS42NSAwIDAgMCAxIDEuNTEgMS42NSAxLjY1IDAgMCAwIDEuODItLjMzbC4wNi0uMDZhMiAyIDAgMSAxIDIuODMgMi44M2wtLjA2LjA2YTEuNjUgMS42NSAwIDAgMC0uMzMgMS44MlY5Yy4yNi42Ljg1IDEgMS41MSAxSDIxYTIgMiAwIDAgMSAwIDRoLS4wOWExLjY1IDEuNjUgMCAwIDAtMS41MSAxWiIvPjwvc3ZnPg==");
     mask-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJibGFjayIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMy4yIi8+PHBhdGggZD0iTTEyIDIuNXYyLjJNMTIgMTkuM3YyLjJNNC45IDQuOWwxLjYgMS42TTE3LjUgMTcuNWwxLjYgMS42TTIuNSAxMmgyLjJNMTkuMyAxMmgyLjJNNC45IDE5LjFsMS42LTEuNk0xNy41IDYuNWwxLjYtMS42Ii8+PC9zdmc+");
 }}
 
@@ -2586,12 +2586,14 @@ components.html("""
       bar.insertBefore(pill, bar.firstChild);
     }
 
-    function getButtons() {
-      return Array.from(bar.querySelectorAll('button'));
+    function getButtonsSorted() {
+      return Array.from(bar.querySelectorAll('button')).sort(function(a, b) {
+        return a.getBoundingClientRect().left - b.getBoundingClientRect().left;
+      });
     }
 
     function getActiveBtn() {
-      return bar.querySelector('button[kind="primary"], button[data-testid="stBaseButton-primary"]') || getButtons()[0];
+      return bar.querySelector('button[kind="primary"], button[data-testid="stBaseButton-primary"]') || getButtonsSorted()[0];
     }
 
     function positionPillToBtn(btn, animate) {
@@ -2599,19 +2601,20 @@ components.html("""
       const barRect = bar.getBoundingClientRect();
       const btnRect = btn.getBoundingClientRect();
       if (btnRect.width <= 0) return;
-      pill.style.transition = animate ? 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      pill.style.transition = animate ? 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
       pill.style.width = btnRect.width + 'px';
       pill.style.transform = 'translateX(' + (btnRect.left - barRect.left) + 'px)';
     }
 
     positionPillToBtn(getActiveBtn(), false);
-    setTimeout(function() { positionPillToBtn(getActiveBtn(), true); }, 60);
+    setTimeout(function() { positionPillToBtn(getActiveBtn(), true); }, 50);
 
     if (bar.dataset.swipeBound === '1') return;
     bar.dataset.swipeBound = '1';
 
     let startX = 0;
     let startY = 0;
+    let lastX = 0;
     let startPillX = 0;
     let pillWidth = 0;
     let minX = 6;
@@ -2627,6 +2630,7 @@ components.html("""
     function onStart(e) {
       const pt = getClientPoint(e);
       startX = pt.x;
+      lastX = pt.x;
       startY = pt.y;
       dragging = false;
       const barRect = bar.getBoundingClientRect();
@@ -2640,14 +2644,15 @@ components.html("""
 
     function onMove(e) {
       const pt = getClientPoint(e);
+      lastX = pt.x;
       const dx = pt.x - startX;
       const dy = pt.y - startY;
-      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+      if (dragging || (Math.abs(dx) > 3 && Math.abs(dx) >= Math.abs(dy))) {
         dragging = true;
         if (e.cancelable) e.preventDefault();
         const clampedX = Math.max(minX, Math.min(maxX, startPillX + dx));
         pill.style.transition = 'none';
-        pill.style.transform = 'translateX(' + clampedX + 'px) scale(1.04)';
+        pill.style.transform = 'translateX(' + clampedX + 'px) scale(1.06)';
       }
     }
 
@@ -2655,34 +2660,53 @@ components.html("""
       if (!dragging) return;
       dragging = false;
       const pt = getClientPoint(e);
-      const dx = pt.x - startX;
+      const dx = (pt.x || lastX) - startX;
       const barRect = bar.getBoundingClientRect();
+      const btns = getButtonsSorted();
+      const activeBtn = getActiveBtn();
+      const activeIdx = btns.indexOf(activeBtn);
+
       const finalPillX = Math.max(minX, Math.min(maxX, startPillX + dx));
       const pillCenter = barRect.left + finalPillX + (pillWidth / 2);
 
-      let closestBtn = null;
+      let targetBtn = activeBtn;
       let closestDist = Infinity;
-      getButtons().forEach(function(b) {
+      btns.forEach(function(b) {
         const r = b.getBoundingClientRect();
         const c = r.left + r.width / 2;
         const dist = Math.abs(c - pillCenter);
         if (dist < closestDist) {
           closestDist = dist;
-          closestBtn = b;
+          targetBtn = b;
         }
       });
 
-      if (closestBtn) {
-        positionPillToBtn(closestBtn, true);
-        setTimeout(function() { closestBtn.click(); }, 90);
+      // Effortless directional snap: if user swiped >= 20px and nearest is still current tab, advance in swipe direction
+      if (targetBtn === activeBtn && Math.abs(dx) >= 20 && activeIdx !== -1) {
+        if (dx > 0 && activeIdx < btns.length - 1) {
+          targetBtn = btns[activeIdx + 1];
+        } else if (dx < 0 && activeIdx > 0) {
+          targetBtn = btns[activeIdx - 1];
+        }
+      }
+
+      if (targetBtn) {
+        positionPillToBtn(targetBtn, true);
+        if (targetBtn !== activeBtn) {
+          targetBtn.click();
+        }
       } else {
-        positionPillToBtn(getActiveBtn(), true);
+        positionPillToBtn(activeBtn, true);
       }
     }
 
     bar.addEventListener('touchstart', onStart, { passive: true });
     bar.addEventListener('touchmove', onMove, { passive: false });
     bar.addEventListener('touchend', onEnd, { passive: true });
+    bar.addEventListener('touchcancel', function() {
+      dragging = false;
+      positionPillToBtn(getActiveBtn(), true);
+    }, { passive: true });
     bar.addEventListener('pointerdown', function(e) { if (e.pointerType !== 'touch') onStart(e); });
     bar.addEventListener('pointermove', function(e) { if (e.pointerType !== 'touch' && e.buttons === 1) onMove(e); });
     bar.addEventListener('pointerup', function(e) { if (e.pointerType !== 'touch') onEnd(e); });
