@@ -183,7 +183,7 @@ header[data-testid="stHeader"] {{
 
 .block-container {{
     padding-top: 1.1rem !important;
-    padding-bottom: 2rem !important;
+    padding-bottom: 6.5rem !important;
     padding-left: 1.75rem !important;
     padding-right: 1.75rem !important;
     max-width: 1360px !important;
@@ -352,6 +352,32 @@ header[data-testid="stHeader"] {{
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
 .element-container:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
+    position: fixed !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    z-index: 9999 !important;
+    background: rgba(255, 255, 255, 0.86) !important;
+    backdrop-filter: blur(28px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.96) !important;
+    border-radius: 999px !important;
+    padding: 5px !important;
+    margin: 0 !important;
+    box-shadow: 0 14px 36px -8px rgba(13, 56, 78, 0.24), 0 4px 12px rgba(13, 56, 78, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+    width: min(410px, calc(100vw - 24px)) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 24px) !important;
+    gap: 5px !important;
+    align-items: center !important;
+}}
+
+div[data-baseweb="popover"],
+[data-testid="stPopoverBody"] {{
+    z-index: 10050 !important;
+}}
+
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
 .element-container:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"] {{
     background: rgba(255, 255, 255, 0.74) !important;
@@ -723,7 +749,7 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
             linear-gradient(180deg, #F5FBFE 0%, #E9F4FA 100%) !important;
         background-attachment: scroll !important;
     }}
-    .block-container {{ padding: 0.6rem 0.75rem 2.2rem !important; }}
+    .block-container {{ padding: 0.6rem 0.75rem 6.5rem !important; }}
     .studio-hero {{ flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px; padding: 10px 14px !important; margin-bottom: 10px !important; border-radius: 20px !important; }}
     .studio-status-pills {{ gap: 5px; justify-content: flex-start; }}
     .studio-pill {{ font-size: 0.7rem; padding: 3px 9px; }}
@@ -783,9 +809,27 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     }}
     [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
     .element-container:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
+        position: fixed !important;
+        bottom: max(12px, env(safe-area-inset-bottom)) !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        z-index: 9999 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        width: calc(100vw - 24px) !important;
+        min-width: 0 !important;
+        max-width: 410px !important;
+        gap: 4px !important;
+        padding: 5px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }}
     [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
     .element-container:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn),
     div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
         display: flex !important;
         flex-direction: row !important;
