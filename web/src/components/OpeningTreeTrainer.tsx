@@ -1,5 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Target, ChevronRight, ChevronLeft, Sparkles, CheckCircle2, AlertTriangle, GitBranch, RotateCcw } from 'lucide-react';
+import {
+  BookOpen,
+  Target,
+  ChevronRight,
+  ChevronLeft,
+  ChevronDown,
+  Sparkles,
+  CheckCircle2,
+  AlertTriangle,
+  GitBranch,
+  RotateCcw,
+  Search,
+  Network,
+  ListTree,
+  X,
+} from 'lucide-react';
 import type { OpeningCourse, OpeningNode } from '../types';
 
 interface Props {
@@ -19,6 +34,24 @@ interface Props {
   onGenerateCourse: (openingName: string, side: 'w' | 'b') => void;
 }
 
+const POPULAR_SEARCH_IDEAS: Array<{ label: string; query: string; side: 'w' | 'b' }> = [
+  { label: 'גמביט אבנס', query: 'Evans Gambit (גמביט אבנס)', side: 'w' },
+  { label: 'סיציליאנית דרקון', query: 'Sicilian Dragon (סיציליאנית דרקון)', side: 'b' },
+  { label: 'גמביט המלך', query: "King's Gambit (גמביט המלך)", side: 'w' },
+  { label: 'נימצו-הודית', query: 'Nimzo-Indian Defense (נימצו-הודית)', side: 'b' },
+  { label: 'קטלאנית', query: 'Catalan Opening (פתיחה קטלאנית)', side: 'w' },
+  { label: 'הגנה סלאבית', query: 'Slav Defense (הגנה סלאבית)', side: 'b' },
+  { label: 'אלחין', query: "Alekhine's Defense (הגנת אלחין)", side: 'b' },
+  { label: 'פטרוב', query: 'Petrov Defense (הגנת פטרוב)', side: 'b' },
+];
+
+const TAG_COLORS: Record<string, { bg: string; fg: string }> = {
+  עיקרי: { bg: 'var(--accent-tint)', fg: 'var(--accent-primary)' },
+  וריאנט: { bg: 'rgba(180, 131, 62, 0.14)', fg: 'var(--accent-gold)' },
+  מלכודת: { bg: 'rgba(239, 68, 68, 0.14)', fg: '#EF4444' },
+  פתיחה: { bg: 'var(--bg-subtle)', fg: 'var(--ink-secondary)' },
+};
+
 function findNodePath(root: OpeningNode, targetId: string, trail: OpeningNode[] = []): OpeningNode[] | null {
   const nextTrail = [...trail, root];
   if (root.id === targetId) return nextTrail;
@@ -34,12 +67,77 @@ function collectLeafLinesCount(node: OpeningNode): number {
   return node.children.reduce((acc, ch) => acc + collectLeafLinesCount(ch), 0);
 }
 
-const TAG_COLORS: Record<string, { bg: string; fg: string }> = {
-  עיקרי: { bg: 'var(--accent-tint)', fg: 'var(--accent-primary)' },
-  וריאנט: { bg: 'rgba(180, 131, 62, 0.14)', fg: 'var(--accent-gold)' },
-  מלכודת: { bg: 'rgba(239, 68, 68, 0.14)', fg: '#EF4444' },
-  פתיחה: { bg: 'var(--bg-subtle)', fg: 'var(--ink-secondary)' },
-};
+/** Collect a linear chain of single-child moves until a fork (>1 children) or leaf (0 children). */
+function extractLinearRun(
+  firstChild: OpeningNode,
+  parentTrail: OpeningNode[]
+): { steps: Array<{ node: OpeningNode; trail: OpeningNode[] }>; forkNode: OpeningNode | null; forkTrail: OpeningNode[] } {
+  const steps: Array<{ node: OpeningNode; trail: OpeningNode[] }> = [];
+  let curr: OpeningNode | null = firstChild;
+  let trail = parentTrail;
+
+  while (curr) {
+    const nextTrail = [...trail, curr];
+    steps.push({ node: curr, trail: nextTrail });
+    if (curr.children.length === 1) {
+      curr = curr.children[0];
+      trail = nextTrail;
+    } else if (curr.children.length > 1) {
+      return { steps, forkNode: curr, forkTrail: nextTrail };
+    } else {
+      return { steps, forkNode: null, forkTrail: nextTrail };
+    }
+  }
+  return { steps, forkNode: null, forkTrail: parentTrail };
+}
+
+interface GraphNode {
+  node: OpeningNode;
+  trail: OpeningNode[];
+  col: number;
+  row: number;
+  parentId: string | null;
+}
+
+/** Lay out the opening tree cleanly left-to-right (col = depth, row = leaf lane) for visual SVG tree view. */
+function buildGraphLayout(root: OpeningNode): {
+  nodes: GraphNode[];
+  edges: Array<{ from: GraphNode; to: GraphNode }>;
+  maxCol: number;
+  maxRow: number;
+} {
+  const nodes: GraphNode[] = [];
+  const byId = new Map<string, GraphNode>();
+  let nextRow = 0;
+
+  const visit = (n: OpeningNode, trail: OpeningNode[], col: number, parentId: string | null): number => {
+    const nextTrail = [...trail, n];
+    if (!n.children || n.children.length === 0) {
+      const r = nextRow++;
+      const g: GraphNode = { node: n, trail: nextTrail, col, row: r, parentId };
+      nodes.push(g);
+      byId.set(n.id, g);
+      return r;
+    }
+    const childRows = n.children.map((ch) => visit(ch, nextTrail, col + 1, n.id));
+    const midRow = (childRows[0] + childRows[childRows.length - 1]) / 2;
+    const g: GraphNode = { node: n, trail: nextTrail, col, row: midRow, parentId };
+    nodes.push(g);
+    byId.set(n.id, g);
+    return midRow;
+  };
+
+  visit(root, [], 0, null);
+  const edges: Array<{ from: GraphNode; to: GraphNode }> = [];
+  for (const g of nodes) {
+    if (g.parentId && byId.has(g.parentId)) {
+      edges.push({ from: byId.get(g.parentId)!, to: g });
+    }
+  }
+  const maxCol = nodes.reduce((m, g) => Math.max(m, g.col), 0);
+  const maxRow = Math.max(0, nextRow - 1);
+  return { nodes, edges, maxCol, maxRow };
+}
 
 export const OpeningTreeTrainer: React.FC<Props> = ({
   courses,
@@ -57,27 +155,43 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
   onRestartDrill,
   onGenerateCourse,
 }) => {
-  const [showGenBox, setShowGenBox] = useState(false);
-  const [customOpening, setCustomOpening] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [customSide, setCustomSide] = useState<'w' | 'b'>('w');
-  const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
+  const [treeView, setTreeView] = useState<'compact' | 'visual'>('compact');
+  const [collapsedBranches, setCollapsedBranches] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    setCollapsedIds({});
+    setCollapsedBranches({});
   }, [selectedCourse?.id]);
+
+  const filteredCourses = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return courses;
+    return courses.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.subtitle.toLowerCase().includes(q) ||
+        c.id.toLowerCase().includes(q)
+    );
+  }, [courses, searchQuery]);
 
   const activePath = useMemo(() => {
     if (!selectedCourse) return [];
     return findNodePath(selectedCourse.root, selectedNodeId) || [selectedCourse.root];
   }, [selectedCourse, selectedNodeId]);
 
+  const activePathIds = useMemo(() => new Set(activePath.map((n) => n.id)), [activePath]);
   const activeNode = activePath[activePath.length - 1] || selectedCourse?.root || null;
   const totalLines = useMemo(() => (selectedCourse ? collectLeafLinesCount(selectedCourse.root) : 0), [selectedCourse]);
 
+  const graphLayout = useMemo(() => {
+    if (!selectedCourse || treeView !== 'visual') return null;
+    return buildGraphLayout(selectedCourse.root);
+  }, [selectedCourse, treeView]);
+
   const handleStepBack = () => {
     if (!selectedCourse || activePath.length <= 1) return;
-    const parent = activePath[activePath.length - 2];
-    onSelectNode(parent, activePath.slice(0, -1));
+    onSelectNode(activePath[activePath.length - 2], activePath.slice(0, -1));
   };
 
   const handleStepForward = (childIdx = 0) => {
@@ -86,122 +200,221 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
     onSelectNode(target, [...activePath, target]);
   };
 
-  const renderTreeNodes = (node: OpeningNode, trail: OpeningNode[], depth: number): React.ReactNode => {
-    const isBranchSplit = node.children.length > 1;
-    const isCollapsed = Boolean(collapsedIds[node.id]);
+  /** Recursive renderer that groups linear sequences into wrapped move-pill chains and indents ONLY true variation forks. */
+  const renderCompressedSubtree = (parentNode: OpeningNode, parentTrail: OpeningNode[], branchDepth = 0): React.ReactNode => {
+    if (!parentNode.children.length) return null;
+
+    // Single continuation directly under a root/fork is unlikely, handle uniformly:
+    if (parentNode.children.length === 1 && branchDepth === 0 && parentNode.id === 'root') {
+      const { steps, forkNode, forkTrail } = extractLinearRun(parentNode.children[0], parentTrail);
+      return (
+        <div className="space-y-2.5">
+          <div
+            className="p-2.5 rounded-2xl border flex flex-wrap items-center gap-1.5"
+            style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+          >
+            {steps.map(({ node, trail }) => {
+              const active = node.id === selectedNodeId;
+              const onPath = activePathIds.has(node.id);
+              const mastered = masteredLines.includes(node.id);
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onClick={() => onSelectNode(node, trail)}
+                  title={node.title}
+                  className="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer inline-flex items-center gap-1 border"
+                  style={
+                    active
+                      ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff', borderColor: 'transparent' }
+                      : onPath
+                      ? { background: 'var(--accent-tint)', color: 'var(--accent-primary)', borderColor: 'rgba(13,107,87,0.35)' }
+                      : { background: 'var(--bg-surface-solid)', color: 'var(--ink-primary)', borderColor: 'var(--border-hairline)' }
+                  }
+                >
+                  <span dir="ltr" className="font-mono-num">{node.move_label}</span>
+                  {mastered && <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+          {forkNode && renderBranchChoices(forkNode, forkTrail, branchDepth)}
+        </div>
+      );
+    }
+
+    return renderBranchChoices(parentNode, parentTrail, branchDepth);
+  };
+
+  const renderBranchChoices = (forkNode: OpeningNode, forkTrail: OpeningNode[], branchDepth: number): React.ReactNode => {
+    if (!forkNode.children.length) return null;
 
     return (
-      <div key={node.id} className="space-y-1">
-        {node.id !== 'root' && (
-          <div className="flex items-start gap-1.5" style={{ paddingRight: `${Math.min(depth - 1, 6) * 14}px` }}>
-            {depth > 1 && (
-              <span className="mt-2.5 w-3 h-px shrink-0 opacity-35" style={{ background: 'var(--ink-secondary)' }} />
-            )}
-            <button
-              type="button"
-              onClick={() => onSelectNode(node, trail)}
-              className="flex-1 text-right px-3 py-2 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2"
-              style={
-                node.id === selectedNodeId
-                  ? {
-                      background: 'var(--accent-primary)',
-                      color: isDark ? '#071310' : '#FFFFFF',
-                      borderColor: 'transparent',
-                      boxShadow: 'var(--shadow-sm)',
-                    }
-                  : {
-                      background: 'var(--bg-subtle)',
-                      color: 'var(--ink-primary)',
-                      borderColor: 'var(--border-hairline)',
-                    }
+      <div
+        className="space-y-2"
+        style={
+          branchDepth > 0
+            ? {
+                paddingRight: branchDepth <= 2 ? '12px' : '6px',
+                borderRight: `2px solid ${branchDepth === 1 ? 'var(--accent-primary)' : 'var(--accent-gold)'}`,
               }
+            : undefined
+        }
+      >
+        {forkNode.children.map((branchStart, idx) => {
+          const { steps, forkNode: deeperFork, forkTrail: deeperTrail } = extractLinearRun(branchStart, forkTrail);
+          const isCollapsed = Boolean(collapsedBranches[branchStart.id]);
+          const tagMeta = TAG_COLORS[branchStart.tag] || TAG_COLORS.עיקרי;
+          const isAnyActiveInRun = steps.some((s) => s.node.id === selectedNodeId);
+
+          return (
+            <div
+              key={branchStart.id}
+              className="rounded-2xl border p-2.5 space-y-2 transition"
+              style={{
+                background: isAnyActiveInRun ? 'var(--accent-tint)' : 'var(--bg-subtle)',
+                borderColor: isAnyActiveInRun ? 'var(--accent-primary)' : 'var(--border-hairline)',
+              }}
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <span dir="ltr" className="font-mono-num text-xs font-bold shrink-0">
-                  {node.move_label}
-                </span>
-                <span className="text-xs font-semibold truncate">{node.title}</span>
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                {node.id !== selectedNodeId && (
+              {/* Branch Card Header */}
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => onSelectNode(branchStart, [...forkTrail, branchStart])}
+                  className="flex items-center gap-2 min-w-0 text-right cursor-pointer"
+                >
+                  <span
+                    className="w-5 h-5 rounded-full text-[10px] font-extrabold flex items-center justify-center shrink-0"
+                    style={{ background: tagMeta.bg, color: tagMeta.fg }}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span dir="ltr" className="font-mono-num text-xs font-extrabold shrink-0" style={{ color: 'var(--accent-primary)' }}>
+                    {branchStart.move_label}
+                  </span>
+                  <span className="text-xs font-bold truncate">{branchStart.title}</span>
+                </button>
+
+                <div className="flex items-center gap-1.5 shrink-0">
                   <span
                     className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                    style={{
-                      background: (TAG_COLORS[node.tag] || TAG_COLORS.עיקרי).bg,
-                      color: (TAG_COLORS[node.tag] || TAG_COLORS.עיקרי).fg,
-                    }}
+                    style={{ background: tagMeta.bg, color: tagMeta.fg }}
                   >
-                    {node.tag}
+                    {branchStart.tag}
                   </span>
-                )}
-                {masteredLines.includes(node.id) && (
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
-                )}
-                {isBranchSplit && (
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setCollapsedIds((prev) => ({ ...prev, [node.id]: !prev[node.id] }));
-                    }}
-                    title="הרחב / כווץ הסתעפויות"
-                    className="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/15"
-                  >
-                    <GitBranch className="w-3 h-3" />
-                    {node.children.length}
-                  </span>
-                )}
+                  {(steps.length > 1 || deeperFork) && (
+                    <button
+                      type="button"
+                      onClick={() => setCollapsedBranches((p) => ({ ...p, [branchStart.id]: !p[branchStart.id] }))}
+                      className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+                      title={isCollapsed ? 'הצג המשך' : 'כווץ ענף'}
+                    >
+                      <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isCollapsed ? '-rotate-90' : ''}`} />
+                    </button>
+                  )}
+                </div>
               </div>
-            </button>
-          </div>
-        )}
 
-        {!isCollapsed &&
-          node.children.map((ch) => renderTreeNodes(ch, [...trail, ch], depth + 1))}
+              {/* Wrapped Move Pills Chain for this Branch */}
+              {!isCollapsed && (
+                <>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {steps.map(({ node, trail }) => {
+                      const active = node.id === selectedNodeId;
+                      const onPath = activePathIds.has(node.id);
+                      const mastered = masteredLines.includes(node.id);
+                      return (
+                        <button
+                          key={node.id}
+                          type="button"
+                          onClick={() => onSelectNode(node, trail)}
+                          title={node.title}
+                          className="px-2 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer inline-flex items-center gap-1 border"
+                          style={
+                            active
+                              ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff', borderColor: 'transparent' }
+                              : onPath
+                              ? { background: 'var(--bg-surface-solid)', color: 'var(--accent-primary)', borderColor: 'var(--accent-primary)' }
+                              : { background: 'var(--bg-surface-solid)', color: 'var(--ink-primary)', borderColor: 'var(--border-hairline)' }
+                          }
+                        >
+                          <span dir="ltr" className="font-mono-num">{node.move_label}</span>
+                          {mastered && <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {deeperFork && renderBranchChoices(deeperFork, deeperTrail, branchDepth + 1)}
+                </>
+              )}
+            </div>
+          );
+        })}
       </div>
     );
   };
 
+  const trimmedQuery = searchQuery.trim();
+  const hasExactCourseMatch = courses.some(
+    (c) => c.name.toLowerCase() === trimmedQuery.toLowerCase()
+  );
+
   return (
-    <div dir="rtl" className="space-y-3.5">
-      {/* Header + AI Course Generator Trigger */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
-        <div>
+    <div dir="rtl" className="space-y-3.5 min-w-0">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+        <div className="min-w-0">
           <h3 className="font-bold text-[15px]">קורס פתיחות אינטראקטיבי · עץ וריאנטים</h3>
           <p className="text-[11px]" style={{ color: 'var(--ink-secondary)' }}>
-            למד כל פתיחה מהמסע הראשון עם עץ וריאנטים מלא ותרגול אקטיבי בסגנון Chessable
+            חפש כל פתיחה בעולם, למד בעץ מסודר או גרפי, ותרגל מהלוח בסגנון Chessable
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowGenBox((s) => !s)}
-          className="h-8 px-3 rounded-full text-xs font-bold flex items-center gap-1.5 border cursor-pointer"
-          style={{ background: 'var(--accent-tint)', color: 'var(--accent-primary)', borderColor: 'var(--border-hairline)' }}
+        <span
+          className="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0"
+          style={{ background: 'var(--accent-tint)', color: 'var(--accent-primary)' }}
         >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>צור פתיחה עם AI</span>
-        </button>
+          {courses.length} קורסים זמינים
+        </span>
       </div>
 
-      {/* AI Custom Opening Generator */}
-      {showGenBox && (
-        <div className="p-3.5 rounded-2xl border space-y-2.5" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
-          <div className="text-xs font-bold">צור עץ לימוד מלא לכל פתיחה שתרצה:</div>
-          <div className="flex flex-col sm:flex-row gap-2">
+      {/* Unified Search & Instant AI Opening Creator */}
+      <div className="p-3 rounded-2xl border space-y-2.5" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none" />
             <input
               type="text"
-              value={customOpening}
-              onChange={(e) => setCustomOpening(e.target.value)}
-              placeholder="למשל: הגנה צרפתית, פתיחה סקוטית, הודית של המלך..."
-              className="flex-1 h-9 px-3 rounded-xl border text-xs outline-none"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && trimmedQuery && filteredCourses.length === 0 && !isGenerating) {
+                  onGenerateCourse(trimmedQuery, customSide);
+                }
+              }}
+              placeholder="חפש פתיחה או וריאנט ללמידה (למשל: צרפתית, גמביט אבנס, דרקון)..."
+              className="w-full h-9 pr-9 pl-8 rounded-xl border text-xs outline-none"
               style={{ background: 'var(--bg-surface-solid)', borderColor: 'var(--border-hairline)' }}
             />
-            <div className="flex gap-1.5">
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {/* Side toggle + Generate button when typing custom/new query */}
+          {trimmedQuery && !hasExactCourseMatch && (
+            <div className="flex items-center gap-1.5 shrink-0">
               {(['w', 'b'] as const).map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => setCustomSide(s)}
-                  className="h-9 px-3 rounded-full text-xs font-bold border cursor-pointer"
+                  className="h-9 px-2.5 rounded-xl text-[11px] font-bold border cursor-pointer"
                   style={
                     customSide === s
                       ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff', borderColor: 'transparent' }
@@ -213,37 +426,67 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
               ))}
               <button
                 type="button"
-                disabled={isGenerating || !customOpening.trim()}
-                onClick={() => onGenerateCourse(customOpening.trim(), customSide)}
-                className="h-9 px-4 rounded-full text-xs font-bold border-0 cursor-pointer disabled:opacity-45"
+                disabled={isGenerating}
+                onClick={() => onGenerateCourse(trimmedQuery, customSide)}
+                className="h-9 px-3 rounded-xl text-xs font-bold border-0 cursor-pointer disabled:opacity-45 inline-flex items-center gap-1.5"
                 style={{ background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }}
               >
-                {isGenerating ? 'בונה עץ...' : 'בנה קורס'}
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{isGenerating ? 'בונה עץ...' : 'למד עם AI'}</span>
               </button>
             </div>
-          </div>
-          {genError && <p className="text-xs text-red-500 font-semibold">{genError}</p>}
+          )}
         </div>
-      )}
 
-      {/* Courses Strip */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        {courses.map((c) => {
+        {/* Popular Search Suggestions when query empty or no built-in match */}
+        {(!trimmedQuery || filteredCourses.length === 0) && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[10px] font-semibold" style={{ color: 'var(--ink-secondary)' }}>
+              {filteredCourses.length === 0 ? 'לא נמצא ברשימה המובנית — לחץ לבנייה מהירה עם AI:' : 'הצעות מהירות (AI):'}
+            </span>
+            {POPULAR_SEARCH_IDEAS.filter(
+              (idea) => !trimmedQuery || idea.label.includes(trimmedQuery) || idea.query.toLowerCase().includes(trimmedQuery.toLowerCase())
+            )
+              .slice(0, 5)
+              .map((idea) => (
+                <button
+                  key={idea.label}
+                  type="button"
+                  disabled={isGenerating}
+                  onClick={() => {
+                    setSearchQuery(idea.label);
+                    setCustomSide(idea.side);
+                    onGenerateCourse(idea.query, idea.side);
+                  }}
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer hover:opacity-85 disabled:opacity-40"
+                  style={{ background: 'var(--bg-surface-solid)', borderColor: 'var(--border-hairline)', color: 'var(--accent-primary)' }}
+                >
+                  + {idea.label}
+                </button>
+              ))}
+          </div>
+        )}
+        {genError && <p className="text-xs text-red-500 font-semibold">{genError}</p>}
+      </div>
+
+      {/* Filtered Courses Grid (wrapping cleanly, zero clipping!) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {filteredCourses.map((c) => {
           const active = c.id === selectedCourse?.id;
           return (
             <button
               key={c.id}
               type="button"
               onClick={() => onSelectCourse(c)}
-              className="shrink-0 px-3.5 py-2 rounded-2xl border text-right transition cursor-pointer"
+              className="px-3 py-2 rounded-2xl border text-right transition cursor-pointer min-w-0"
               style={
                 active
-                  ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#FFFFFF', borderColor: 'transparent' }
+                  ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#FFFFFF', borderColor: 'transparent', boxShadow: 'var(--shadow-sm)' }
                   : { background: 'var(--bg-subtle)', color: 'var(--ink-primary)', borderColor: 'var(--border-hairline)' }
               }
             >
-              <div className="text-xs font-bold whitespace-nowrap">{c.name}</div>
-              <div className="text-[10px] opacity-80 whitespace-nowrap">
+              <div className="text-xs font-bold truncate">{c.name}</div>
+              <div className="text-[10px] opacity-80 truncate">
                 {c.side === 'w' ? 'רפרטואר לבן' : 'רפרטואר שחור'} · {c.total_nodes} צמתים
               </div>
             </button>
@@ -253,13 +496,13 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
 
       {selectedCourse && activeNode && (
         <>
-          {/* Study / Drill Mode Segmented Switch */}
+          {/* Mode Switches: Study vs Drill + Compact vs Visual Tree */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex p-1 rounded-full border gap-1" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
               <button
                 type="button"
                 onClick={() => onChangeMode('study')}
-                className="h-8 px-3.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+                className="h-8 px-3 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
                 style={
                   mode === 'study'
                     ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }
@@ -267,12 +510,12 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
                 }
               >
                 <BookOpen className="w-3.5 h-3.5" />
-                <span>מצב לימוד (עץ)</span>
+                <span>מצב לימוד</span>
               </button>
               <button
                 type="button"
                 onClick={() => onChangeMode('drill')}
-                className="h-8 px-3.5 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
+                className="h-8 px-3 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer transition"
                 style={
                   mode === 'drill'
                     ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }
@@ -284,15 +527,42 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
               </button>
             </div>
 
-            <div className="text-[11px] font-semibold" style={{ color: 'var(--ink-secondary)' }}>
-              {totalLines} וריאנטים מלאים · {selectedCourse.level}
-            </div>
+            {mode === 'study' && (
+              <div className="inline-flex p-1 rounded-full border gap-1" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
+                <button
+                  type="button"
+                  onClick={() => setTreeView('compact')}
+                  className="h-7 px-2.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer transition"
+                  style={
+                    treeView === 'compact'
+                      ? { background: 'var(--bg-surface-solid)', color: 'var(--accent-primary)', boxShadow: 'var(--shadow-sm)' }
+                      : { color: 'var(--ink-secondary)' }
+                  }
+                >
+                  <ListTree className="w-3 h-3" />
+                  <span>עץ מסודר</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTreeView('visual')}
+                  className="h-7 px-2.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer transition"
+                  style={
+                    treeView === 'visual'
+                      ? { background: 'var(--bg-surface-solid)', color: 'var(--accent-primary)', boxShadow: 'var(--shadow-sm)' }
+                      : { color: 'var(--ink-secondary)' }
+                  }
+                >
+                  <Network className="w-3 h-3" />
+                  <span>מפת עץ גרפית</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Drill Feedback Banner */}
           {mode === 'drill' && (
             <div
-              className="p-3.5 rounded-2xl border flex items-center justify-between gap-3"
+              className="p-3 rounded-2xl border flex items-center justify-between gap-3"
               style={{
                 background: drillFeedback
                   ? drillFeedback.ok
@@ -326,15 +596,15 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
           )}
 
           {/* Active Move Coaching Explanation Card */}
-          <div className="p-4 rounded-2xl border space-y-2" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
+          <div className="p-3.5 rounded-2xl border space-y-2" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 {activeNode.move_label !== 'עמדת פתיחה' && (
-                  <span dir="ltr" className="font-mono-num text-xs font-extrabold px-2.5 py-0.5 rounded-full" style={{ background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }}>
+                  <span dir="ltr" className="font-mono-num text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0" style={{ background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }}>
                     {activeNode.move_label}
                   </span>
                 )}
-                <h4 className="font-editorial text-lg font-bold">{activeNode.title}</h4>
+                <h4 className="font-editorial text-base sm:text-lg font-bold truncate">{activeNode.title}</h4>
               </div>
               <span
                 className="text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0"
@@ -351,50 +621,177 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
               {activeNode.explanation}
             </p>
 
-            {/* Breadcrumb & Quick Step Buttons in Study Mode */}
+            {/* Breadcrumb Path + Next Move Branch Pills */}
             {mode === 'study' && (
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
-                <div className="flex items-center gap-1.5">
+              <div className="pt-2 space-y-2 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+                {/* Breadcrumb trail */}
+                {activePath.length > 1 && (
+                  <div dir="ltr" className="flex flex-wrap items-center gap-1 text-[11px]">
+                    {activePath.map((pNode, pIdx) => (
+                      <React.Fragment key={pNode.id}>
+                        {pIdx > 0 && <span className="opacity-35">›</span>}
+                        <button
+                          type="button"
+                          onClick={() => onSelectNode(pNode, activePath.slice(0, pIdx + 1))}
+                          className="px-1.5 py-0.5 rounded-md font-mono-num font-semibold cursor-pointer hover:underline"
+                          style={
+                            pNode.id === activeNode.id
+                              ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }
+                              : { color: 'var(--ink-secondary)' }
+                          }
+                        >
+                          {pIdx === 0 ? 'Start' : pNode.move_label}
+                        </button>
+                      </React.Fragment>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     disabled={activePath.length <= 1}
                     onClick={handleStepBack}
-                    className="h-8 px-3 rounded-full text-xs font-semibold flex items-center gap-1 border disabled:opacity-35 cursor-pointer"
+                    className="h-8 px-3 rounded-full text-xs font-bold border flex items-center gap-1 cursor-pointer disabled:opacity-35"
                     style={{ background: 'var(--bg-surface-solid)', borderColor: 'var(--border-hairline)' }}
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                     <span>חזור</span>
                   </button>
-                  {activeNode.children.map((ch, idx) => (
-                    <button
-                      key={ch.id}
-                      type="button"
-                      onClick={() => handleStepForward(idx)}
-                      className="h-8 px-3 rounded-full text-xs font-bold flex items-center gap-1 cursor-pointer border-0"
-                      style={{
-                        background: idx === 0 ? 'var(--accent-primary)' : 'var(--bg-surface-solid)',
-                        color: idx === 0 ? (isDark ? '#071310' : '#fff') : 'var(--ink-primary)',
-                      }}
-                    >
-                      <span dir="ltr" className="font-mono-num">{ch.move_label}</span>
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                  ))}
+
+                  {activeNode.children.length > 0 ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {activeNode.children.map((ch, idx) => (
+                        <button
+                          key={ch.id}
+                          type="button"
+                          onClick={() => handleStepForward(idx)}
+                          className="h-8 px-3 rounded-full text-xs font-bold flex items-center gap-1 cursor-pointer"
+                          style={
+                            idx === 0
+                              ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }
+                              : { background: 'var(--bg-surface-solid)', border: '1px solid var(--border-hairline)' }
+                          }
+                        >
+                          {activeNode.children.length > 1 && <GitBranch className="w-3 h-3 opacity-80" />}
+                          <span dir="ltr" className="font-mono-num">{ch.move_label}</span>
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-[11px] font-bold" style={{ color: 'var(--accent-primary)' }}>
+                      סוף הוריאנט ✓
+                    </span>
+                  )}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Interactive Hierarchical Variation Tree */}
+          {/* Study Mode Body: Compact Tree OR Interactive Visual Graph Map */}
           {mode === 'study' && (
-            <div className="space-y-1.5">
-              <div className="text-xs font-bold px-1" style={{ color: 'var(--ink-secondary)' }}>
-                עץ הוריאנטים המלא (לחץ על כל מסע לקפיצה מיידית על הלוח):
+            treeView === 'compact' ? (
+              <div className="space-y-2 max-h-[380px] overflow-y-auto pl-1">
+                <div className="flex items-center justify-between text-[11px] font-bold px-1" style={{ color: 'var(--ink-secondary)' }}>
+                  <span>עץ הוריאנטים ({totalLines} קווים · לחץ על כל מסע לקפיצה ללוח):</span>
+                  <span>{selectedCourse.level}</span>
+                </div>
+                {renderCompressedSubtree(selectedCourse.root, [selectedCourse.root], 0)}
               </div>
-              <div className="max-h-[340px] overflow-y-auto pr-1 space-y-1">
-                {renderTreeNodes(selectedCourse.root, [selectedCourse.root], 0)}
+            ) : graphLayout ? (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] font-bold px-1" style={{ color: 'var(--ink-secondary)' }}>
+                  <span>מפת עץ גרפית (גלול לצדדים ולמטה · לחץ על כל צומת):</span>
+                  <span>{selectedCourse.total_nodes} צמתים</span>
+                </div>
+                <div
+                  dir="ltr"
+                  className="relative rounded-2xl border overflow-auto max-h-[360px] p-4"
+                  style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+                >
+                  {(() => {
+                    const colW = 136;
+                    const rowH = 54;
+                    const nodeW = 108;
+                    const nodeH = 38;
+                    const padX = 16;
+                    const padY = 16;
+                    const canvasW = padX * 2 + (graphLayout.maxCol + 1) * colW;
+                    const canvasH = padY * 2 + (graphLayout.maxRow + 1) * rowH;
+
+                    const getX = (c: number) => padX + c * colW;
+                    const getY = (r: number) => padY + r * rowH;
+
+                    return (
+                      <div className="relative" style={{ width: `${canvasW}px`, height: `${canvasH}px` }}>
+                        <svg
+                          width={canvasW}
+                          height={canvasH}
+                          className="absolute inset-0 pointer-events-none"
+                        >
+                          {graphLayout.edges.map(({ from, to }) => {
+                            const x1 = getX(from.col) + nodeW;
+                            const y1 = getY(from.row) + nodeH / 2;
+                            const x2 = getX(to.col);
+                            const y2 = getY(to.row) + nodeH / 2;
+                            const mx = (x1 + x2) / 2;
+                            const highlighted = activePathIds.has(from.node.id) && activePathIds.has(to.node.id);
+                            return (
+                              <path
+                                key={`${from.node.id}_${to.node.id}`}
+                                d={`M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`}
+                                fill="none"
+                                stroke={highlighted ? 'var(--accent-primary)' : isDark ? 'rgba(255,255,255,0.2)' : 'rgba(15,23,42,0.18)'}
+                                strokeWidth={highlighted ? 2.5 : 1.5}
+                              />
+                            );
+                          })}
+                        </svg>
+
+                        {graphLayout.nodes.map((gn) => {
+                          const active = gn.node.id === selectedNodeId;
+                          const onPath = activePathIds.has(gn.node.id);
+                          const isTrap = gn.node.tag === 'מלכודת';
+                          return (
+                            <button
+                              key={gn.node.id}
+                              type="button"
+                              onClick={() => onSelectNode(gn.node, gn.trail)}
+                              title={`${gn.node.move_label} — ${gn.node.title}`}
+                              style={{
+                                left: `${getX(gn.col)}px`,
+                                top: `${getY(gn.row)}px`,
+                                width: `${nodeW}px`,
+                                height: `${nodeH}px`,
+                                ...(active
+                                  ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff', borderColor: 'transparent', boxShadow: 'var(--shadow-sm)' }
+                                  : onPath
+                                  ? { background: 'var(--accent-tint)', color: 'var(--accent-primary)', borderColor: 'var(--accent-primary)' }
+                                  : { background: 'var(--bg-surface-solid)', color: 'var(--ink-primary)', borderColor: isTrap ? '#EF4444' : 'var(--border-hairline)' }),
+                              }}
+                              className="absolute px-2 py-1 rounded-xl border text-left transition cursor-pointer flex flex-col justify-center"
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="font-mono-num text-[11px] font-extrabold truncate">
+                                  {gn.node.id === 'root' ? 'Start' : gn.node.move_label}
+                                </span>
+                                {masteredLines.includes(gn.node.id) && (
+                                  <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
+                                )}
+                              </div>
+                              <div dir="rtl" className="text-[9px] opacity-80 truncate">
+                                {gn.node.title}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
+                </div>
               </div>
-            </div>
+            ) : null
           )}
         </>
       )}

@@ -589,9 +589,9 @@ def generate_coach_reply(
             return False, "לא הוגדר מפתח Gemini. הדבק מפתח בהגדרות או עבור למנוע החינמי."
         client = genai.Client(api_key=gemini_api_key)
         models_to_try = (
-            ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
+            ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
             if is_followup
-            else ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3.5-flash-lite"]
+            else ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite"]
         )
         for m_name in models_to_try:
             for attempt in range(1, 4):
@@ -637,9 +637,9 @@ def stream_coach_reply(
             return
         client = genai.Client(api_key=gemini_api_key)
         models_to_try = (
-            ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
+            ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
             if is_followup
-            else ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3.5-flash-lite"]
+            else ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite"]
         )
         for m_name in models_to_try:
             for attempt in range(1, 3):

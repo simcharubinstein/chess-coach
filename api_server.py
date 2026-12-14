@@ -100,8 +100,15 @@ def _resolve_user(authorization: Optional[str]):
     return None, tok
 
 
+def _is_paid_user(user: Optional[dict]) -> bool:
+    if not user:
+        return False
+    tier = str(user.get("plan_tier") or "").strip().lower()
+    return tier in {"pro", "club"} or user.get("plan_tier") in PAID_PLANS
+
+
 def _can_use_system_gemini(user: Optional[dict]) -> bool:
-    if user and user.get("plan_tier") in PAID_PLANS:
+    if _is_paid_user(user):
         return True
     return get_secret("ALLOW_FREE_SYSTEM_GEMINI").lower() == "true"
 
@@ -209,6 +216,7 @@ def health():
         "ok": True,
         "backend": store.backend_name,
         "stockfish": bool(find_stockfish_binary()),
+        "system_gemini": bool(get_secret("GEMINI_API_KEY")),
         "free_daily_limit": FREE_DAILY_LIMIT,
     }
 
@@ -297,7 +305,7 @@ def api_play_move(req: PlayMoveRequest):
 
 def _prepare_coach_context(req: CoachAskRequest, user: Optional[dict], tok: str):
     personal_key = clean_api_key(req.user_gemini_api_key)
-    is_paid = bool(user and user.get("plan_tier") in PAID_PLANS)
+    is_paid = _is_paid_user(user)
     today_str = datetime.date.today().isoformat()
 
     if not (is_paid or personal_key):
@@ -363,6 +371,7 @@ def _prepare_coach_context(req: CoachAskRequest, user: Optional[dict], tok: str)
     )
     system_gemini_key = get_secret("GEMINI_API_KEY") if _can_use_system_gemini(user) else ""
     effective_gemini_key = personal_key or system_gemini_key
+    effective_ai_mode = "gemini" if (req.ai_engine_mode == "gemini" or (is_paid and effective_gemini_key) or personal_key) else "free"
 
     return {
         "paywall": False,
@@ -370,6 +379,7 @@ def _prepare_coach_context(req: CoachAskRequest, user: Optional[dict], tok: str)
         "system_prompt": system_prompt,
         "user_payload": user_payload,
         "effective_gemini_key": effective_gemini_key,
+        "effective_ai_mode": effective_ai_mode,
         "is_followup": is_followup,
         "discovered_mistakes": discovered_mistakes,
         "mistake_move_uci": mistake_move_uci,
@@ -390,7 +400,7 @@ def api_coach_ask(req: CoachAskRequest, authorization: Optional[str] = Header(de
     ok, reply = generate_coach_reply(
         ctx["system_prompt"],
         ctx["user_payload"],
-        ai_engine_mode=req.ai_engine_mode,
+        ai_engine_mode=ctx["effective_ai_mode"],
         gemini_api_key=ctx["effective_gemini_key"],
         is_followup=ctx["is_followup"],
     )
@@ -435,7 +445,7 @@ def api_coach_stream(req: CoachAskRequest, authorization: Optional[str] = Header
         for ev_type, payload in stream_coach_reply(
             ctx["system_prompt"],
             ctx["user_payload"],
-            ai_engine_mode=req.ai_engine_mode,
+            ai_engine_mode=ctx["effective_ai_mode"],
             gemini_api_key=ctx["effective_gemini_key"],
             is_followup=ctx["is_followup"],
         ):
@@ -553,7 +563,7 @@ def api_platforms_fetch(req: PlatformFetchRequest):
 @app.post("/api/platforms/report")
 def api_platforms_report(req: PlatformReportRequest, authorization: Optional[str] = Header(default=None)):
     user, tok = _resolve_user(authorization)
-    is_paid = bool(user and user.get("plan_tier") in PAID_PLANS)
+    is_paid = _is_paid_user(user)
     cap = min(req.max_games, 10 if is_paid else 3)
     rep = build_weekly_report(
         req.games,
@@ -636,7 +646,7 @@ def api_opening_generate(req: OpeningGenerateRequest, authorization: Optional[st
 
     user, tok = _resolve_user(authorization)
     personal_key = clean_api_key(req.user_gemini_api_key)
-    is_paid = bool(user and user.get("plan_tier") in PAID_PLANS)
+    is_paid = _is_paid_user(user)
     today_str = datetime.date.today().isoformat()
 
     if not (is_paid or personal_key):
@@ -646,12 +656,13 @@ def api_opening_generate(req: OpeningGenerateRequest, authorization: Optional[st
 
     system_gemini_key = get_secret("GEMINI_API_KEY") if _can_use_system_gemini(user) else ""
     effective_key = personal_key or system_gemini_key
+    effective_ai_mode = "gemini" if (req.ai_engine_mode == "gemini" or (is_paid and effective_key) or personal_key) else "free"
 
     course, err = generate_ai_opening_course(
         req.opening_name.strip()[:80],
         side="b" if req.side == "b" else "w",
         skill_level=req.skill_level,
-        ai_engine_mode=req.ai_engine_mode,
+        ai_engine_mode=effective_ai_mode,
         gemini_api_key=effective_key,
     )
     if err or not course:

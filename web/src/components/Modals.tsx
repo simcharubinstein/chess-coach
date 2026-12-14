@@ -18,6 +18,7 @@ interface SettingsModalProps {
   geminiKey: string;
   setGeminiKey: (k: string) => void;
   onOpenAccount: () => void;
+  isPaidUser?: boolean;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -34,6 +35,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   geminiKey,
   setGeminiKey,
   onOpenAccount,
+  isPaidUser = false,
 }) => {
   const [draftKey, setDraftKey] = useState(geminiKey);
   const [feedback, setFeedback] = useState('');
@@ -161,6 +163,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
               <div>
                 <div className="text-xs font-semibold mb-2" style={{ color: 'var(--ink-secondary)' }}>מנוע בינה מלאכותית</div>
+                {isPaidUser && (
+                  <div className="mb-2.5 px-3 py-2 rounded-xl text-xs font-semibold border" style={{ background: 'var(--accent-tint)', color: 'var(--accent-primary)', borderColor: 'var(--border-hairline)' }}>
+                    מנוי Pro / מועדון פעיל — מנוע Gemini של האתר פועל עבורך אוטומטית ללא צורך במפתח אישי.
+                  </div>
+                )}
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   {[
                     { id: 'free' as AiEngineMode, label: 'מנוע חינמי' },
@@ -338,12 +345,19 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
             {user ? (
               <div className="space-y-3 mb-5">
-                <div className="p-3.5 rounded-2xl border flex items-center gap-3" style={{ background: 'var(--accent-tint)', borderColor: 'var(--border-hairline)' }}>
-                  <CheckCircle2 className="w-5 h-5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-                  <div className="text-sm">
-                    <div className="font-bold">{user.display_name} · {user.plan_tier.toUpperCase()}</div>
-                    <div className="text-xs opacity-75">{user.email}</div>
+                <div className="p-3.5 rounded-2xl border space-y-1.5" style={{ background: 'var(--accent-tint)', borderColor: 'var(--border-hairline)' }}>
+                  <div className="flex items-center gap-3">
+                    <CheckCircle2 className="w-5 h-5 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+                    <div className="text-sm">
+                      <div className="font-bold">{user.display_name} · {user.plan_tier.toUpperCase()}</div>
+                      <div className="text-xs opacity-75">{user.email}</div>
+                    </div>
                   </div>
+                  {(user.plan_tier || '').toLowerCase() !== 'free' && (
+                    <div className="text-[11px] font-bold pt-1" style={{ color: 'var(--accent-primary)' }}>
+                      ✓ כוללת גישה ישירה למנוע Gemini Pro של האתר ללא הגבלה יומית
+                    </div>
+                  )}
                 </div>
                 <button
                   type="button"

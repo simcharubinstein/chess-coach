@@ -85,7 +85,13 @@ export function App() {
   const [puzzleFeedback, setPuzzleFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [puzzleSolved, setPuzzleSolved] = useState<boolean>(false);
 
-  const [openingCourses, setOpeningCourses] = useState<OpeningCourse[]>([]);
+  const [openingCourses, setOpeningCourses] = useState<OpeningCourse[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('rubinstein_custom_openings') || '[]');
+    } catch {
+      return [];
+    }
+  });
   const [selectedCourseId, setSelectedCourseId] = useState<string>('');
   const [selectedOpeningNodeId, setSelectedOpeningNodeId] = useState<string>('root');
   const [openingTrainerMode, setOpeningTrainerMode] = useState<'study' | 'drill'>('study');
@@ -155,13 +161,17 @@ export function App() {
       .catch(() => {});
   }, [token]);
 
-  // Load opening courses on mount
+  // Load opening courses on mount (merging custom AI courses saved locally)
   useEffect(() => {
     api
       .getOpeningCourses()
       .then((res) => {
         if (res.courses?.length) {
-          setOpeningCourses(res.courses);
+          setOpeningCourses((prev) => {
+            const curatedIds = new Set(res.courses.map((c) => c.id));
+            const customOnly = prev.filter((c) => !curatedIds.has(c.id));
+            return [...customOnly, ...res.courses];
+          });
           setSelectedCourseId((prev) => prev || res.courses[0].id);
         }
       })
@@ -519,7 +529,9 @@ export function App() {
 
   const effectiveUsage = user ? userUsage : guestUsage;
   const remFree = Math.max(0, FREE_DAILY_LIMIT - effectiveUsage);
-  const planLabel = user?.plan_tier === 'club' ? 'מועדון' : user?.plan_tier === 'pro' ? 'Pro' : geminiKey ? 'מפתח אישי' : `חינמי · ${remFree}/${FREE_DAILY_LIMIT}`;
+  const tierLower = (user?.plan_tier || '').toLowerCase();
+  const isPaidUser = tierLower === 'pro' || tierLower === 'club';
+  const planLabel = tierLower === 'club' ? 'מועדון · Gemini כלול' : tierLower === 'pro' ? 'Pro · Gemini כלול' : geminiKey ? 'מפתח אישי' : `חינמי · ${remFree}/${FREE_DAILY_LIMIT}`;
   const evalBadgeText =
     gameMode === 'openings'
       ? `${selectedCourse?.name || 'פתיחה'} · ${activeOpeningNode?.move_label || 'עמדת פתיחה'}`
@@ -574,7 +586,7 @@ export function App() {
             className="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border"
             style={{ color: 'var(--ink-secondary)', background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
           >
-            רמה: {skillLevel} · {aiMode === 'gemini' ? 'Gemini' : 'AI חינמי'}
+            רמה: {skillLevel} · {isPaidUser ? 'Gemini Pro' : aiMode === 'gemini' ? 'Gemini שלי' : 'AI חינמי'}
           </span>
         </div>
       </header>
@@ -643,8 +655,8 @@ export function App() {
           onGoPuzzles={() => handleDockSelect('puzzle')}
         />
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-[1.02fr_1.24fr] gap-4 sm:gap-5 items-start">
-          <div className="lg:atelier-glass lg:rounded-[26px] lg:p-5">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1.24fr)] gap-4 sm:gap-5 items-start">
+          <div className="lg:atelier-glass lg:rounded-[26px] lg:p-5 min-w-0">
             <ChessBoardStage
               fen={currentFen}
               history={history}
@@ -684,7 +696,7 @@ export function App() {
             />
           </div>
 
-          <div className="atelier-glass rounded-[26px] p-4 sm:p-5">
+          <div className="atelier-glass rounded-[26px] p-4 sm:p-5 min-w-0 overflow-hidden">
             {gameMode === 'openings' ? (
               <OpeningTreeTrainer
                 courses={openingCourses}
@@ -733,7 +745,14 @@ export function App() {
                       },
                       token
                     );
-                    setOpeningCourses((prev) => [res.course, ...prev]);
+                    setOpeningCourses((prev) => {
+                      const nextAll = [res.course, ...prev.filter((x) => x.id !== res.course.id)];
+                      try {
+                        const customs = nextAll.filter((x) => x.id.startsWith('ai_')).slice(0, 12);
+                        localStorage.setItem('rubinstein_custom_openings', JSON.stringify(customs));
+                      } catch {}
+                      return nextAll;
+                    });
                     applyOpeningCourseSelection(res.course, 'study');
                   } catch (e: any) {
                     setOpeningGenErr(e.message || 'שגיאה ביצירת הקורס');
@@ -838,6 +857,7 @@ export function App() {
         geminiKey={geminiKey}
         setGeminiKey={setGeminiKey}
         onOpenAccount={() => setAccountOpen(true)}
+        isPaidUser={isPaidUser}
       />
     </div>
   );
