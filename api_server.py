@@ -21,6 +21,7 @@ from coach_engine import (
     START_FEN,
     SAMPLE_BLUNDER_PGN,
     DEFAULT_SAMPLE_PUZZLE,
+    OPENING_TACTICAL_PUZZLES,
     FREE_DAILY_LIMIT,
     MAX_QUESTION_CHARS,
     clean_api_key,
@@ -479,7 +480,7 @@ def api_puzzle_check(req: PuzzleCheckRequest, authorization: Optional[str] = Hea
         sf_path=find_stockfish_binary(),
     )
     user, tok = _resolve_user(authorization)
-    if user and req.puzzle_id:
+    if user and req.puzzle_id and not (req.puzzle_id.startswith("op_") or req.puzzle_id == "sample_f6"):
         store.record_mistake_attempt(
             user["id"],
             req.puzzle_id,
@@ -637,6 +638,11 @@ def api_club_homework(req: ClubHomeworkRequest, authorization: Optional[str] = H
 @app.get("/api/openings/courses")
 def api_opening_courses():
     return {"courses": get_curated_opening_courses()}
+
+
+@app.get("/api/openings/puzzles")
+def api_opening_puzzles():
+    return {"puzzles": OPENING_TACTICAL_PUZZLES}
 
 
 @app.post("/api/openings/generate")

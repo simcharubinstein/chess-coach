@@ -24,6 +24,7 @@ interface Props {
   savedGames: SavedGame[];
   onLoadSavedGame: (g: SavedGame) => void;
   mistakes: PuzzleItem[];
+  openingPuzzles: PuzzleItem[];
   activePuzzle: PuzzleItem | null;
   puzzleFeedback: { ok: boolean; text: string } | null;
   puzzleSolved: boolean;
@@ -53,6 +54,7 @@ export const CoachPanel: React.FC<Props> = ({
   savedGames,
   onLoadSavedGame,
   mistakes,
+  openingPuzzles,
   activePuzzle,
   puzzleFeedback,
   puzzleSolved,
@@ -75,6 +77,10 @@ export const CoachPanel: React.FC<Props> = ({
   const [openingStyle, setOpeningStyle] = useState('מאוזן וברור');
   const [hintShown, setHintShown] = useState(false);
   const [solutionShown, setSolutionShown] = useState(false);
+  const [puzzleBankTab, setPuzzleBankTab] = useState<'openings' | 'personal'>(() =>
+    mistakes.some((m) => m.id !== 'sample_f6') ? 'personal' : 'openings'
+  );
+  const [openingFilter, setOpeningFilter] = useState<string>('הכל');
   const thinkingAnchorRef = useRef<HTMLDivElement>(null);
 
   const isBeginner = skillLevel === 'מתחיל';
@@ -82,7 +88,13 @@ export const CoachPanel: React.FC<Props> = ({
   useEffect(() => {
     setHintShown(false);
     setSolutionShown(false);
-  }, [activePuzzle?.id]);
+    if (activePuzzle) {
+      const inPersonal = mistakes.some((m) => m.id === activePuzzle.id && m.id !== 'sample_f6');
+      const inOpenings = openingPuzzles.some((m) => m.id === activePuzzle.id);
+      if (inPersonal) setPuzzleBankTab('personal');
+      else if (inOpenings) setPuzzleBankTab('openings');
+    }
+  }, [activePuzzle?.id, mistakes, openingPuzzles]);
 
   useEffect(() => {
     if (isThinking && thinkingAnchorRef.current) {
@@ -273,22 +285,104 @@ export const CoachPanel: React.FC<Props> = ({
   };
 
   if (gameMode === 'puzzle') {
-    const masteredCnt = mistakes.filter((m) => m.mastered).length;
+    const openingNames = Array.from(new Set(openingPuzzles.map((p) => p.opening).filter(Boolean) as string[]));
+    const filteredOpenings =
+      openingFilter === 'הכל' ? openingPuzzles : openingPuzzles.filter((p) => p.opening === openingFilter);
+    const currentList = puzzleBankTab === 'openings' ? filteredOpenings : mistakes;
+    const masteredCnt = currentList.filter((m) => m.mastered).length;
+    const displayPuzzle =
+      (activePuzzle && currentList.some((p) => p.id === activePuzzle.id) ? activePuzzle : currentList[0]) || activePuzzle;
+
     return (
       <div dir="rtl" className="space-y-3">
-        <div className="flex items-center justify-between pb-2.5 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
-          <h3 className="font-bold text-[15px]">בנק טעויות ותרגול יומי</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+          <h3 className="font-bold text-[15px]">חידות טקטיות ובנק טעויות</h3>
           <span className="font-mono-num text-[11px] font-semibold px-3 py-1 rounded-full" style={{ background: 'var(--accent-tint)', color: 'var(--accent-primary)' }}>
-            חידות: {mistakes.length} · נשלטו: {masteredCnt}
+            חידות: {currentList.length} · נפתרו: {masteredCnt}
           </span>
         </div>
 
-        {activePuzzle ? (
+        {/* Source Toggle: Curated Opening Blunder Traps vs Personal Mistakes */}
+        <div className="inline-flex w-full p-1 rounded-full border gap-1" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
+          <button
+            type="button"
+            onClick={() => {
+              setPuzzleBankTab('openings');
+              const first = filteredOpenings[0] || openingPuzzles[0];
+              if (first) onSelectPuzzle(first);
+            }}
+            className="flex-1 h-8 px-2.5 rounded-full text-[11px] font-bold cursor-pointer transition truncate"
+            style={
+              puzzleBankTab === 'openings'
+                ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }
+                : { color: 'var(--ink-secondary)' }
+            }
+          >
+            טעויות יריבים בפתיחות ({openingPuzzles.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPuzzleBankTab('personal');
+              if (mistakes[0]) onSelectPuzzle(mistakes[0]);
+            }}
+            className="flex-1 h-8 px-2.5 rounded-full text-[11px] font-bold cursor-pointer transition truncate"
+            style={
+              puzzleBankTab === 'personal'
+                ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }
+                : { color: 'var(--ink-secondary)' }
+            }
+          >
+            הטעויות שלי ({mistakes.length})
+          </button>
+        </div>
+
+        {/* Opening Filter Chips */}
+        {puzzleBankTab === 'openings' && openingNames.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {['הכל', ...openingNames].map((opName) => {
+              const active = openingFilter === opName;
+              return (
+                <button
+                  key={opName}
+                  type="button"
+                  onClick={() => {
+                    setOpeningFilter(opName);
+                    const nextList = opName === 'הכל' ? openingPuzzles : openingPuzzles.filter((p) => p.opening === opName);
+                    if (nextList.length && (!activePuzzle || !nextList.some((p) => p.id === activePuzzle.id))) {
+                      onSelectPuzzle(nextList[0]);
+                    }
+                  }}
+                  className="px-2.5 py-1 rounded-full text-[10px] font-bold border transition cursor-pointer"
+                  style={
+                    active
+                      ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff', borderColor: 'transparent' }
+                      : { background: 'var(--bg-subtle)', color: 'var(--ink-secondary)', borderColor: 'var(--border-hairline)' }
+                  }
+                >
+                  {opName}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {displayPuzzle ? (
           <div className="space-y-3">
             <div>
-              <div className="font-bold text-sm">{activePuzzle.title}</div>
+              <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                {displayPuzzle.opening && (
+                  <span
+                    className="text-[10px] font-extrabold px-2 py-0.5 rounded-full"
+                    style={{ background: 'var(--accent-tint)', color: 'var(--accent-primary)' }}
+                  >
+                    {displayPuzzle.opening}
+                  </span>
+                )}
+                <div className="font-bold text-sm">{displayPuzzle.title}</div>
+              </div>
               <div className="text-xs mt-0.5" style={{ color: 'var(--ink-secondary)' }}>
-                נושא: {activePuzzle.motif || 'טקטיקה'} · נפתרה {activePuzzle.solved_count || 0} מתוך {activePuzzle.attempts || 0} ניסיונות
+                נושא: {displayPuzzle.motif || 'טקטיקה'} · נפתרה {displayPuzzle.solved_count || 0} מתוך {displayPuzzle.attempts || 0} ניסיונות
               </div>
             </div>
 
@@ -299,21 +393,21 @@ export const CoachPanel: React.FC<Props> = ({
                 }`}
               >
                 {puzzleFeedback.text}
-                {puzzleFeedback.ok && activePuzzle.best_san && (
-                  <span className="mr-1 font-mono-num">({activePuzzle.best_san})</span>
+                {puzzleFeedback.ok && displayPuzzle.best_san && (
+                  <span className="mr-1 font-mono-num">({displayPuzzle.best_san})</span>
                 )}
               </div>
             )}
 
             {hintShown && !puzzleSolved && (
               <div className="p-3 rounded-2xl border text-xs font-medium" style={{ background: 'var(--accent-tint)', borderColor: 'var(--border-hairline)' }}>
-                רמז: כדאי לבדוק מסע עם הכלי במשבצת <code dir="ltr" className="font-mono-num font-bold">{activePuzzle.best_uci?.slice(0, 2) || '?'}</code> ({activePuzzle.motif || 'טקטיקה'}).
+                רמז: כדאי לבדוק מסע עם הכלי במשבצת <code dir="ltr" className="font-mono-num font-bold">{displayPuzzle.best_uci?.slice(0, 2) || '?'}</code> ({displayPuzzle.motif || 'טקטיקה'}).
               </div>
             )}
 
             {solutionShown && !puzzleSolved && (
               <div className="p-3 rounded-2xl border text-xs font-semibold bg-amber-500/10 border-amber-500/30">
-                פתרון המנוע: <code dir="ltr" className="font-mono-num font-bold">{activePuzzle.best_san}</code>
+                פתרון המנוע: <code dir="ltr" className="font-mono-num font-bold">{displayPuzzle.best_san}</code>
               </div>
             )}
 
@@ -338,7 +432,14 @@ export const CoachPanel: React.FC<Props> = ({
               </button>
               <button
                 type="button"
-                onClick={onNextPuzzle}
+                onClick={() => {
+                  if (currentList.length > 0) {
+                    const idx = currentList.findIndex((p) => p.id === displayPuzzle.id);
+                    onSelectPuzzle(currentList[(idx + 1) % currentList.length]);
+                  } else {
+                    onNextPuzzle();
+                  }
+                }}
                 className="h-10 rounded-full text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer border-0"
                 style={{ background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }}
               >
@@ -352,9 +453,13 @@ export const CoachPanel: React.FC<Props> = ({
               disabled={isThinking}
               onClick={() =>
                 onAskCoach(
-                  `הסבר לי למה \`${activePuzzle.best_san || ''}\` עדיף על הטעות מהמשחק בעמדה זו`,
+                  displayPuzzle.mistake_uci
+                    ? `הסבר לי למה \`${displayPuzzle.best_san || ''}\` עדיף על הטעות מהמשחק בעמדה זו`
+                    : `הסבר לי למה \`${displayPuzzle.best_san || ''}\` מעניש את טעות היריב בפתיחה בעמדה זו`,
                   'puzzle_explain',
-                  `המסע המומלץ: ${activePuzzle.best_san} (${activePuzzle.best_uci}). הטעות: ${activePuzzle.mistake_uci}. נושא: ${activePuzzle.motif}.`
+                  `המסע המומלץ: ${displayPuzzle.best_san} (${displayPuzzle.best_uci}). ${
+                    displayPuzzle.mistake_uci ? `הטעות: ${displayPuzzle.mistake_uci}. ` : ''
+                  }פתיחה: ${displayPuzzle.opening || ''}. נושא: ${displayPuzzle.motif}.`
                 )
               }
               className="w-full h-10 rounded-full text-xs font-semibold flex items-center justify-center gap-2 border cursor-pointer"
@@ -391,17 +496,17 @@ export const CoachPanel: React.FC<Props> = ({
               </div>
             )}
 
-            {mistakes.length > 1 && (
+            {currentList.length > 1 && (
               <select
-                value={activePuzzle.id}
+                value={displayPuzzle.id}
                 onChange={(e) => {
-                  const found = mistakes.find((m) => m.id === e.target.value);
+                  const found = currentList.find((m) => m.id === e.target.value);
                   if (found) onSelectPuzzle(found);
                 }}
                 className="w-full h-10 px-3 rounded-xl border text-xs outline-none"
                 style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
               >
-                {mistakes.map((m) => (
+                {currentList.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.mastered ? '✓ ' : ''}
                     {m.title}
@@ -416,7 +521,7 @@ export const CoachPanel: React.FC<Props> = ({
           </p>
         )}
 
-        {renderPlatformImporter(mistakes.length <= 1)}
+        {puzzleBankTab === 'personal' && renderPlatformImporter(mistakes.length <= 1)}
       </div>
     );
   }

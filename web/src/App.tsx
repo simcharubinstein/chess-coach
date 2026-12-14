@@ -82,6 +82,7 @@ export function App() {
   const [isThinking, setIsThinking] = useState(false);
   const [savedGames, setSavedGames] = useState<SavedGame[]>([]);
   const [mistakes, setMistakes] = useState<PuzzleItem[]>([DEFAULT_SAMPLE_PUZZLE]);
+  const [openingPuzzles, setOpeningPuzzles] = useState<PuzzleItem[]>([DEFAULT_SAMPLE_PUZZLE]);
   const [activePuzzleId, setActivePuzzleId] = useState<string>(DEFAULT_SAMPLE_PUZZLE.id);
   const [puzzleFeedback, setPuzzleFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [puzzleSolved, setPuzzleSolved] = useState<boolean>(false);
@@ -111,10 +112,10 @@ export function App() {
 
   const isDark = uiTheme === 'dark';
   const currentFen = history[ply]?.fen || START_FEN;
-  const activePuzzle = useMemo(
-    () => mistakes.find((m) => m.id === activePuzzleId) || mistakes[0] || null,
-    [mistakes, activePuzzleId]
-  );
+  const activePuzzle = useMemo(() => {
+    const all = [...mistakes, ...openingPuzzles];
+    return all.find((m) => m.id === activePuzzleId) || openingPuzzles[0] || mistakes[0] || null;
+  }, [mistakes, openingPuzzles, activePuzzleId]);
   const selectedCourse = useMemo(
     () => openingCourses.find((c) => c.id === selectedCourseId) || openingCourses[0] || null,
     [openingCourses, selectedCourseId]
@@ -175,6 +176,26 @@ export function App() {
             return [...customOnly, ...res.courses];
           });
           setSelectedCourseId((prev) => prev || res.courses[0].id);
+        }
+      })
+      .catch(() => {});
+
+    api
+      .getOpeningPuzzles()
+      .then((res) => {
+        if (res.puzzles?.length) {
+          let solvedIds: string[] = [];
+          try {
+            solvedIds = JSON.parse(localStorage.getItem('rubinstein_solved_opening_puzzles') || '[]');
+          } catch {}
+          const solvedSet = new Set(solvedIds);
+          setOpeningPuzzles(
+            res.puzzles.map((p) =>
+              solvedSet.has(p.id)
+                ? { ...p, solved_count: Math.max(1, p.solved_count || 0), attempts: Math.max(1, p.attempts || 0), mastered: true }
+                : p
+            )
+          );
         }
       })
       .catch(() => {});
@@ -405,6 +426,21 @@ export function App() {
                 : m
             )
           );
+          setOpeningPuzzles((prev) =>
+            prev.map((m) =>
+              m.id === activePuzzle.id
+                ? { ...m, attempts: (m.attempts || 0) + 1, solved_count: (m.solved_count || 0) + 1, mastered: true }
+                : m
+            )
+          );
+          if (activePuzzle.id.startsWith('op_') || activePuzzle.id === 'sample_f6') {
+            try {
+              const prevIds: string[] = JSON.parse(localStorage.getItem('rubinstein_solved_opening_puzzles') || '[]');
+              if (!prevIds.includes(activePuzzle.id)) {
+                localStorage.setItem('rubinstein_solved_opening_puzzles', JSON.stringify([...prevIds, activePuzzle.id]));
+              }
+            } catch {}
+          }
         } else {
           // Reset back to puzzle starting position
           setHistory([{ fen: fenBefore, label: 'עמדת תרגול' }]);
@@ -809,6 +845,7 @@ export function App() {
                 savedGames={savedGames}
                 onLoadSavedGame={(g) => handleLoadPositionText(g.pgn || g.fen)}
                 mistakes={mistakes}
+                openingPuzzles={openingPuzzles}
                 activePuzzle={activePuzzle}
                 puzzleFeedback={puzzleFeedback}
                 puzzleSolved={puzzleSolved}

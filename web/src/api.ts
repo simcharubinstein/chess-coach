@@ -201,6 +201,8 @@ export const api = {
 
   getOpeningCourses: () => apiFetch<{ courses: OpeningCourse[] }>('/api/openings/courses', { method: 'GET' }),
 
+  getOpeningPuzzles: () => apiFetch<{ puzzles: PuzzleItem[] }>('/api/openings/puzzles', { method: 'GET' }),
+
   generateOpeningCourse: (
     payload: {
       opening_name: string;

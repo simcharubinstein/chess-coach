@@ -305,6 +305,26 @@ class TestOpeningCoursesAndPlans(unittest.TestCase):
             b_lion.push_san(san)
         self.assertIn("Black Lion", detect_opening_name_he("1. e4 d6 2. d4 Nf6 3. Nc3 Nbd7", b_lion.fen()))
 
+    def test_opening_tactical_puzzles(self):
+        from coach_engine import OPENING_TACTICAL_PUZZLES
+
+        self.assertGreaterEqual(len(OPENING_TACTICAL_PUZZLES), 18)
+        openings_seen = set()
+        for pz in OPENING_TACTICAL_PUZZLES:
+            self.assertTrue(pz.get("opening"))
+            openings_seen.add(pz["opening"])
+            b = chess.Board(pz["fen_before"])
+            self.assertTrue(b.is_valid())
+            ok, _ = check_puzzle_move(
+                pz["fen_before"],
+                pz["best_uci"],
+                best_uci=pz["best_uci"],
+                mistake_uci=pz.get("mistake_uci", ""),
+            )
+            self.assertTrue(ok, f"Puzzle failed check: {pz['id']}")
+        self.assertIn("ג׳ובאבה לונדון", openings_seen)
+        self.assertIn("האריה השחור", openings_seen)
+
 
 class TestStreamlitAppEndToEnd(unittest.TestCase):
     def setUp(self):

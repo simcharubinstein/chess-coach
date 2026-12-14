@@ -35,7 +35,60 @@ DEFAULT_SAMPLE_PUZZLE = {
     "best_san": "Nxe5",
     "drop_cp": 260,
     "motif": "טעות בפתיחה",
+    "opening": "פתיחה פתוחה",
 }
+
+
+def _compile_opening_tactical_puzzles():
+    specs = [
+        ("op_italian_fried_liver", "הפתיחה האיטלקית", "איטלקית · עונש על 5...Nxd5 (הכבד המטוגן)", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5", "Nxf7", 450, "הקרבת פרש ומזלג על המלכה והצריח"),
+        ("op_italian_blackburne", "הפתיחה האיטלקית", "איטלקית · עונש על 4.Nxe5 (מלכודת בלקברן)", "1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4 4. Nxe5", "Qg5", 420, "מזלג מלכה כפול על e5 ו-g2"),
+        ("op_jobava_c7_fork", "ג׳ובאבה לונדון", "ג׳ובאבה לונדון · עונש על 4...Be7?", "1. d4 d5 2. Nc3 Nf6 3. Bf4 e6 4. Nb5 Be7", "Nxc7+", 480, "מזלג פרש קטלני על c7 (מלך וצריח)"),
+        ("op_london_qxb2", "מערך לונדון", "מערך לונדון · עונש על 7.Qxf5??", "1. d4 d5 2. Bf4 c5 3. e3 Nc6 4. c3 Qb6 5. Qb3 c4 6. Qc2 Bf5 7. Qxf5", "Qxb2", 520, "מלכה לוקחת ב-b2 ולוכדת את הצריח ב-a1"),
+        ("op_black_lion_ng5", "האריה השחור", "האריה השחור · עונש על 5...Be7? (במקום ...h6)", "1. e4 d6 2. d4 Nf6 3. Nc3 Nbd7 4. Nf3 e5 5. Bc4 Be7", "Ng5", 430, "התקפה ישירה על f7 (למה חובה לשחק 5...h6!)"),
+        ("op_black_lion_fork", "האריה השחור", "האריה השחור · עונש על 9.Qd2? (טריק המזלג)", "1. e4 d6 2. d4 Nf6 3. Nc3 Nbd7 4. Nf3 e5 5. Bc4 h6 6. O-O c6 7. a4 Be7 8. Be3 O-O 9. Qd2", "Nxe4", 240, "טריק המזלג במרכז (...Nxe4 + ...d5)"),
+        ("op_ruy_noahs_ark", "הפתיחה הספרדית", "ספרדית · עונש על 8.Qxd4?? (מלכודת תיבת נח)", "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 d6 5. d4 b5 6. Bb3 Nxd4 7. Nxd4 exd4 8. Qxd4", "c5", 360, "לכידת הרץ הספרדי ב-b3 עם ...c5 ו-...c4"),
+        ("op_ruy_tarrasch", "הפתיחה הספרדית", "ספרדית · עונש על 5.Nxe5??", "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. Nxe5", "Qd4", 320, "מזלג מלכה כפול על e5 ו-e4"),
+        ("op_qgd_elephant", "גמביט המלכה", "גמביט המלכה הנדחה · מלכודת הפיל (6.Nxd5??)", "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Nbd7 5. cxd5 exd5 6. Nxd5", "Nxd5", 350, "הקרבת מלכה מדומה — אחרי Bxd8 מגיע ...Bb4+!"),
+        ("op_qga_a4", "גמביט המלכה", "גמביט המלכה הנענה · עונש על 4...c6??", "1. d4 d5 2. c4 dxc4 3. e3 b5 4. a4 c6", "axb5", 460, "פתיחת טור a מול הצריח הבלתי מוגן ב-a8"),
+        ("op_caro_smothered", "קארו-קאן", "קארו-קאן · עונש מיידי על 5...Ngf6??", "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Qe2 Ngf6", "Nd6#", 9999, "מט חנק ב-6 מסעים (ריתוק רגלי e7)"),
+        ("op_french_bb5", "הגנה צרפתית", "צרפתית · עונש על 8...Qxd4??", "1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6 6. Bd3 cxd4 7. cxd4 Nxd4 8. Nxd4 Qxd4", "Bb5+", 900, "שח חשוף הזוכה במלכה השחורה ב-d4"),
+        ("op_sicilian_bb5", "הגנה סיציליאנית", "סיציליאנית · עונש על 6...Ng4??", "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 g6 6. Be3 Ng4", "Bb5+", 350, "שח ביניים הזוכה בפרש הלא מוגן ב-g4"),
+        ("op_scotch_legall", "הפתיחה הסקוטית", "גמביט סקוטי · עונש על 7...Ne5? (מט לגל)", "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 d6 5. c3 dxc3 6. Nxc3 Bg4 7. O-O Ne5", "Nxe5", 700, "הקרבת מלכה מדומה (אם Bxd1 אז Bxf7+ Ke7 Nd5#)"),
+        ("op_vienna_qg7", "פתיחת וינה", "פתיחת וינה · עונש על 4...Nf6??", "1. e4 e5 2. Nc3 Nc6 3. Bc4 Bc5 4. Qg4 Nf6", "Qxg7", 520, "חדירה קטלנית ל-g7 עם איום על המלך והצריח"),
+        ("op_kid_nxg3", "הודית של המלך", "הודית של המלך · עונש על 9.g3??", "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. f3 O-O 6. Be3 e5 7. d5 Nh5 8. Qd2 Qh4+ 9. g3", "Nxg3", 390, "הקרבה שמפרקת את המלך (אם Bf2 אז Nxf1!)"),
+        ("op_scandinavian_mate_trap", "הגנה סקנדינבית", "סקנדינבית · עונש על 5...Bg4??", "1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd8 4. Bc4 Nf6 5. Nf3 Bg4", "Ne5", 400, "זכייה בכלי עם איום מט Bxf7# (אם Bxd1!)"),
+        ("op_english_nxc6", "הפתיחה האנגלית", "פתיחה אנגלית · עונש על 8...Ne4?", "1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. e3 Bb4 5. Qc2 Bxc3 6. Qxc3 Qe7 7. d4 exd4 8. Nxd4 Ne4", "Nxc6", 340, "טקטיקת ביניים — תקיפת המלכה ב-e7 ו-g7"),
+    ]
+    out = [dict(DEFAULT_SAMPLE_PUZZLE)]
+    for pid, op, title, pgn_txt, best_san, drop_cp, motif in specs:
+        game = chess.pgn.read_game(io.StringIO(pgn_txt))
+        b = game.board()
+        for mv in game.mainline_moves():
+            b.push(mv)
+        fen_before = b.fen()
+        best_mv = b.parse_san(best_san)
+        best_norm = b.san(best_mv)
+        best_uci = best_mv.uci()
+        b.push(best_mv)
+        out.append({
+            "id": pid,
+            "opening": op,
+            "title": title,
+            "fen": fen_before,
+            "fen_before": fen_before,
+            "fen_after": b.fen(),
+            "pgn": pgn_txt,
+            "mistake_uci": "",
+            "best_uci": best_uci,
+            "best_san": best_norm,
+            "drop_cp": drop_cp,
+            "motif": motif,
+        })
+    return out
+
+
+OPENING_TACTICAL_PUZZLES = _compile_opening_tactical_puzzles()
 FREE_DAILY_LIMIT = 3
 MAX_QUESTION_CHARS = 800
 MAX_PGN_CHARS = 15000

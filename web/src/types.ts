@@ -48,6 +48,7 @@ export interface PuzzleItem {
   best_san?: string;
   drop_cp?: number;
   motif?: string;
+  opening?: string;
   attempts?: number;
   solved_count?: number;
   mastered?: boolean;
