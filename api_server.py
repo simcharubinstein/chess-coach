@@ -41,6 +41,7 @@ from coach_engine import (
     compute_eval_series,
     check_server_rate_limit,
 )
+from opening_courses import get_curated_opening_courses, generate_ai_opening_course
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 WEB_DIST_DIR = os.path.join(BASE_DIR, "web", "dist")
@@ -191,6 +192,15 @@ class ClubHomeworkRequest(BaseModel):
     best_san: str
     motif: str = "שיעורי בית מהמאמן"
     target_user_id: Optional[str] = None
+
+
+class OpeningGenerateRequest(BaseModel):
+    opening_name: str
+    side: str = "w"
+    skill_level: str = "מתחיל"
+    ai_engine_mode: str = "free"
+    user_gemini_api_key: str = ""
+    guest_usage_count: int = 0
 
 
 @app.get("/api/health")
@@ -612,6 +622,44 @@ def api_club_homework(req: ClubHomeworkRequest, authorization: Optional[str] = H
         return {"assigned_count": cnt}
     except Exception:
         raise HTTPException(status_code=400, detail="FEN או מסע פתרון לא תקינים")
+
+
+@app.get("/api/openings/courses")
+def api_opening_courses():
+    return {"courses": get_curated_opening_courses()}
+
+
+@app.post("/api/openings/generate")
+def api_opening_generate(req: OpeningGenerateRequest, authorization: Optional[str] = Header(default=None)):
+    if not check_server_rate_limit():
+        raise HTTPException(status_code=429, detail="יותר מדי בקשות בדקה האחרונה. נסה שוב בעוד מספר שניות.")
+
+    user, tok = _resolve_user(authorization)
+    personal_key = clean_api_key(req.user_gemini_api_key)
+    is_paid = bool(user and user.get("plan_tier") in PAID_PLANS)
+    today_str = datetime.date.today().isoformat()
+
+    if not (is_paid or personal_key):
+        used = store.get_daily_usage(user["id"], today_str, access_token=tok) if user else req.guest_usage_count
+        if used >= FREE_DAILY_LIMIT:
+            raise HTTPException(status_code=402, detail="הגעת למכסה היומית החינמית. שדרג ל-Pro או הדבק מפתח Gemini אישי בהגדרות.")
+
+    system_gemini_key = get_secret("GEMINI_API_KEY") if _can_use_system_gemini(user) else ""
+    effective_key = personal_key or system_gemini_key
+
+    course, err = generate_ai_opening_course(
+        req.opening_name.strip()[:80],
+        side="b" if req.side == "b" else "w",
+        skill_level=req.skill_level,
+        ai_engine_mode=req.ai_engine_mode,
+        gemini_api_key=effective_key,
+    )
+    if err or not course:
+        raise HTTPException(status_code=400, detail=err or "לא ניתן ליצור עץ לפתיחה זו כרגע.")
+
+    if user:
+        store.increment_daily_usage(user["id"], today_str, access_token=tok)
+    return {"course": course}
 
 
 if os.path.isdir(WEB_DIST_DIR):

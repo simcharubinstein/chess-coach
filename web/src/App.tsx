@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { RefreshCw, SignalLow, SignalMedium, SignalHigh } from 'lucide-react';
+import { RefreshCw, SignalLow, SignalMedium, SignalHigh, User } from 'lucide-react';
 import { api } from './api';
 import { ChessBoardStage } from './components/ChessBoardStage';
 import { CoachPanel } from './components/CoachPanel';
 import { ClubPanel } from './components/ClubPanel';
+import { OpeningTreeTrainer } from './components/OpeningTreeTrainer';
 import { LiquidBottomDock, DockTabId } from './components/LiquidBottomDock';
 import { AccountModal, SettingsModal } from './components/Modals';
 import type { EvalPoint } from './components/EvalGraph';
@@ -14,6 +15,8 @@ import type {
   EvalResult,
   GameMode,
   HistoryPosition,
+  OpeningCourse,
+  OpeningNode,
   PlatformGame,
   PlayDifficulty,
   PuzzleItem,
@@ -82,12 +85,49 @@ export function App() {
   const [puzzleFeedback, setPuzzleFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [puzzleSolved, setPuzzleSolved] = useState<boolean>(false);
 
+  const [openingCourses, setOpeningCourses] = useState<OpeningCourse[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>('');
+  const [selectedOpeningNodeId, setSelectedOpeningNodeId] = useState<string>('root');
+  const [openingTrainerMode, setOpeningTrainerMode] = useState<'study' | 'drill'>('study');
+  const [openingDrillFeedback, setOpeningDrillFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [openingHintUci, setOpeningHintUci] = useState<string>('');
+  const [masteredOpeningNodes, setMasteredOpeningNodes] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('rubinstein_mastered_openings') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  const [isGeneratingCourse, setIsGeneratingCourse] = useState(false);
+  const [openingGenErr, setOpeningGenErr] = useState('');
+
   const isDark = uiTheme === 'dark';
   const currentFen = history[ply]?.fen || START_FEN;
   const activePuzzle = useMemo(
     () => mistakes.find((m) => m.id === activePuzzleId) || mistakes[0] || null,
     [mistakes, activePuzzleId]
   );
+  const selectedCourse = useMemo(
+    () => openingCourses.find((c) => c.id === selectedCourseId) || openingCourses[0] || null,
+    [openingCourses, selectedCourseId]
+  );
+
+  const findOpeningPath = useCallback((root: OpeningNode, targetId: string, trail: OpeningNode[] = []): OpeningNode[] | null => {
+    const next = [...trail, root];
+    if (root.id === targetId) return next;
+    for (const ch of root.children) {
+      const res = findOpeningPath(ch, targetId, next);
+      if (res) return res;
+    }
+    return null;
+  }, []);
+
+  const activeOpeningPath = useMemo(() => {
+    if (!selectedCourse) return [];
+    return findOpeningPath(selectedCourse.root, selectedOpeningNodeId) || [selectedCourse.root];
+  }, [selectedCourse, selectedOpeningNodeId, findOpeningPath]);
+
+  const activeOpeningNode = activeOpeningPath[activeOpeningPath.length - 1] || selectedCourse?.root || null;
 
   // Sync theme attributes & localStorage
   useEffect(() => {
@@ -115,9 +155,22 @@ export function App() {
       .catch(() => {});
   }, [token]);
 
+  // Load opening courses on mount
+  useEffect(() => {
+    api
+      .getOpeningCourses()
+      .then((res) => {
+        if (res.courses?.length) {
+          setOpeningCourses(res.courses);
+          setSelectedCourseId((prev) => prev || res.courses[0].id);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Evaluate position whenever FEN changes
   useEffect(() => {
-    if (gameMode === 'puzzle' || gameMode === 'club') return;
+    if (gameMode === 'puzzle' || gameMode === 'club' || gameMode === 'openings') return;
     let cancelled = false;
     api
       .evalPosition(currentFen, fullPgn, playColor)
@@ -180,6 +233,51 @@ export function App() {
     };
   }, [gameMode, currentFen, ply, history.length, playColor, playDifficulty]);
 
+  // Openings Drill Mode: automatically play opponent move when it's opponent's turn
+  useEffect(() => {
+    if (gameMode !== 'openings' || openingTrainerMode !== 'drill' || !selectedCourse || !activeOpeningNode) return;
+    if (!activeOpeningNode.children.length) return;
+    const fenTurn = activeOpeningNode.fen.split(' ')[1] || 'w';
+    if (fenTurn === selectedCourse.side) return;
+
+    const oppMove = activeOpeningNode.children[Math.floor(Math.random() * activeOpeningNode.children.length)];
+    const timer = setTimeout(() => {
+      const nextPath = [...activeOpeningPath, oppMove];
+      setSelectedOpeningNodeId(oppMove.id);
+      setHistory(
+        nextPath.map((n) => ({
+          fen: n.fen,
+          label: n.move_label,
+          from: n.from || undefined,
+          to: n.to || undefined,
+        }))
+      );
+      setPly(nextPath.length - 1);
+      setOpeningHintUci('');
+    }, 320);
+    return () => clearTimeout(timer);
+  }, [gameMode, openingTrainerMode, selectedCourse, activeOpeningNode, activeOpeningPath]);
+
+  const applyOpeningCourseSelection = useCallback((course: OpeningCourse, drillMode: 'study' | 'drill' = openingTrainerMode) => {
+    setSelectedCourseId(course.id);
+    setOrientation(course.side === 'b' ? 'black' : 'white');
+    setOpeningDrillFeedback(null);
+    setOpeningHintUci('');
+    if (drillMode === 'study' && course.root.children.length > 0) {
+      const first = course.root.children[0];
+      setSelectedOpeningNodeId(first.id);
+      setHistory([
+        { fen: course.root.fen, label: 'עמדת פתיחה' },
+        { fen: first.fen, label: first.move_label, from: first.from, to: first.to },
+      ]);
+      setPly(1);
+    } else {
+      setSelectedOpeningNodeId(course.root.id);
+      setHistory([{ fen: course.root.fen, label: 'עמדת פתיחה' }]);
+      setPly(0);
+    }
+  }, [openingTrainerMode]);
+
   const loadPuzzleIntoBoard = useCallback((p: PuzzleItem) => {
     const f = p.fen_before || p.fen || START_FEN;
     const turn = f.split(' ')[1] === 'b' ? 'black' : 'white';
@@ -193,10 +291,6 @@ export function App() {
   }, []);
 
   const handleDockSelect = (tab: DockTabId) => {
-    if (tab === 'account') {
-      setAccountOpen(true);
-      return;
-    }
     if (tab === 'settings') {
       setSettingsOpen(true);
       return;
@@ -208,10 +302,71 @@ export function App() {
       setOrientation(playColor === 'b' ? 'black' : 'white');
     } else if (tab === 'puzzle' && activePuzzle) {
       loadPuzzleIntoBoard(activePuzzle);
+    } else if (tab === 'openings' && selectedCourse) {
+      applyOpeningCourseSelection(selectedCourse, openingTrainerMode);
     }
   };
 
   const handleBoardMove = async (newFen: string, pgn: string, label: string, from: string, to: string, moveUci: string) => {
+    if (gameMode === 'openings' && selectedCourse && activeOpeningNode) {
+      if (openingTrainerMode === 'drill') {
+        const matched = activeOpeningNode.children.find((ch) => ch.uci === moveUci);
+        if (matched) {
+          const nextPath = [...activeOpeningPath, matched];
+          setSelectedOpeningNodeId(matched.id);
+          setHistory(
+            nextPath.map((n) => ({
+              fen: n.fen,
+              label: n.move_label,
+              from: n.from || undefined,
+              to: n.to || undefined,
+            }))
+          );
+          setPly(nextPath.length - 1);
+          setOpeningHintUci('');
+          if (matched.children.length === 0) {
+            setOpeningDrillFeedback({ ok: true, text: `כל הכבוד! השלמת את הוריאנט: ${matched.title}` });
+            if (!masteredOpeningNodes.includes(matched.id)) {
+              const updated = [...masteredOpeningNodes, matched.id];
+              setMasteredOpeningNodes(updated);
+              localStorage.setItem('rubinstein_mastered_openings', JSON.stringify(updated));
+            }
+          } else {
+            setOpeningDrillFeedback({ ok: true, text: `מדויק! ${matched.move_label} — ${matched.title}` });
+          }
+        } else if (activeOpeningNode.children.length > 0) {
+          const expected = activeOpeningNode.children[0];
+          setOpeningHintUci(expected.uci);
+          setOpeningDrillFeedback({ ok: false, text: `כמעט! בעץ הפתיחה משחקים כאן ${expected.move_label}` });
+          setHistory(
+            activeOpeningPath.map((n) => ({
+              fen: n.fen,
+              label: n.move_label,
+              from: n.from || undefined,
+              to: n.to || undefined,
+            }))
+          );
+          setPly(activeOpeningPath.length - 1);
+        }
+      } else {
+        const matched = activeOpeningNode.children.find((ch) => ch.uci === moveUci);
+        if (matched) {
+          const nextPath = [...activeOpeningPath, matched];
+          setSelectedOpeningNodeId(matched.id);
+          setHistory(
+            nextPath.map((n) => ({
+              fen: n.fen,
+              label: n.move_label,
+              from: n.from || undefined,
+              to: n.to || undefined,
+            }))
+          );
+          setPly(nextPath.length - 1);
+        }
+      }
+      return;
+    }
+
     if (gameMode === 'puzzle' && activePuzzle && !puzzleSolved) {
       const fenBefore = activePuzzle.fen_before || activePuzzle.fen || currentFen;
       try {
@@ -356,6 +511,7 @@ export function App() {
 
   const modeTitleMap: Record<GameMode, string> = {
     analysis: 'ניתוח עמדה',
+    openings: 'קורס פתיחות',
     play: 'משחק מול מחשב',
     puzzle: 'תרגול טעויות',
     club: 'מועדון ומאמן',
@@ -365,7 +521,9 @@ export function App() {
   const remFree = Math.max(0, FREE_DAILY_LIMIT - effectiveUsage);
   const planLabel = user?.plan_tier === 'club' ? 'מועדון' : user?.plan_tier === 'pro' ? 'Pro' : geminiKey ? 'מפתח אישי' : `חינמי · ${remFree}/${FREE_DAILY_LIMIT}`;
   const evalBadgeText =
-    gameMode === 'puzzle'
+    gameMode === 'openings'
+      ? `${selectedCourse?.name || 'פתיחה'} · ${activeOpeningNode?.move_label || 'עמדת פתיחה'}`
+      : gameMode === 'puzzle'
       ? puzzleSolved
         ? 'חידה נפתרה!'
         : `חידה · תור ה${currentFen.split(' ')[1] === 'b' ? 'שחור' : 'לבן'} למצוא את המסע הטוב ביותר`
@@ -403,18 +561,15 @@ export function App() {
           >
             {modeTitleMap[gameMode]}
           </span>
-          <span
-            className="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border"
-            style={{ color: 'var(--accent-gold)', background: 'rgba(180,131,62,0.10)', borderColor: 'rgba(180,131,62,0.25)' }}
+          <button
+            type="button"
+            onClick={() => setAccountOpen(true)}
+            className="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border inline-flex items-center gap-1.5 cursor-pointer hover:opacity-85 transition"
+            style={{ color: 'var(--accent-gold)', background: 'rgba(180,131,62,0.12)', borderColor: 'rgba(180,131,62,0.32)' }}
           >
-            {planLabel}
-          </span>
-          <span
-            className="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border"
-            style={{ color: 'var(--ink-secondary)', background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
-          >
-            {user?.display_name || 'אורח'}
-          </span>
+            <User className="w-3 h-3" />
+            <span>{user?.display_name || 'התחבר / חשבון'} · {planLabel}</span>
+          </button>
           <span
             className="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border"
             style={{ color: 'var(--ink-secondary)', background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
@@ -501,22 +656,28 @@ export function App() {
               whitePct={evalData?.white_pct ?? 50}
               evalLabel={evalBadgeText}
               bestMoveUci={
-                gameMode === 'puzzle'
+                gameMode === 'openings'
+                  ? openingTrainerMode === 'drill'
+                    ? openingHintUci
+                    : activeOpeningNode?.uci || ''
+                  : gameMode === 'puzzle'
                   ? puzzleSolved
                     ? activePuzzle?.best_uci || ''
                     : ''
                   : evalData?.best_uci || ''
               }
               mistakeMoveUci={
-                gameMode === 'puzzle'
+                gameMode === 'openings'
+                  ? ''
+                  : gameMode === 'puzzle'
                   ? puzzleSolved
                     ? activePuzzle?.mistake_uci || ''
                     : ''
                   : mistakeMoveUci
               }
-              hideEval={gameMode === 'puzzle' && !puzzleSolved}
+              hideEval={gameMode === 'openings' || (gameMode === 'puzzle' && !puzzleSolved)}
               gameMode={gameMode}
-              playerColor={playColor}
+              playerColor={gameMode === 'openings' ? (selectedCourse?.side || 'w') : playColor}
               puzzleLocked={gameMode === 'puzzle' && puzzleSolved}
               boardTheme={boardTheme}
               isDark={isDark}
@@ -524,54 +685,113 @@ export function App() {
           </div>
 
           <div className="atelier-glass rounded-[26px] p-4 sm:p-5">
-            <CoachPanel
-              gameMode={gameMode}
-              skillLevel={skillLevel}
-              evalData={evalData}
-              evalSeries={evalSeries}
-              activePly={ply}
-              onJumpPly={(idx) => setPly(Math.max(0, Math.min(history.length - 1, idx)))}
-              currentFen={currentFen}
-              fullPgn={fullPgn}
-              messages={messages}
-              isThinking={isThinking}
-              isDark={isDark}
-              onAskCoach={handleAskCoach}
-              onClearChat={() => setMessages([])}
-              onLoadPositionText={handleLoadPositionText}
-              onLoadSampleBlunder={() => {
-                handleLoadPositionText(SAMPLE_BLUNDER_PGN).then(() => setMistakeMoveUci('f7f6'));
-              }}
-              savedGames={savedGames}
-              onLoadSavedGame={(g) => handleLoadPositionText(g.pgn || g.fen)}
-              mistakes={mistakes}
-              activePuzzle={activePuzzle}
-              puzzleFeedback={puzzleFeedback}
-              puzzleSolved={puzzleSolved}
-              onSelectPuzzle={loadPuzzleIntoBoard}
-              onNextPuzzle={() => {
-                if (!mistakes.length) return;
-                const curIdx = mistakes.findIndex((m) => m.id === activePuzzle?.id);
-                loadPuzzleIntoBoard(mistakes[(curIdx + 1) % mistakes.length]);
-              }}
-              onSwitchToPuzzle={(p) => {
-                setMistakes((prev) => [p, ...prev.filter((x) => x.id !== p.id)]);
-                setGameMode('puzzle');
-                loadPuzzleIntoBoard(p);
-              }}
-              onLoadPlatformGame={(g) => {
-                setGameMode('analysis');
-                handleLoadPositionText(g.pgn || g.fen);
-              }}
-              token={token}
-            />
+            {gameMode === 'openings' ? (
+              <OpeningTreeTrainer
+                courses={openingCourses}
+                selectedCourse={selectedCourse}
+                selectedNodeId={selectedOpeningNodeId}
+                mode={openingTrainerMode}
+                drillFeedback={openingDrillFeedback}
+                masteredLines={masteredOpeningNodes}
+                isDark={isDark}
+                isGenerating={isGeneratingCourse}
+                genError={openingGenErr}
+                onSelectCourse={(c) => applyOpeningCourseSelection(c, openingTrainerMode)}
+                onSelectNode={(node, path) => {
+                  setSelectedOpeningNodeId(node.id);
+                  setOpeningDrillFeedback(null);
+                  setOpeningHintUci('');
+                  setHistory(
+                    path.map((n) => ({
+                      fen: n.fen,
+                      label: n.move_label,
+                      from: n.from || undefined,
+                      to: n.to || undefined,
+                    }))
+                  );
+                  setPly(path.length - 1);
+                }}
+                onChangeMode={(m) => {
+                  setOpeningTrainerMode(m);
+                  if (selectedCourse) applyOpeningCourseSelection(selectedCourse, m);
+                }}
+                onRestartDrill={() => {
+                  if (selectedCourse) applyOpeningCourseSelection(selectedCourse, 'drill');
+                }}
+                onGenerateCourse={async (openingName, side) => {
+                  setOpeningGenErr('');
+                  setIsGeneratingCourse(true);
+                  try {
+                    const res = await api.generateOpeningCourse(
+                      {
+                        opening_name: openingName,
+                        side,
+                        skill_level: skillLevel,
+                        ai_engine_mode: aiMode,
+                        user_gemini_api_key: geminiKey,
+                        guest_usage_count: guestUsage,
+                      },
+                      token
+                    );
+                    setOpeningCourses((prev) => [res.course, ...prev]);
+                    applyOpeningCourseSelection(res.course, 'study');
+                  } catch (e: any) {
+                    setOpeningGenErr(e.message || 'שגיאה ביצירת הקורס');
+                  } finally {
+                    setIsGeneratingCourse(false);
+                  }
+                }}
+              />
+            ) : (
+              <CoachPanel
+                gameMode={gameMode}
+                skillLevel={skillLevel}
+                evalData={evalData}
+                evalSeries={evalSeries}
+                activePly={ply}
+                onJumpPly={(idx) => setPly(Math.max(0, Math.min(history.length - 1, idx)))}
+                currentFen={currentFen}
+                fullPgn={fullPgn}
+                messages={messages}
+                isThinking={isThinking}
+                isDark={isDark}
+                onAskCoach={handleAskCoach}
+                onClearChat={() => setMessages([])}
+                onLoadPositionText={handleLoadPositionText}
+                onLoadSampleBlunder={() => {
+                  handleLoadPositionText(SAMPLE_BLUNDER_PGN).then(() => setMistakeMoveUci('f7f6'));
+                }}
+                savedGames={savedGames}
+                onLoadSavedGame={(g) => handleLoadPositionText(g.pgn || g.fen)}
+                mistakes={mistakes}
+                activePuzzle={activePuzzle}
+                puzzleFeedback={puzzleFeedback}
+                puzzleSolved={puzzleSolved}
+                onSelectPuzzle={loadPuzzleIntoBoard}
+                onNextPuzzle={() => {
+                  if (!mistakes.length) return;
+                  const curIdx = mistakes.findIndex((m) => m.id === activePuzzle?.id);
+                  loadPuzzleIntoBoard(mistakes[(curIdx + 1) % mistakes.length]);
+                }}
+                onSwitchToPuzzle={(p) => {
+                  setMistakes((prev) => [p, ...prev.filter((x) => x.id !== p.id)]);
+                  setGameMode('puzzle');
+                  loadPuzzleIntoBoard(p);
+                }}
+                onLoadPlatformGame={(g) => {
+                  setGameMode('analysis');
+                  handleLoadPositionText(g.pgn || g.fen);
+                }}
+                token={token}
+              />
+            )}
           </div>
         </div>
       )}
 
       {/* True Native Touch-Draggable iOS Liquid Glass Bottom Dock */}
       <LiquidBottomDock
-        activeTab={accountOpen ? 'account' : settingsOpen ? 'settings' : gameMode}
+        activeTab={settingsOpen ? 'settings' : gameMode}
         onSelect={handleDockSelect}
         isDark={isDark}
       />
@@ -617,6 +837,7 @@ export function App() {
         setAiMode={setAiMode}
         geminiKey={geminiKey}
         setGeminiKey={setGeminiKey}
+        onOpenAccount={() => setAccountOpen(true)}
       />
     </div>
   );

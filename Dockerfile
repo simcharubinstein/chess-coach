@@ -16,7 +16,7 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY api_server.py coach_engine.py storage.py chess_platforms.py supabase_schema.sql icon.png ./
+COPY api_server.py coach_engine.py opening_courses.py storage.py chess_platforms.py supabase_schema.sql icon.png ./
 COPY assets/ ./assets/
 COPY --from=web-builder /web/dist ./web/dist
 

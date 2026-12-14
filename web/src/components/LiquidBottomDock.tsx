@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BarChart3, Cpu, Puzzle, GraduationCap, User, Settings } from 'lucide-react';
+import { BarChart3, BookOpen, Cpu, Puzzle, GraduationCap, Settings } from 'lucide-react';
 import type { GameMode } from '../types';
 
-export type DockTabId = GameMode | 'account' | 'settings';
+export type DockTabId = GameMode | 'settings';
 
 interface DockItem {
   id: DockTabId;
@@ -12,10 +12,10 @@ interface DockItem {
 
 const DOCK_ITEMS: DockItem[] = [
   { id: 'analysis', label: 'ניתוח', Icon: BarChart3 },
+  { id: 'openings', label: 'פתיחות', Icon: BookOpen },
   { id: 'play', label: 'משחק', Icon: Cpu },
   { id: 'puzzle', label: 'חידות', Icon: Puzzle },
   { id: 'club', label: 'מועדון', Icon: GraduationCap },
-  { id: 'account', label: 'חשבון', Icon: User },
   { id: 'settings', label: 'הגדרות', Icon: Settings },
 ];
 

@@ -1,4 +1,4 @@
-export type GameMode = 'analysis' | 'play' | 'puzzle' | 'club';
+export type GameMode = 'analysis' | 'openings' | 'play' | 'puzzle' | 'club';
 export type SkillLevel = 'מתחיל' | 'מתקדם';
 export type AiEngineMode = 'free' | 'gemini';
 export type UiTheme = 'light' | 'dark';
@@ -89,4 +89,29 @@ export interface UserProfile {
   plan_tier: 'free' | 'pro' | 'club';
   club_id?: string | null;
   role?: string;
+}
+
+export interface OpeningNode {
+  id: string;
+  san: string;
+  uci: string;
+  from: string;
+  to: string;
+  fen: string;
+  move_label: string;
+  turn_moved: '' | 'w' | 'b';
+  title: string;
+  explanation: string;
+  tag: string;
+  children: OpeningNode[];
+}
+
+export interface OpeningCourse {
+  id: string;
+  name: string;
+  subtitle: string;
+  side: 'w' | 'b';
+  level: string;
+  total_nodes: number;
+  root: OpeningNode;
 }

@@ -17,6 +17,7 @@ interface SettingsModalProps {
   setAiMode: (m: AiEngineMode) => void;
   geminiKey: string;
   setGeminiKey: (k: string) => void;
+  onOpenAccount: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -32,6 +33,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   setAiMode,
   geminiKey,
   setGeminiKey,
+  onOpenAccount,
 }) => {
   const [draftKey, setDraftKey] = useState(geminiKey);
   const [feedback, setFeedback] = useState('');
@@ -213,6 +215,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </button>
                 </div>
                 {feedback && <p className="mt-2 text-xs font-medium" style={{ color: 'var(--accent-primary)' }}>{feedback}</p>}
+              </div>
+
+              <div className="pt-3 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenAccount();
+                  }}
+                  className="w-full h-10 rounded-full text-xs font-bold border cursor-pointer"
+                  style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)', color: 'var(--accent-primary)' }}
+                >
+                  ניהול חשבון, התחברות וקוד Pro
+                </button>
               </div>
             </div>
           </motion.div>

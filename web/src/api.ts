@@ -1,4 +1,4 @@
-import type { EvalResult, PlatformGame, PuzzleItem, SavedGame, UserProfile, WeeklyReport } from './types';
+import type { EvalResult, OpeningCourse, PlatformGame, PuzzleItem, SavedGame, UserProfile, WeeklyReport } from './types';
 
 const API_BASE = '';
 
@@ -198,4 +198,23 @@ export const api = {
 
   assignHomework: (payload: { club_id: string; fen: string; best_san: string; motif: string; target_user_id?: string | null }, token: string) =>
     apiFetch<{ assigned_count: number }>('/api/club/homework', { method: 'POST', body: JSON.stringify(payload) }, token),
+
+  getOpeningCourses: () => apiFetch<{ courses: OpeningCourse[] }>('/api/openings/courses', { method: 'GET' }),
+
+  generateOpeningCourse: (
+    payload: {
+      opening_name: string;
+      side: 'w' | 'b';
+      skill_level: string;
+      ai_engine_mode: string;
+      user_gemini_api_key: string;
+      guest_usage_count: number;
+    },
+    token?: string
+  ) =>
+    apiFetch<{ course: OpeningCourse }>(
+      '/api/openings/generate',
+      { method: 'POST', body: JSON.stringify(payload) },
+      token
+    ),
 };
