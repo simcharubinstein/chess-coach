@@ -659,7 +659,7 @@ export function App() {
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1.24fr)] gap-4 sm:gap-5 items-start">
-          <div className="lg:atelier-glass lg:rounded-[26px] lg:p-5 min-w-0">
+          <div className="sticky top-2 lg:top-4 z-30 atelier-glass rounded-[22px] lg:rounded-[26px] p-2.5 sm:p-4 lg:p-5 min-w-0 lg:max-h-[calc(100dvh-28px)] lg:overflow-y-auto no-scrollbar">
             <ChessBoardStage
               fen={currentFen}
               history={history}

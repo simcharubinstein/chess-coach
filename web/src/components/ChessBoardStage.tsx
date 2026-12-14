@@ -365,7 +365,7 @@ export const ChessBoardStage: React.FC<Props> = ({
   const bestColor = isDark ? 'rgba(52, 211, 153, 0.90)' : 'rgba(14, 107, 94, 0.88)';
 
   return (
-    <div dir="ltr" className="w-full max-w-[440px] mx-auto flex flex-col items-center">
+    <div dir="ltr" className="w-full max-w-[300px] sm:max-w-[380px] lg:max-w-[440px] mx-auto flex flex-col items-center">
       {/* Top Captured Pieces */}
       <div className="w-full min-h-[24px] flex items-center justify-between px-2 sm:pl-7 mb-1">
         <div className="flex items-center flex-wrap gap-0.5 min-h-[20px]">
@@ -645,7 +645,7 @@ export const ChessBoardStage: React.FC<Props> = ({
       {/* Move List */}
       <div
         ref={movesRef}
-        className="atelier-glass w-full mt-2 rounded-2xl max-h-[118px] overflow-y-auto text-xs"
+        className="atelier-glass w-full mt-1.5 lg:mt-2 rounded-2xl max-h-[68px] sm:max-h-[92px] lg:max-h-[118px] overflow-y-auto text-xs"
       >
         {moveRows.length === 0 ? (
           <div dir="rtl" className="py-3 px-4 text-center text-[13px]" style={{ color: 'var(--ink-secondary)' }}>

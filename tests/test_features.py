@@ -264,6 +264,36 @@ class TestChessPlatformsAndPuzzles(unittest.TestCase):
         self.assertEqual(games[0]["opening"], "Italian Game")
 
 
+class TestOpeningCoursesAndPlans(unittest.TestCase):
+    def test_jobava_london_and_variant_plans(self):
+        from coach_engine import detect_opening_name_he
+        from opening_courses import get_curated_opening_courses
+
+        courses = get_curated_opening_courses()
+        by_id = {c["id"]: c for c in courses}
+        self.assertIn("jobava_london", by_id)
+
+        jobava = by_id["jobava_london"]
+        self.assertEqual(jobava["side"], "w")
+        self.assertGreaterEqual(jobava["total_nodes"], 50)
+        self.assertGreaterEqual(len(jobava["blueprint"]["ideal_squares"]), 4)
+        self.assertGreaterEqual(len(jobava["plans"]), 4)
+
+        for cid, course in by_id.items():
+            plans = course.get("plans") or []
+            self.assertGreaterEqual(len(plans), 4, f"Expected >= 4 variant plans for {cid}")
+            for p in plans:
+                self.assertTrue(p.get("demo_fen"), f"Missing demo_fen in {cid}.{p.get('id')}")
+                b = chess.Board(p["demo_fen"])
+                self.assertTrue(b.is_valid())
+                self.assertGreaterEqual(len(p.get("arrows") or []), 3)
+
+        b_jobava = chess.Board()
+        for san in ("d4", "d5", "Nc3", "Nf6", "Bf4"):
+            b_jobava.push_san(san)
+        self.assertIn("Jobava London", detect_opening_name_he("1. d4 d5 2. Nc3 Nf6 3. Bf4", b_jobava.fen()))
+
+
 class TestStreamlitAppEndToEnd(unittest.TestCase):
     def setUp(self):
         self.tmp_dir = tempfile.TemporaryDirectory()
