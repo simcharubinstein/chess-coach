@@ -14,8 +14,10 @@ import {
   Network,
   ListTree,
   X,
+  Compass,
+  Eye,
 } from 'lucide-react';
-import type { OpeningCourse, OpeningNode } from '../types';
+import type { OpeningCourse, OpeningNode, OpeningPlan } from '../types';
 
 interface Props {
   courses: OpeningCourse[];
@@ -24,6 +26,7 @@ interface Props {
   mode: 'study' | 'drill';
   drillFeedback: { ok: boolean; text: string } | null;
   masteredLines: string[];
+  activePlanOverlay: OpeningPlan | null;
   isDark: boolean;
   isGenerating: boolean;
   genError: string;
@@ -32,6 +35,7 @@ interface Props {
   onChangeMode: (mode: 'study' | 'drill') => void;
   onRestartDrill: () => void;
   onGenerateCourse: (openingName: string, side: 'w' | 'b') => void;
+  onVisualizePlan: (plan: OpeningPlan | null) => void;
 }
 
 const POPULAR_SEARCH_IDEAS: Array<{ label: string; query: string; side: 'w' | 'b' }> = [
@@ -146,6 +150,7 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
   mode,
   drillFeedback,
   masteredLines,
+  activePlanOverlay,
   isDark,
   isGenerating,
   genError,
@@ -154,14 +159,16 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
   onChangeMode,
   onRestartDrill,
   onGenerateCourse,
+  onVisualizePlan,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [customSide, setCustomSide] = useState<'w' | 'b'>('w');
-  const [treeView, setTreeView] = useState<'compact' | 'visual'>('compact');
+  const [treeView, setTreeView] = useState<'compact' | 'visual' | 'plans'>('compact');
   const [collapsedBranches, setCollapsedBranches] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setCollapsedBranches({});
+    setTreeView('compact');
   }, [selectedCourse?.id]);
 
   const filteredCourses = useMemo(() => {
@@ -528,10 +535,13 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
             </div>
 
             {mode === 'study' && (
-              <div className="inline-flex p-1 rounded-full border gap-1" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
+              <div className="inline-flex flex-wrap p-1 rounded-full border gap-1" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
                 <button
                   type="button"
-                  onClick={() => setTreeView('compact')}
+                  onClick={() => {
+                    setTreeView('compact');
+                    onVisualizePlan(null);
+                  }}
                   className="h-7 px-2.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer transition"
                   style={
                     treeView === 'compact'
@@ -544,7 +554,10 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTreeView('visual')}
+                  onClick={() => {
+                    setTreeView('visual');
+                    onVisualizePlan(null);
+                  }}
                   className="h-7 px-2.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer transition"
                   style={
                     treeView === 'visual'
@@ -554,6 +567,23 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
                 >
                   <Network className="w-3 h-3" />
                   <span>מפת עץ גרפית</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTreeView('plans');
+                    const firstPlan = selectedCourse.plans?.[0] || null;
+                    if (firstPlan && !activePlanOverlay) onVisualizePlan(firstPlan);
+                  }}
+                  className="h-7 px-2.5 rounded-full text-[11px] font-bold flex items-center gap-1 cursor-pointer transition"
+                  style={
+                    treeView === 'plans'
+                      ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff', boxShadow: 'var(--shadow-sm)' }
+                      : { color: 'var(--accent-gold)' }
+                  }
+                >
+                  <Compass className="w-3 h-3" />
+                  <span>תוכניות והמחשה ({selectedCourse.plans?.length || 0})</span>
                 </button>
               </div>
             )}
@@ -689,8 +719,97 @@ export const OpeningTreeTrainer: React.FC<Props> = ({
             )}
           </div>
 
-          {/* Study Mode Body: Compact Tree OR Interactive Visual Graph Map */}
-          {mode === 'study' && (
+          {/* Study Mode Body: Strategic Game Plans OR Compact Tree OR Visual Graph Map */}
+          {mode === 'study' && treeView === 'plans' ? (
+            <div className="space-y-3 max-h-[430px] overflow-y-auto pl-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                <div className="text-[11px] font-bold" style={{ color: 'var(--ink-secondary)' }}>
+                  תוכניות המשחק בשלב האמצע · לחץ על תוכנית כדי להמחיש בחיצים על הלוח:
+                </div>
+                {activePlanOverlay && (
+                  <button
+                    type="button"
+                    onClick={() => onVisualizePlan(null)}
+                    className="px-2.5 py-0.5 rounded-full text-[10px] font-bold border cursor-pointer"
+                    style={{ background: 'var(--bg-surface-solid)', borderColor: 'var(--border-hairline)' }}
+                  >
+                    נקה חיצים מהלוח
+                  </button>
+                )}
+              </div>
+
+              {/* Color Legend */}
+              <div className="flex flex-wrap items-center gap-3 px-2.5 py-2 rounded-xl border text-[10px] font-semibold" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-red-500" /> התקפה / שבירה</span>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-sky-500" /> מעבר כלי / תוכנית</span>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> משבצת / קו מפתח</span>
+                <span className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> איום היריב (להתכונן)</span>
+              </div>
+
+              {selectedCourse.plans && selectedCourse.plans.length > 0 ? (
+                selectedCourse.plans.map((pl) => {
+                  const isActive = activePlanOverlay?.id === pl.id;
+                  return (
+                    <div
+                      key={pl.id}
+                      onClick={() => onVisualizePlan(isActive ? null : pl)}
+                      className="p-3.5 rounded-2xl border space-y-2 transition cursor-pointer"
+                      style={{
+                        background: isActive ? 'var(--accent-tint)' : 'var(--bg-subtle)',
+                        borderColor: isActive ? 'var(--accent-primary)' : 'var(--border-hairline)',
+                      }}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-0.5">
+                          <span
+                            className="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full"
+                            style={{
+                              background: pl.badge === 'תוכנית היריב' ? 'rgba(245, 158, 11, 0.16)' : 'rgba(14, 107, 94, 0.14)',
+                              color: pl.badge === 'תוכנית היריב' ? '#D97706' : 'var(--accent-primary)',
+                            }}
+                          >
+                            {pl.badge}
+                          </span>
+                          <h5 className="text-sm font-bold">{pl.title}</h5>
+                        </div>
+
+                        <span
+                          className="px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 shrink-0"
+                          style={
+                            isActive
+                              ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff' }
+                              : { background: 'var(--bg-surface-solid)', border: '1px solid var(--border-hairline)' }
+                          }
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>{isActive ? 'מוצג על הלוח' : 'המחשה על הלוח'}</span>
+                        </span>
+                      </div>
+
+                      <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+                        {pl.summary}
+                      </p>
+
+                      {pl.piece_roles && pl.piece_roles.length > 0 && (
+                        <ul className="space-y-1 pt-1.5 border-t text-[11px]" style={{ borderColor: 'var(--border-hairline)' }}>
+                          {pl.piece_roles.map((r, rIdx) => (
+                            <li key={rIdx} className="flex items-start gap-1.5">
+                              <span style={{ color: 'var(--accent-primary)' }}>•</span>
+                              <span>{r}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="p-4 rounded-2xl border text-xs text-center" style={{ background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)', color: 'var(--ink-secondary)' }}>
+                  לפתיחה זו טרם הוגדרו תוכניות המחשה. לחץ למעלה על שאר הקורסים כמו הודית של המלך או צור מחדש עם AI.
+                </div>
+              )}
+            </div>
+          ) : mode === 'study' && (
             treeView === 'compact' ? (
               <div className="space-y-2 max-h-[380px] overflow-y-auto pl-1">
                 <div className="flex items-center justify-between text-[11px] font-bold px-1" style={{ color: 'var(--ink-secondary)' }}>

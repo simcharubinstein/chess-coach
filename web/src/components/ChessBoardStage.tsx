@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Chess, Square } from 'chess.js';
 import { ChevronsLeft, ChevronLeft, ArrowUpDown, ChevronRight, ChevronsRight, Volume2, VolumeX } from 'lucide-react';
-import type { BoardTheme, GameMode, HistoryPosition } from '../types';
+import type { BoardTheme, GameMode, HistoryPosition, StrategicArrow, StrategicHighlight } from '../types';
 import { playChessSound } from '../utils/sound';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
@@ -72,7 +72,23 @@ interface Props {
   puzzleLocked: boolean;
   boardTheme: BoardTheme;
   isDark: boolean;
+  planArrows?: StrategicArrow[];
+  planHighlights?: StrategicHighlight[];
 }
+
+const PLAN_ARROW_COLORS: Record<string, string> = {
+  plan: 'rgba(14, 165, 233, 0.88)',
+  attack: 'rgba(239, 68, 68, 0.9)',
+  opponent: 'rgba(245, 158, 11, 0.88)',
+  key: 'rgba(16, 185, 129, 0.9)',
+};
+
+const PLAN_SQ_COLORS: Record<string, string> = {
+  plan: 'rgba(14, 165, 233, 0.28)',
+  attack: 'rgba(239, 68, 68, 0.30)',
+  opponent: 'rgba(245, 158, 11, 0.28)',
+  key: 'rgba(16, 185, 129, 0.28)',
+};
 
 export const ChessBoardStage: React.FC<Props> = ({
   fen,
@@ -91,6 +107,8 @@ export const ChessBoardStage: React.FC<Props> = ({
   playerColor,
   puzzleLocked,
   isDark,
+  planArrows = [],
+  planHighlights = [],
 }) => {
   const [selectedSq, setSelectedSq] = useState<Square | null>(null);
   const [pendingPromo, setPendingPromo] = useState<{ from: Square; to: Square } | null>(null);
@@ -176,6 +194,13 @@ export const ChessBoardStage: React.FC<Props> = ({
     return null;
   }, [game]);
 
+  const highlightMap = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const h of planHighlights) {
+      if (h.square) m.set(h.square, PLAN_SQ_COLORS[h.kind || 'key'] || PLAN_SQ_COLORS.key);
+    }
+    return m;
+  }, [planHighlights]);
   const currentPos = history[ply];
   const lastMoveFrom = currentPos?.from || '';
   const lastMoveTo = currentPos?.to || '';
@@ -313,7 +338,7 @@ export const ChessBoardStage: React.FC<Props> = ({
     return rows;
   }, [history]);
 
-  const renderArrow = (uci: string, color: string, id: string) => {
+  const renderArrow = (uci: string, color: string, markerId: string, reactKey?: string) => {
     if (!uci || !/^[a-h][1-8][a-h][1-8]/.test(uci)) return null;
     const p1 = sqToCenterPct(uci.slice(0, 2), orientation);
     const p2 = sqToCenterPct(uci.slice(2, 4), orientation);
@@ -324,7 +349,7 @@ export const ChessBoardStage: React.FC<Props> = ({
     const ey = p2.y - (dy / len) * 2.2;
     return (
       <line
-        key={id}
+        key={reactKey || markerId}
         x1={p1.x}
         y1={p1.y}
         x2={ex}
@@ -332,7 +357,7 @@ export const ChessBoardStage: React.FC<Props> = ({
         stroke={color}
         strokeWidth="2.3"
         strokeLinecap="round"
-        markerEnd={`url(#${id})`}
+        markerEnd={`url(#${markerId})`}
       />
     );
   };
@@ -412,6 +437,9 @@ export const ChessBoardStage: React.FC<Props> = ({
                     {isLastMove && (
                       <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: 'rgba(250, 204, 21, 0.28)' }} />
                     )}
+                    {highlightMap.has(sq) && (
+                      <div className="absolute inset-0 pointer-events-none" style={{ backgroundColor: highlightMap.get(sq), boxShadow: `inset 0 0 0 2px ${highlightMap.get(sq)}` }} />
+                    )}
                     {isSelected && (
                       <div className="absolute inset-0 pointer-events-none" style={{ boxShadow: 'inset 0 0 0 3px var(--accent-primary)', backgroundColor: 'rgba(14, 107, 94, 0.22)' }} />
                     )}
@@ -471,7 +499,7 @@ export const ChessBoardStage: React.FC<Props> = ({
           </div>
 
           {/* SVG Arrows Overlay */}
-          {gameMode !== 'play' && (bestMoveUci || mistakeMoveUci) && (
+          {gameMode !== 'play' && (bestMoveUci || mistakeMoveUci || planArrows.length > 0) && (
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none z-20">
               <defs>
                 <marker id="ah-best" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
@@ -480,9 +508,25 @@ export const ChessBoardStage: React.FC<Props> = ({
                 <marker id="ah-mistake" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
                   <polygon points="0 0, 4 2, 0 4" fill="rgba(239,68,68,0.88)" />
                 </marker>
+                <marker id="ah-plan-plan" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
+                  <polygon points="0 0, 4 2, 0 4" fill={PLAN_ARROW_COLORS.plan} />
+                </marker>
+                <marker id="ah-plan-attack" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
+                  <polygon points="0 0, 4 2, 0 4" fill={PLAN_ARROW_COLORS.attack} />
+                </marker>
+                <marker id="ah-plan-opponent" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
+                  <polygon points="0 0, 4 2, 0 4" fill={PLAN_ARROW_COLORS.opponent} />
+                </marker>
+                <marker id="ah-plan-key" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto">
+                  <polygon points="0 0, 4 2, 0 4" fill={PLAN_ARROW_COLORS.key} />
+                </marker>
               </defs>
               {mistakeMoveUci && renderArrow(mistakeMoveUci, 'rgba(239,68,68,0.85)', 'ah-mistake')}
-              {bestMoveUci && renderArrow(bestMoveUci, bestColor, 'ah-best')}
+              {planArrows.map((pa, idx) => {
+                const k = pa.kind || 'plan';
+                return renderArrow(pa.uci, PLAN_ARROW_COLORS[k] || PLAN_ARROW_COLORS.plan, `ah-plan-${k}`, `plan_${idx}`);
+              })}
+              {planArrows.length === 0 && bestMoveUci && renderArrow(bestMoveUci, bestColor, 'ah-best')}
             </svg>
           )}
         </div>

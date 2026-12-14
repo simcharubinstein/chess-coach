@@ -106,6 +106,27 @@ export interface OpeningNode {
   children: OpeningNode[];
 }
 
+export interface StrategicArrow {
+  uci: string;
+  kind?: 'plan' | 'attack' | 'opponent' | 'key';
+}
+
+export interface StrategicHighlight {
+  square: string;
+  kind?: 'plan' | 'attack' | 'opponent' | 'key';
+}
+
+export interface OpeningPlan {
+  id: string;
+  title: string;
+  badge: string;
+  summary: string;
+  piece_roles: string[];
+  demo_fen?: string;
+  arrows: StrategicArrow[];
+  highlights: StrategicHighlight[];
+}
+
 export interface OpeningCourse {
   id: string;
   name: string;
@@ -114,4 +135,5 @@ export interface OpeningCourse {
   level: string;
   total_nodes: number;
   root: OpeningNode;
+  plans?: OpeningPlan[];
 }

@@ -17,6 +17,7 @@ import type {
   HistoryPosition,
   OpeningCourse,
   OpeningNode,
+  OpeningPlan,
   PlatformGame,
   PlayDifficulty,
   PuzzleItem,
@@ -106,6 +107,7 @@ export function App() {
   });
   const [isGeneratingCourse, setIsGeneratingCourse] = useState(false);
   const [openingGenErr, setOpeningGenErr] = useState('');
+  const [activePlanOverlay, setActivePlanOverlay] = useState<OpeningPlan | null>(null);
 
   const isDark = uiTheme === 'dark';
   const currentFen = history[ply]?.fen || START_FEN;
@@ -273,6 +275,7 @@ export function App() {
     setOrientation(course.side === 'b' ? 'black' : 'white');
     setOpeningDrillFeedback(null);
     setOpeningHintUci('');
+    setActivePlanOverlay(null);
     if (drillMode === 'study' && course.root.children.length > 0) {
       const first = course.root.children[0];
       setSelectedOpeningNodeId(first.id);
@@ -693,6 +696,8 @@ export function App() {
               puzzleLocked={gameMode === 'puzzle' && puzzleSolved}
               boardTheme={boardTheme}
               isDark={isDark}
+              planArrows={gameMode === 'openings' ? activePlanOverlay?.arrows || [] : []}
+              planHighlights={gameMode === 'openings' ? activePlanOverlay?.highlights || [] : []}
             />
           </div>
 
@@ -705,11 +710,13 @@ export function App() {
                 mode={openingTrainerMode}
                 drillFeedback={openingDrillFeedback}
                 masteredLines={masteredOpeningNodes}
+                activePlanOverlay={activePlanOverlay}
                 isDark={isDark}
                 isGenerating={isGeneratingCourse}
                 genError={openingGenErr}
                 onSelectCourse={(c) => applyOpeningCourseSelection(c, openingTrainerMode)}
                 onSelectNode={(node, path) => {
+                  setActivePlanOverlay(null);
                   setSelectedOpeningNodeId(node.id);
                   setOpeningDrillFeedback(null);
                   setOpeningHintUci('');
@@ -724,11 +731,30 @@ export function App() {
                   setPly(path.length - 1);
                 }}
                 onChangeMode={(m) => {
+                  setActivePlanOverlay(null);
                   setOpeningTrainerMode(m);
                   if (selectedCourse) applyOpeningCourseSelection(selectedCourse, m);
                 }}
                 onRestartDrill={() => {
+                  setActivePlanOverlay(null);
                   if (selectedCourse) applyOpeningCourseSelection(selectedCourse, 'drill');
+                }}
+                onVisualizePlan={(plan) => {
+                  setActivePlanOverlay(plan);
+                  if (plan?.demo_fen) {
+                    setHistory([{ fen: plan.demo_fen, label: plan.title }]);
+                    setPly(0);
+                  } else if (!plan && selectedCourse && activeOpeningPath.length > 0) {
+                    setHistory(
+                      activeOpeningPath.map((n) => ({
+                        fen: n.fen,
+                        label: n.move_label,
+                        from: n.from || undefined,
+                        to: n.to || undefined,
+                      }))
+                    );
+                    setPly(activeOpeningPath.length - 1);
+                  }
                 }}
                 onGenerateCourse={async (openingName, side) => {
                   setOpeningGenErr('');
