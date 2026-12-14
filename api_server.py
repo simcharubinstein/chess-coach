@@ -1,10 +1,11 @@
 import os
+import json
 import datetime
 from typing import Any, Dict, List, Optional
 import chess
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -36,6 +37,8 @@ from coach_engine import (
     find_pgn_blunders,
     build_coach_prompts,
     generate_coach_reply,
+    stream_coach_reply,
+    compute_eval_series,
     check_server_rate_limit,
 )
 
@@ -106,6 +109,10 @@ class EvalRequest(BaseModel):
     fen: str = START_FEN
     pgn: str = ""
     play_color: str = "w"
+
+
+class EvalSeriesRequest(BaseModel):
+    fens: List[str] = Field(default_factory=list)
 
 
 class PlayMoveRequest(BaseModel):
@@ -236,6 +243,11 @@ def evaluate_position(req: EvalRequest):
     }
 
 
+@app.post("/api/eval-series")
+def api_eval_series(req: EvalSeriesRequest):
+    return {"series": compute_eval_series(req.fens)}
+
+
 @app.post("/api/parse-position")
 def api_parse_position(req: ParsePositionRequest):
     fen, pgn, err = parse_position_input(req.text)
@@ -273,12 +285,7 @@ def api_play_move(req: PlayMoveRequest):
     }
 
 
-@app.post("/api/coach/ask")
-def api_coach_ask(req: CoachAskRequest, authorization: Optional[str] = Header(default=None)):
-    if not check_server_rate_limit():
-        raise HTTPException(status_code=429, detail="יותר מדי בקשות בדקה האחרונה. נסה שוב בעוד מספר שניות.")
-
-    user, tok = _resolve_user(authorization)
+def _prepare_coach_context(req: CoachAskRequest, user: Optional[dict], tok: str):
     personal_key = clean_api_key(req.user_gemini_api_key)
     is_paid = bool(user and user.get("plan_tier") in PAID_PLANS)
     today_str = datetime.date.today().isoformat()
@@ -287,7 +294,6 @@ def api_coach_ask(req: CoachAskRequest, authorization: Optional[str] = Header(de
         used = store.get_daily_usage(user["id"], today_str, access_token=tok) if user else req.guest_usage_count
         if used >= FREE_DAILY_LIMIT:
             return {
-                "ok": False,
                 "paywall": True,
                 "reply": f"הגעת למכסה היומית החינמית ({FREE_DAILY_LIMIT} ניתוחי AI ביום). שדרג ל-Pro, הזן קוד מועדון או הדבק מפתח Gemini אישי בהגדרות.",
             }
@@ -329,7 +335,7 @@ def api_coach_ask(req: CoachAskRequest, authorization: Optional[str] = Header(de
         display_q = clean_q
         task_instructions = "ענה בצורה ממוקדת וברורה על שאלת המשתמש בהתייחס לעמדה שעל הלוח: (1) תשובה ישירה, (2) המסע המומלץ כעת, (3) התוכנית המעשית מכאן."
     else:
-        display_q = clean_q or "ניתוח אסטרטגי וטקטי מקיף של העמדה הנוכית על הלוח"
+        display_q = clean_q or "ניתוח אסטרטגי וטקטי מקיף של העמדה הנוכחית על הלוח"
         task_instructions = """כתוב תשובה תמציתית וממוקדת בעברית הכוללת:
 ### 1. הערכת עמדה ותשובה ישירה
 ### 2. המסע המומלץ מכאן
@@ -345,34 +351,102 @@ def api_coach_ask(req: CoachAskRequest, authorization: Optional[str] = Header(de
         skill_level=req.skill_level,
         extra_context=extra_context,
     )
-
     system_gemini_key = get_secret("GEMINI_API_KEY") if _can_use_system_gemini(user) else ""
     effective_gemini_key = personal_key or system_gemini_key
 
+    return {
+        "paywall": False,
+        "display_q": display_q,
+        "system_prompt": system_prompt,
+        "user_payload": user_payload,
+        "effective_gemini_key": effective_gemini_key,
+        "is_followup": is_followup,
+        "discovered_mistakes": discovered_mistakes,
+        "mistake_move_uci": mistake_move_uci,
+        "today_str": today_str,
+    }
+
+
+@app.post("/api/coach/ask")
+def api_coach_ask(req: CoachAskRequest, authorization: Optional[str] = Header(default=None)):
+    if not check_server_rate_limit():
+        raise HTTPException(status_code=429, detail="יותר מדי בקשות בדקה האחרונה. נסה שוב בעוד מספר שניות.")
+
+    user, tok = _resolve_user(authorization)
+    ctx = _prepare_coach_context(req, user, tok)
+    if ctx["paywall"]:
+        return {"ok": False, "paywall": True, "reply": ctx["reply"]}
+
     ok, reply = generate_coach_reply(
-        system_prompt,
-        user_payload,
+        ctx["system_prompt"],
+        ctx["user_payload"],
         ai_engine_mode=req.ai_engine_mode,
-        gemini_api_key=effective_gemini_key,
-        is_followup=is_followup,
+        gemini_api_key=ctx["effective_gemini_key"],
+        is_followup=ctx["is_followup"],
     )
 
     usage_count = req.guest_usage_count
     if ok:
         if user:
-            usage_count = store.increment_daily_usage(user["id"], today_str, access_token=tok)
+            usage_count = store.increment_daily_usage(user["id"], ctx["today_str"], access_token=tok)
         else:
             usage_count = req.guest_usage_count + 1
 
     return {
         "ok": ok,
         "paywall": False,
-        "display_q": display_q,
+        "display_q": ctx["display_q"],
         "reply": reply,
         "usage_count": usage_count,
-        "discovered_mistakes": discovered_mistakes,
-        "mistake_move_uci": mistake_move_uci,
+        "discovered_mistakes": ctx["discovered_mistakes"],
+        "mistake_move_uci": ctx["mistake_move_uci"],
     }
+
+
+@app.post("/api/coach/stream")
+def api_coach_stream(req: CoachAskRequest, authorization: Optional[str] = Header(default=None)):
+    if not check_server_rate_limit():
+        raise HTTPException(status_code=429, detail="יותר מדי בקשות בדקה האחרונה. נסה שוב בעוד מספר שניות.")
+
+    user, tok = _resolve_user(authorization)
+    ctx = _prepare_coach_context(req, user, tok)
+
+    def event_stream():
+        if ctx["paywall"]:
+            yield f"data: {json.dumps({'type': 'done', 'ok': False, 'paywall': True, 'reply': ctx['reply']}, ensure_ascii=False)}\n\n"
+            return
+
+        if ctx["discovered_mistakes"] or ctx["mistake_move_uci"]:
+            yield f"data: {json.dumps({'type': 'meta', 'discovered_mistakes': ctx['discovered_mistakes'], 'mistake_move_uci': ctx['mistake_move_uci']}, ensure_ascii=False)}\n\n"
+
+        full_text = []
+        ok_final = False
+        err_msg = ""
+        for ev_type, payload in stream_coach_reply(
+            ctx["system_prompt"],
+            ctx["user_payload"],
+            ai_engine_mode=req.ai_engine_mode,
+            gemini_api_key=ctx["effective_gemini_key"],
+            is_followup=ctx["is_followup"],
+        ):
+            if ev_type == "delta":
+                full_text.append(payload)
+                yield f"data: {json.dumps({'type': 'delta', 'text': payload}, ensure_ascii=False)}\n\n"
+            elif ev_type == "done":
+                ok_final = bool(payload)
+            elif ev_type == "error":
+                err_msg = payload
+
+        usage_count = req.guest_usage_count
+        if ok_final:
+            if user:
+                usage_count = store.increment_daily_usage(user["id"], ctx["today_str"], access_token=tok)
+            else:
+                usage_count = req.guest_usage_count + 1
+
+        yield f"data: {json.dumps({'type': 'done', 'ok': ok_final, 'paywall': False, 'reply': ''.join(full_text) if ok_final else err_msg, 'usage_count': usage_count}, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(event_stream(), media_type="text/event-stream")
 
 
 @app.post("/api/puzzle/check")

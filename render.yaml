@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: rubinstein-chess-atelier
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PRO_UNLOCK_CODES
+        sync: false
+      - key: ALLOW_FREE_SYSTEM_GEMINI
+        value: "false"

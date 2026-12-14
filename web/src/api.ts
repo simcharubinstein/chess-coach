@@ -25,6 +25,71 @@ export const api = {
       body: JSON.stringify({ fen, pgn, play_color: playColor }),
     }),
 
+  evalSeries: (fens: string[]) =>
+    apiFetch<{ series: { ply: number; white_pct: number; label: string; cp: number }[] }>('/api/eval-series', {
+      method: 'POST',
+      body: JSON.stringify({ fens }),
+    }),
+
+  streamCoach: async (
+    payload: {
+      fen: string;
+      pgn: string;
+      question: string;
+      mode: 'analysis' | 'blunder' | 'opening' | 'puzzle_explain';
+      skill_level: string;
+      ai_engine_mode: string;
+      user_gemini_api_key: string;
+      history: { role: string; content: string }[];
+      extra_context?: string;
+      guest_usage_count: number;
+    },
+    token: string,
+    callbacks: {
+      onDelta: (text: string) => void;
+      onMeta?: (meta: { discovered_mistakes?: PuzzleItem[]; mistake_move_uci?: string }) => void;
+      onDone: (res: { ok: boolean; paywall?: boolean; reply: string; usage_count?: number }) => void;
+    }
+  ) => {
+    const headers = new Headers({ 'Content-Type': 'application/json' });
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    const res = await fetch('/api/coach/stream', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok || !res.body) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.detail || 'שגיאת תקשורת מול השרת');
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n\n');
+      buffer = parts.pop() || '';
+      for (const part of parts) {
+        const line = part.trim();
+        if (!line.startsWith('data:')) continue;
+        try {
+          const evt = JSON.parse(line.slice(5).trim());
+          if (evt.type === 'delta' && evt.text) {
+            callbacks.onDelta(evt.text);
+          } else if (evt.type === 'meta' && callbacks.onMeta) {
+            callbacks.onMeta(evt);
+          } else if (evt.type === 'done') {
+            callbacks.onDone(evt);
+          }
+        } catch {
+          // ignore malformed SSE chunk
+        }
+      }
+    }
+  },
+
   parsePosition: (text: string) =>
     apiFetch<{ fen: string; pgn: string; positions: { fen: string; label: string; from?: string; to?: string }[] }>(
       '/api/parse-position',

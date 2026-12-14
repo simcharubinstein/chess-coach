@@ -6,6 +6,7 @@ import { CoachPanel } from './components/CoachPanel';
 import { ClubPanel } from './components/ClubPanel';
 import { LiquidBottomDock, DockTabId } from './components/LiquidBottomDock';
 import { AccountModal, SettingsModal } from './components/Modals';
+import type { EvalPoint } from './components/EvalGraph';
 import type {
   AiEngineMode,
   BoardTheme,
@@ -67,6 +68,7 @@ export function App() {
   const [orientation, setOrientation] = useState<'white' | 'black'>('white');
   const [fullPgn, setFullPgn] = useState<string>('');
   const [evalData, setEvalData] = useState<EvalResult | null>(null);
+  const [evalSeries, setEvalSeries] = useState<EvalPoint[]>([]);
   const [mistakeMoveUci, setMistakeMoveUci] = useState<string>('');
 
   const [playColor, setPlayColor] = useState<'w' | 'b'>('w');
@@ -127,6 +129,27 @@ export function App() {
       cancelled = true;
     };
   }, [currentFen, fullPgn, gameMode, playColor]);
+
+  // Compute advantage sparkline whenever game history updates
+  useEffect(() => {
+    if (gameMode !== 'analysis' || history.length < 2) {
+      setEvalSeries([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api
+        .evalSeries(history.map((h) => h.fen))
+        .then((res) => {
+          if (!cancelled) setEvalSeries(res.series || []);
+        })
+        .catch(() => {});
+    }, 180);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [history, gameMode]);
 
   // Play mode: trigger computer move if it's AI turn
   useEffect(() => {
@@ -239,11 +262,14 @@ export function App() {
   ) => {
     const cleanQ = rawQ.trim() || (mode === 'blunder' ? 'ניתוח טעויות גסות בעמדה' : 'ניתוח אסטרטגי וטקטי מקיף של העמדה הנוכחית');
     const userMsg: ChatMessage = { id: `${Date.now()}_u`, role: 'user', content: cleanQ, fen: currentFen };
+    const assistantMsgId = `${Date.now()}_a`;
     setMessages((prev) => [...prev, userMsg]);
     setIsThinking(true);
 
+    let streamedInserted = false;
+    let accumulated = '';
     try {
-      const res = await api.askCoach(
+      await api.streamCoach(
         {
           fen: currentFen,
           pgn: fullPgn,
@@ -256,18 +282,40 @@ export function App() {
           extra_context: extraContext || '',
           guest_usage_count: guestUsage,
         },
-        token
+        token,
+        {
+          onMeta: (meta) => {
+            if (meta.mistake_move_uci) setMistakeMoveUci(meta.mistake_move_uci);
+            if (meta.discovered_mistakes?.length) {
+              setMistakes((prev) => [...meta.discovered_mistakes!, ...prev]);
+            }
+          },
+          onDelta: (chunk) => {
+            accumulated += chunk;
+            if (!streamedInserted) {
+              streamedInserted = true;
+              setIsThinking(false);
+              setMessages((prev) => [...prev, { id: assistantMsgId, role: 'assistant', content: accumulated }]);
+            } else {
+              setMessages((prev) => prev.map((m) => (m.id === assistantMsgId ? { ...m, content: accumulated } : m)));
+            }
+          },
+          onDone: (res) => {
+            if (typeof res.usage_count === 'number') {
+              if (user) setUserUsage(res.usage_count);
+              else {
+                setGuestUsage(res.usage_count);
+                localStorage.setItem('rubinstein_guest_usage', String(res.usage_count));
+              }
+            }
+            if (!streamedInserted) {
+              setMessages((prev) => [...prev, { id: assistantMsgId, role: 'assistant', content: res.reply }]);
+            } else if (!res.ok && res.reply) {
+              setMessages((prev) => prev.map((m) => (m.id === assistantMsgId ? { ...m, content: res.reply } : m)));
+            }
+          },
+        }
       );
-      if (user) setUserUsage(res.usage_count);
-      else {
-        setGuestUsage(res.usage_count);
-        localStorage.setItem('rubinstein_guest_usage', String(res.usage_count));
-      }
-      if (res.mistake_move_uci) setMistakeMoveUci(res.mistake_move_uci);
-      if (res.discovered_mistakes?.length) {
-        setMistakes((prev) => [...res.discovered_mistakes, ...prev]);
-      }
-      setMessages((prev) => [...prev, { id: `${Date.now()}_a`, role: 'assistant', content: res.reply }]);
     } catch (e: any) {
       setMessages((prev) => [
         ...prev,
@@ -480,6 +528,9 @@ export function App() {
               gameMode={gameMode}
               skillLevel={skillLevel}
               evalData={evalData}
+              evalSeries={evalSeries}
+              activePly={ply}
+              onJumpPly={(idx) => setPly(Math.max(0, Math.min(history.length - 1, idx)))}
               currentFen={currentFen}
               fullPgn={fullPgn}
               messages={messages}

@@ -621,3 +621,131 @@ def generate_coach_reply(
     if reply:
         return True, reply
     return False, "המנוע החינמי עמוס כרגע. נסה שוב בעוד כ-20 שניות, או עבור ל-Gemini בהגדרות."
+
+
+def stream_coach_reply(
+    system_prompt,
+    user_payload,
+    ai_engine_mode="free",
+    gemini_api_key="",
+    is_followup=False,
+):
+    """Yield (event_type, payload) tuples: ('delta', text) or ('done', ok_bool) or ('error', msg)."""
+    if ai_engine_mode == "gemini":
+        if not gemini_api_key:
+            yield ("error", "לא הוגדר מפתח Gemini. הדבק מפתח בהגדרות או עבור למנוע החינמי.")
+            return
+        client = genai.Client(api_key=gemini_api_key)
+        models_to_try = (
+            ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-2.0-flash"]
+            if is_followup
+            else ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3.5-flash-lite"]
+        )
+        for m_name in models_to_try:
+            for attempt in range(1, 3):
+                try:
+                    cfg = (
+                        types.GenerateContentConfig(
+                            system_instruction=system_prompt,
+                            thinking_config=types.ThinkingConfig(thinking_budget=4096),
+                        )
+                        if "pro" in m_name
+                        else types.GenerateContentConfig(system_instruction=system_prompt)
+                    )
+                    emitted = False
+                    for chunk in client.models.generate_content_stream(model=m_name, contents=user_payload, config=cfg):
+                        txt = getattr(chunk, "text", None)
+                        if txt:
+                            emitted = True
+                            yield ("delta", txt)
+                    if emitted:
+                        yield ("done", True)
+                        return
+                except Exception as exc:
+                    err_str = str(exc)
+                    logger.exception("Gemini stream failed on %s (attempt %d)", m_name, attempt)
+                    if _is_invalid_key_err(err_str):
+                        yield ("error", "מפתח ה-Gemini שהוזן אינו תקין או פג תוקף. ניתן לתקן או להסיר אותו בהגדרות.")
+                        return
+                    if _is_transient_err(err_str) and attempt < 2:
+                        time.sleep(2 * attempt)
+                        continue
+                    break
+        yield ("error", "שרת ה-Gemini עמוס כרגע. נסה שוב בעוד מספר שניות או עבור למנוע החינמי.")
+        return
+
+    reply = run_free_ai_engine(system_prompt, user_payload)
+    if not reply:
+        yield ("error", "המנוע החינמי עמוס כרגע. נסה שוב בעוד כ-20 שניות, או עבור ל-Gemini בהגדרות.")
+        return
+    words = reply.split(" ")
+    buf = []
+    for w in words:
+        buf.append(w)
+        if len(buf) >= 4:
+            yield ("delta", " ".join(buf) + " ")
+            buf = []
+            time.sleep(0.025)
+    if buf:
+        yield ("delta", " ".join(buf))
+    yield ("done", True)
+
+
+def compute_eval_series(fens):
+    """Compute white advantage percentage (5..95) and cp label across a list of FENs."""
+    sample = (fens or [])[:64]
+    if not sample:
+        return []
+    sf_path = find_stockfish_binary()
+    results = []
+    piece_vals = {chess.PAWN: 100, chess.KNIGHT: 320, chess.BISHOP: 330, chess.ROOK: 500, chess.QUEEN: 900}
+
+    def quick_white_cp(b):
+        if b.is_checkmate():
+            return -2000 if b.turn == chess.WHITE else 2000
+        score = 0
+        for sq in chess.SQUARES:
+            p = b.piece_at(sq)
+            if p and p.piece_type in piece_vals:
+                v = piece_vals[p.piece_type]
+                score += v if p.color == chess.WHITE else -v
+        for sq in (chess.D4, chess.E4, chess.D5, chess.E5):
+            p = b.piece_at(sq)
+            if p:
+                score += 22 if p.color == chess.WHITE else -22
+        return score
+
+    if sf_path:
+        try:
+            with _stockfish_semaphore:
+                with chess.engine.SimpleEngine.popen_uci(sf_path) as engine:
+                    for idx, fen_str in enumerate(sample):
+                        b = chess.Board(fen_str)
+                        info = engine.analyse(b, chess.engine.Limit(time=0.035))
+                        sc = info.get("score")
+                        cp = 0
+                        lbl = "0.0"
+                        if sc:
+                            ws = sc.white()
+                            if ws.is_mate():
+                                m = ws.mate()
+                                cp = 1500 if m > 0 else -1500
+                                lbl = f"M{m}"
+                            else:
+                                cp = ws.score() or 0
+                                lbl = f"{cp/100:+.1f}"
+                        pct = max(5, min(95, int(50 + (cp / 14))))
+                        results.append({"ply": idx, "white_pct": pct, "label": lbl, "cp": cp})
+            return results
+        except Exception:
+            results = []
+
+    for idx, fen_str in enumerate(sample):
+        try:
+            b = chess.Board(fen_str)
+            cp = quick_white_cp(b)
+            pct = max(5, min(95, int(50 + (cp / 14))))
+            results.append({"ply": idx, "white_pct": pct, "label": f"{cp/100:+.1f}", "cp": cp})
+        except Exception:
+            results.append({"ply": idx, "white_pct": 50, "label": "0.0", "cp": 0})
+    return results

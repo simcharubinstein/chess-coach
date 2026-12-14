@@ -3,11 +3,15 @@ import { motion } from 'framer-motion';
 import { Send, SearchCode, Trash2, ChevronDown, Lightbulb, Eye, ArrowLeft, Sparkles, Globe, Upload } from 'lucide-react';
 import type { ChatMessage, EvalResult, GameMode, PlatformGame, PuzzleItem, SavedGame, SkillLevel, WeeklyReport } from '../types';
 import { api } from '../api';
+import { EvalGraph, type EvalPoint } from './EvalGraph';
 
 interface Props {
   gameMode: GameMode;
   skillLevel: SkillLevel;
   evalData: EvalResult | null;
+  evalSeries: EvalPoint[];
+  activePly: number;
+  onJumpPly: (ply: number) => void;
   currentFen: string;
   fullPgn: string;
   messages: ChatMessage[];
@@ -34,6 +38,9 @@ export const CoachPanel: React.FC<Props> = ({
   gameMode,
   skillLevel,
   evalData,
+  evalSeries,
+  activePly,
+  onJumpPly,
   currentFen,
   fullPgn,
   messages,
@@ -467,6 +474,7 @@ export const CoachPanel: React.FC<Props> = ({
               ))}
             </div>
           )}
+          <EvalGraph series={evalSeries} activePly={activePly} onSelectPly={onJumpPly} isDark={isDark} />
         </div>
       )}
 
