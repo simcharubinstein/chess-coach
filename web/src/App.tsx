@@ -1,0 +1,574 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { RefreshCw, SignalLow, SignalMedium, SignalHigh } from 'lucide-react';
+import { api } from './api';
+import { ChessBoardStage } from './components/ChessBoardStage';
+import { CoachPanel } from './components/CoachPanel';
+import { ClubPanel } from './components/ClubPanel';
+import { LiquidBottomDock, DockTabId } from './components/LiquidBottomDock';
+import { AccountModal, SettingsModal } from './components/Modals';
+import type {
+  AiEngineMode,
+  BoardTheme,
+  ChatMessage,
+  EvalResult,
+  GameMode,
+  HistoryPosition,
+  PlatformGame,
+  PlayDifficulty,
+  PuzzleItem,
+  SavedGame,
+  SkillLevel,
+  UiTheme,
+  UserProfile,
+} from './types';
+
+const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const SAMPLE_BLUNDER_PGN = '1. e4 e5 2. Nf3 f6';
+const DEFAULT_SAMPLE_PUZZLE: PuzzleItem = {
+  id: 'sample_f6',
+  title: 'דוגמה: עונש על פתיחה חלשה (2...f6)',
+  fen: 'rnbqkbnr/pppp2pp/5p2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3',
+  fen_before: 'rnbqkbnr/pppp2pp/5p2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3',
+  fen_after: 'rnbqkbnr/pppp2pp/5p2/4N3/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 0 3',
+  pgn: SAMPLE_BLUNDER_PGN,
+  mistake_uci: 'd2d4',
+  best_uci: 'f3e5',
+  best_san: 'Nxe5',
+  drop_cp: 260,
+  motif: 'טעות בפתיחה',
+};
+const FREE_DAILY_LIMIT = 3;
+
+export function App() {
+  const [uiTheme, setUiTheme] = useState<UiTheme>(() => (localStorage.getItem('rubinstein_ui_theme') === 'dark' ? 'dark' : 'light'));
+  const [boardTheme, setBoardTheme] = useState<BoardTheme>(() => {
+    const b = localStorage.getItem('rubinstein_board_theme');
+    return b === 'walnut' || b === 'emerald' || b === 'obsidian' ? b : 'slate';
+  });
+  const [skillLevel, setSkillLevel] = useState<SkillLevel>(() =>
+    localStorage.getItem('rubinstein_skill_level') === 'מתקדם' ? 'מתקדם' : 'מתחיל'
+  );
+  const [aiMode, setAiMode] = useState<AiEngineMode>(() =>
+    localStorage.getItem('rubinstein_ai_mode') === 'gemini' ? 'gemini' : 'free'
+  );
+  const [geminiKey, setGeminiKey] = useState<string>(() => localStorage.getItem('rubinstein_gemini_key') || '');
+
+  const [gameMode, setGameMode] = useState<GameMode>('analysis');
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const [token, setToken] = useState<string>(() => localStorage.getItem('rubinstein_auth_token') || '');
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [guestUsage, setGuestUsage] = useState<number>(() => Number(localStorage.getItem('rubinstein_guest_usage') || '0'));
+  const [userUsage, setUserUsage] = useState<number>(0);
+
+  const [history, setHistory] = useState<HistoryPosition[]>([{ fen: START_FEN, label: 'עמדת פתיחה' }]);
+  const [ply, setPly] = useState<number>(0);
+  const [orientation, setOrientation] = useState<'white' | 'black'>('white');
+  const [fullPgn, setFullPgn] = useState<string>('');
+  const [evalData, setEvalData] = useState<EvalResult | null>(null);
+  const [mistakeMoveUci, setMistakeMoveUci] = useState<string>('');
+
+  const [playColor, setPlayColor] = useState<'w' | 'b'>('w');
+  const [playDifficulty, setPlayDifficulty] = useState<PlayDifficulty>('בינוני');
+
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isThinking, setIsThinking] = useState(false);
+  const [savedGames, setSavedGames] = useState<SavedGame[]>([]);
+  const [mistakes, setMistakes] = useState<PuzzleItem[]>([DEFAULT_SAMPLE_PUZZLE]);
+  const [activePuzzleId, setActivePuzzleId] = useState<string>(DEFAULT_SAMPLE_PUZZLE.id);
+  const [puzzleFeedback, setPuzzleFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [puzzleSolved, setPuzzleSolved] = useState<boolean>(false);
+
+  const isDark = uiTheme === 'dark';
+  const currentFen = history[ply]?.fen || START_FEN;
+  const activePuzzle = useMemo(
+    () => mistakes.find((m) => m.id === activePuzzleId) || mistakes[0] || null,
+    [mistakes, activePuzzleId]
+  );
+
+  // Sync theme attributes & localStorage
+  useEffect(() => {
+    document.documentElement.setAttribute('data-ui-theme', uiTheme);
+    document.documentElement.setAttribute('data-board-theme', boardTheme);
+    localStorage.setItem('rubinstein_ui_theme', uiTheme);
+    localStorage.setItem('rubinstein_board_theme', boardTheme);
+    localStorage.setItem('rubinstein_skill_level', skillLevel);
+    localStorage.setItem('rubinstein_ai_mode', aiMode);
+    if (geminiKey) localStorage.setItem('rubinstein_gemini_key', geminiKey);
+    else localStorage.removeItem('rubinstein_gemini_key');
+  }, [uiTheme, boardTheme, skillLevel, aiMode, geminiKey]);
+
+  // Initial auth sync
+  useEffect(() => {
+    if (!token) return;
+    api
+      .syncUser(token)
+      .then((res) => {
+        setUser(res.user);
+        if (res.saved_games?.length) setSavedGames(res.saved_games);
+        if (res.mistakes?.length) setMistakes(res.mistakes);
+        setUserUsage(res.usage_count || 0);
+      })
+      .catch(() => {});
+  }, [token]);
+
+  // Evaluate position whenever FEN changes
+  useEffect(() => {
+    if (gameMode === 'puzzle' || gameMode === 'club') return;
+    let cancelled = false;
+    api
+      .evalPosition(currentFen, fullPgn, playColor)
+      .then((res) => {
+        if (!cancelled) setEvalData(res);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [currentFen, fullPgn, gameMode, playColor]);
+
+  // Play mode: trigger computer move if it's AI turn
+  useEffect(() => {
+    if (gameMode !== 'play') return;
+    if (ply !== history.length - 1) return;
+    const fenTurn = currentFen.split(' ')[1] || 'w';
+    const aiTurn = playColor === 'w' ? 'b' : 'w';
+    if (fenTurn !== aiTurn) return;
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api
+        .playMove(currentFen, playDifficulty)
+        .then((res) => {
+          if (cancelled || !res.move_uci) return;
+          setHistory((prev) => {
+            const nextList = [...prev.slice(0, ply + 1), { fen: res.fen, label: res.label || res.san || '', from: res.from, to: res.to }];
+            setPly(nextList.length - 1);
+            setFullPgn(nextList.slice(1).map((x) => x.label).join(' '));
+            return nextList;
+          });
+        })
+        .catch(() => {});
+    }, 240);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [gameMode, currentFen, ply, history.length, playColor, playDifficulty]);
+
+  const loadPuzzleIntoBoard = useCallback((p: PuzzleItem) => {
+    const f = p.fen_before || p.fen || START_FEN;
+    const turn = f.split(' ')[1] === 'b' ? 'black' : 'white';
+    setActivePuzzleId(p.id);
+    setHistory([{ fen: f, label: 'עמדת תרגול' }]);
+    setPly(0);
+    setOrientation(turn);
+    setMistakeMoveUci('');
+    setPuzzleFeedback(null);
+    setPuzzleSolved(false);
+  }, []);
+
+  const handleDockSelect = (tab: DockTabId) => {
+    if (tab === 'account') {
+      setAccountOpen(true);
+      return;
+    }
+    if (tab === 'settings') {
+      setSettingsOpen(true);
+      return;
+    }
+    setAccountOpen(false);
+    setSettingsOpen(false);
+    setGameMode(tab);
+    if (tab === 'play') {
+      setOrientation(playColor === 'b' ? 'black' : 'white');
+    } else if (tab === 'puzzle' && activePuzzle) {
+      loadPuzzleIntoBoard(activePuzzle);
+    }
+  };
+
+  const handleBoardMove = async (newFen: string, pgn: string, label: string, from: string, to: string, moveUci: string) => {
+    if (gameMode === 'puzzle' && activePuzzle && !puzzleSolved) {
+      const fenBefore = activePuzzle.fen_before || activePuzzle.fen || currentFen;
+      try {
+        const res = await api.checkPuzzle(
+          {
+            fen_before: fenBefore,
+            move_uci: moveUci,
+            best_uci: activePuzzle.best_uci,
+            mistake_uci: activePuzzle.mistake_uci,
+            puzzle_id: activePuzzle.id,
+          },
+          token
+        );
+        setPuzzleFeedback({ ok: res.ok, text: res.feedback });
+        if (res.ok) {
+          setPuzzleSolved(true);
+          setHistory((prev) => [...prev.slice(0, ply + 1), { fen: newFen, label, from, to }]);
+          setPly((p) => p + 1);
+          setMistakes((prev) =>
+            prev.map((m) =>
+              m.id === activePuzzle.id
+                ? { ...m, attempts: (m.attempts || 0) + 1, solved_count: (m.solved_count || 0) + 1, mastered: (m.solved_count || 0) + 1 >= 2 }
+                : m
+            )
+          );
+        } else {
+          // Reset back to puzzle starting position
+          setHistory([{ fen: fenBefore, label: 'עמדת תרגול' }]);
+          setPly(0);
+        }
+      } catch {
+        // ignore network check error
+      }
+      return;
+    }
+
+    const nextHistory = [...history.slice(0, ply + 1), { fen: newFen, label, from, to }];
+    setHistory(nextHistory);
+    setPly(nextHistory.length - 1);
+    setFullPgn(pgn);
+    setMistakeMoveUci('');
+  };
+
+  const handleAskCoach = async (
+    rawQ: string,
+    mode: 'analysis' | 'blunder' | 'opening' | 'puzzle_explain',
+    extraContext?: string
+  ) => {
+    const cleanQ = rawQ.trim() || (mode === 'blunder' ? 'ניתוח טעויות גסות בעמדה' : 'ניתוח אסטרטגי וטקטי מקיף של העמדה הנוכחית');
+    const userMsg: ChatMessage = { id: `${Date.now()}_u`, role: 'user', content: cleanQ, fen: currentFen };
+    setMessages((prev) => [...prev, userMsg]);
+    setIsThinking(true);
+
+    try {
+      const res = await api.askCoach(
+        {
+          fen: currentFen,
+          pgn: fullPgn,
+          question: rawQ,
+          mode,
+          skill_level: skillLevel,
+          ai_engine_mode: aiMode,
+          user_gemini_api_key: geminiKey,
+          history: messages.slice(-8).map((m) => ({ role: m.role, content: m.content })),
+          extra_context: extraContext || '',
+          guest_usage_count: guestUsage,
+        },
+        token
+      );
+      if (user) setUserUsage(res.usage_count);
+      else {
+        setGuestUsage(res.usage_count);
+        localStorage.setItem('rubinstein_guest_usage', String(res.usage_count));
+      }
+      if (res.mistake_move_uci) setMistakeMoveUci(res.mistake_move_uci);
+      if (res.discovered_mistakes?.length) {
+        setMistakes((prev) => [...res.discovered_mistakes, ...prev]);
+      }
+      setMessages((prev) => [...prev, { id: `${Date.now()}_a`, role: 'assistant', content: res.reply }]);
+    } catch (e: any) {
+      setMessages((prev) => [
+        ...prev,
+        { id: `${Date.now()}_err`, role: 'assistant', content: e.message || 'שגיאה בקבלת תשובה מהמאמן.' },
+      ]);
+    } finally {
+      setIsThinking(false);
+    }
+  };
+
+  const handleLoadPositionText = async (text: string) => {
+    try {
+      const res = await api.parsePosition(text);
+      setHistory(res.positions);
+      setPly(res.positions.length - 1);
+      setFullPgn(res.pgn);
+      setMistakeMoveUci('');
+      if (res.pgn) {
+        const entry: SavedGame = { title: `משחק (${res.positions.length - 1} מסעים)`, pgn: res.pgn, fen: res.fen };
+        setSavedGames((prev) => [entry, ...prev.filter((g) => g.pgn !== res.pgn)].slice(0, 40));
+        if (token) {
+          api.saveGame(entry, token).catch(() => {});
+        }
+      }
+    } catch (e: any) {
+      setMessages((prev) => [...prev, { id: `${Date.now()}_pe`, role: 'assistant', content: e.message }]);
+    }
+  };
+
+  const startNewPlayGame = (color: 'w' | 'b') => {
+    setPlayColor(color);
+    setOrientation(color === 'b' ? 'black' : 'white');
+    setHistory([{ fen: START_FEN, label: 'עמדת פתיחה' }]);
+    setPly(0);
+    setFullPgn('');
+    setMistakeMoveUci('');
+  };
+
+  const modeTitleMap: Record<GameMode, string> = {
+    analysis: 'ניתוח עמדה',
+    play: 'משחק מול מחשב',
+    puzzle: 'תרגול טעויות',
+    club: 'מועדון ומאמן',
+  };
+
+  const effectiveUsage = user ? userUsage : guestUsage;
+  const remFree = Math.max(0, FREE_DAILY_LIMIT - effectiveUsage);
+  const planLabel = user?.plan_tier === 'club' ? 'מועדון' : user?.plan_tier === 'pro' ? 'Pro' : geminiKey ? 'מפתח אישי' : `חינמי · ${remFree}/${FREE_DAILY_LIMIT}`;
+  const evalBadgeText =
+    gameMode === 'puzzle'
+      ? puzzleSolved
+        ? 'חידה נפתרה!'
+        : `חידה · תור ה${currentFen.split(' ')[1] === 'b' ? 'שחור' : 'לבן'} למצוא את המסע הטוב ביותר`
+      : gameMode === 'play'
+      ? evalData?.play_status || 'תורך לשחק'
+      : skillLevel === 'מתחיל'
+      ? evalData?.human_eval || 'עמדה מאוזנת'
+      : `STOCKFISH EVAL: ${evalData?.eval_str || '0.0'} · ${evalData?.human_eval || 'עמדה מאוזנת'}`;
+
+  return (
+    <div className="min-h-screen pb-28 px-3 sm:px-6 pt-3 sm:pt-5 max-w-[1360px] mx-auto">
+      {/* Architectural Atelier Header */}
+      <header dir="rtl" className="atelier-glass rounded-[24px] px-4 py-3 sm:px-6 sm:py-3.5 mb-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div className="flex items-center gap-3">
+          <div
+            className="w-10 h-10 sm:w-12 sm:h-12 rounded-[14px] flex items-center justify-center font-editorial text-2xl font-black border shrink-0"
+            style={{ background: 'var(--bg-subtle)', borderColor: 'var(--glass-border)', color: 'var(--accent-primary)' }}
+          >
+            ♔
+          </div>
+          <div>
+            <h1 className="font-editorial text-2xl sm:text-[28px] font-bold leading-none tracking-tight">
+              רובינשטיין<span style={{ color: 'var(--accent-gold)' }}>.</span>
+            </h1>
+            <p className="text-[11px] sm:text-xs font-semibold tracking-wide mt-1" style={{ color: 'var(--ink-secondary)' }}>
+              ATELIER · מאמן שחמט אישי
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span
+            className="px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border"
+            style={{ color: 'var(--accent-primary)', background: 'var(--accent-tint)', borderColor: 'var(--border-hairline)' }}
+          >
+            {modeTitleMap[gameMode]}
+          </span>
+          <span
+            className="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border"
+            style={{ color: 'var(--accent-gold)', background: 'rgba(180,131,62,0.10)', borderColor: 'rgba(180,131,62,0.25)' }}
+          >
+            {planLabel}
+          </span>
+          <span
+            className="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border"
+            style={{ color: 'var(--ink-secondary)', background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+          >
+            {user?.display_name || 'אורח'}
+          </span>
+          <span
+            className="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border"
+            style={{ color: 'var(--ink-secondary)', background: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+          >
+            רמה: {skillLevel} · {aiMode === 'gemini' ? 'Gemini' : 'AI חינמי'}
+          </span>
+        </div>
+      </header>
+
+      {/* Play Mode Secondary Controls */}
+      {gameMode === 'play' && (
+        <div dir="rtl" className="atelier-glass w-full sm:w-fit rounded-full p-1.5 mb-3 flex items-center gap-1.5">
+          {(['w', 'b'] as const).map((col) => (
+            <button
+              key={col}
+              type="button"
+              onClick={() => startNewPlayGame(col)}
+              className="h-9 px-4 rounded-full text-xs font-bold cursor-pointer border transition"
+              style={
+                playColor === col
+                  ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff', borderColor: 'transparent' }
+                  : { background: 'transparent', borderColor: 'transparent', color: 'var(--ink-secondary)' }
+              }
+            >
+              {col === 'w' ? '♔ לבן' : '♚ שחור'}
+            </button>
+          ))}
+          <div className="w-px h-5 mx-0.5" style={{ background: 'var(--border-hairline)' }} />
+          {[
+            { id: 'קל' as PlayDifficulty, Icon: SignalLow },
+            { id: 'בינוני' as PlayDifficulty, Icon: SignalMedium },
+            { id: 'חזק' as PlayDifficulty, Icon: SignalHigh },
+          ].map(({ id, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setPlayDifficulty(id)}
+              title={`קושי: ${id}`}
+              className="h-9 px-3 rounded-full text-xs font-semibold flex items-center gap-1 cursor-pointer border transition"
+              style={
+                playDifficulty === id
+                  ? { background: 'var(--accent-primary)', color: isDark ? '#071310' : '#fff', borderColor: 'transparent' }
+                  : { background: 'transparent', borderColor: 'transparent', color: 'var(--ink-secondary)' }
+              }
+            >
+              <Icon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{id}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => startNewPlayGame(playColor)}
+            title="משחק חדש"
+            className="h-9 px-3 rounded-full text-xs font-semibold flex items-center gap-1 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      {gameMode === 'club' ? (
+        <ClubPanel
+          user={user}
+          token={token}
+          currentFen={currentFen}
+          mistakes={mistakes}
+          isDark={isDark}
+          onUserUpdated={(u) => setUser(u)}
+          onOpenAccount={() => setAccountOpen(true)}
+          onGoPuzzles={() => handleDockSelect('puzzle')}
+        />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-[1.02fr_1.24fr] gap-4 sm:gap-5 items-start">
+          <div className="lg:atelier-glass lg:rounded-[26px] lg:p-5">
+            <ChessBoardStage
+              fen={currentFen}
+              history={history}
+              ply={ply}
+              orientation={orientation}
+              onFlip={() => setOrientation((o) => (o === 'white' ? 'black' : 'white'))}
+              onJumpPly={(idx) => setPly(Math.max(0, Math.min(history.length - 1, idx)))}
+              onMove={handleBoardMove}
+              whitePct={evalData?.white_pct ?? 50}
+              evalLabel={evalBadgeText}
+              bestMoveUci={
+                gameMode === 'puzzle'
+                  ? puzzleSolved
+                    ? activePuzzle?.best_uci || ''
+                    : ''
+                  : evalData?.best_uci || ''
+              }
+              mistakeMoveUci={
+                gameMode === 'puzzle'
+                  ? puzzleSolved
+                    ? activePuzzle?.mistake_uci || ''
+                    : ''
+                  : mistakeMoveUci
+              }
+              hideEval={gameMode === 'puzzle' && !puzzleSolved}
+              gameMode={gameMode}
+              playerColor={playColor}
+              puzzleLocked={gameMode === 'puzzle' && puzzleSolved}
+              boardTheme={boardTheme}
+              isDark={isDark}
+            />
+          </div>
+
+          <div className="atelier-glass rounded-[26px] p-4 sm:p-5">
+            <CoachPanel
+              gameMode={gameMode}
+              skillLevel={skillLevel}
+              evalData={evalData}
+              currentFen={currentFen}
+              fullPgn={fullPgn}
+              messages={messages}
+              isThinking={isThinking}
+              isDark={isDark}
+              onAskCoach={handleAskCoach}
+              onClearChat={() => setMessages([])}
+              onLoadPositionText={handleLoadPositionText}
+              onLoadSampleBlunder={() => {
+                handleLoadPositionText(SAMPLE_BLUNDER_PGN).then(() => setMistakeMoveUci('f7f6'));
+              }}
+              savedGames={savedGames}
+              onLoadSavedGame={(g) => handleLoadPositionText(g.pgn || g.fen)}
+              mistakes={mistakes}
+              activePuzzle={activePuzzle}
+              puzzleFeedback={puzzleFeedback}
+              puzzleSolved={puzzleSolved}
+              onSelectPuzzle={loadPuzzleIntoBoard}
+              onNextPuzzle={() => {
+                if (!mistakes.length) return;
+                const curIdx = mistakes.findIndex((m) => m.id === activePuzzle?.id);
+                loadPuzzleIntoBoard(mistakes[(curIdx + 1) % mistakes.length]);
+              }}
+              onSwitchToPuzzle={(p) => {
+                setMistakes((prev) => [p, ...prev.filter((x) => x.id !== p.id)]);
+                setGameMode('puzzle');
+                loadPuzzleIntoBoard(p);
+              }}
+              onLoadPlatformGame={(g) => {
+                setGameMode('analysis');
+                handleLoadPositionText(g.pgn || g.fen);
+              }}
+              token={token}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* True Native Touch-Draggable iOS Liquid Glass Bottom Dock */}
+      <LiquidBottomDock
+        activeTab={accountOpen ? 'account' : settingsOpen ? 'settings' : gameMode}
+        onSelect={handleDockSelect}
+        isDark={isDark}
+      />
+
+      {/* Glass Sheet Modals */}
+      <AccountModal
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        user={user}
+        token={token}
+        usageCount={effectiveUsage}
+        freeLimit={FREE_DAILY_LIMIT}
+        isDark={isDark}
+        onAuthSuccess={(data) => {
+          setUser(data.user);
+          setToken(data.token);
+          localStorage.setItem('rubinstein_auth_token', data.token);
+          if (data.saved_games?.length) setSavedGames(data.saved_games);
+          if (data.mistakes?.length) setMistakes(data.mistakes);
+          setUserUsage(data.usage_count || 0);
+        }}
+        onLogout={() => {
+          setUser(null);
+          setToken('');
+          localStorage.removeItem('rubinstein_auth_token');
+          setSavedGames([]);
+          setMistakes([DEFAULT_SAMPLE_PUZZLE]);
+          setUserUsage(0);
+        }}
+        onUserUpdated={(u) => setUser(u)}
+      />
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        uiTheme={uiTheme}
+        setUiTheme={setUiTheme}
+        boardTheme={boardTheme}
+        setBoardTheme={setBoardTheme}
+        skillLevel={skillLevel}
+        setSkillLevel={setSkillLevel}
+        aiMode={aiMode}
+        setAiMode={setAiMode}
+        geminiKey={geminiKey}
+        setGeminiKey={setGeminiKey}
+      />
+    </div>
+  );
+}
+
+export default App;

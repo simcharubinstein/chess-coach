@@ -1,0 +1,9 @@
+{
+  "name": "רובינשטיין · אטלייה שחמט",
+  "short_name": "רובינשטיין",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F4F2EC",
+  "theme_color": "#0E6B5E",
+  "orientation": "portrait"
+}
