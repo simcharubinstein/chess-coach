@@ -272,12 +272,19 @@ class TestOpeningCoursesAndPlans(unittest.TestCase):
         courses = get_curated_opening_courses()
         by_id = {c["id"]: c for c in courses}
         self.assertIn("jobava_london", by_id)
+        self.assertIn("black_lion", by_id)
 
         jobava = by_id["jobava_london"]
         self.assertEqual(jobava["side"], "w")
         self.assertGreaterEqual(jobava["total_nodes"], 50)
         self.assertGreaterEqual(len(jobava["blueprint"]["ideal_squares"]), 4)
         self.assertGreaterEqual(len(jobava["plans"]), 4)
+
+        lion = by_id["black_lion"]
+        self.assertEqual(lion["side"], "b")
+        self.assertGreaterEqual(lion["total_nodes"], 45)
+        self.assertGreaterEqual(len(lion["blueprint"]["ideal_squares"]), 4)
+        self.assertGreaterEqual(len(lion["plans"]), 5)
 
         for cid, course in by_id.items():
             plans = course.get("plans") or []
@@ -292,6 +299,11 @@ class TestOpeningCoursesAndPlans(unittest.TestCase):
         for san in ("d4", "d5", "Nc3", "Nf6", "Bf4"):
             b_jobava.push_san(san)
         self.assertIn("Jobava London", detect_opening_name_he("1. d4 d5 2. Nc3 Nf6 3. Bf4", b_jobava.fen()))
+
+        b_lion = chess.Board()
+        for san in ("e4", "d6", "d4", "Nf6", "Nc3", "Nbd7"):
+            b_lion.push_san(san)
+        self.assertIn("Black Lion", detect_opening_name_he("1. e4 d6 2. d4 Nf6 3. Nc3 Nbd7", b_lion.fen()))
 
 
 class TestStreamlitAppEndToEnd(unittest.TestCase):

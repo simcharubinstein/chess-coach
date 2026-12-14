@@ -2213,6 +2213,7 @@ def detect_opening_name_he(pgn_text, fen_str):
         ("e4 e6", "הגנה צרפתית (French Defense)"),
         ("e4 c6", "הגנת קארו-קאן (Caro-Kann)"),
         ("e4 d5", "הגנה סקנדינבית (Scandinavian)"),
+        ("e4 d6 d4 Nf6 Nc3 Nbd7", "האריה השחור (Black Lion)"),
         ("e4 d6", "הגנת פירץ (Pirc Defense)"),
         ("d4 d5 c4 e6", "גמביט המלכה הנדחה (QGD)"),
         ("d4 d5 c4 c6", "הגנה סלאבית (Slav Defense)"),
