@@ -127,6 +127,11 @@ export interface OpeningPlan {
   highlights: StrategicHighlight[];
 }
 
+export interface OpeningBlueprint {
+  ideal_squares: Array<{ piece: string; squares: string; why: string }>;
+  pressure_targets: Array<{ target: string; how: string }>;
+}
+
 export interface OpeningCourse {
   id: string;
   name: string;
@@ -136,4 +141,5 @@ export interface OpeningCourse {
   total_nodes: number;
   root: OpeningNode;
   plans?: OpeningPlan[];
+  blueprint?: OpeningBlueprint;
 }
