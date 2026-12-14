@@ -11,15 +11,53 @@
     @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
     :root {
-      --board-light: #EEF7FB;
-      --board-dark: #6BA4BE;
-      --accent: #0B7494;
-      --accent-soft: rgba(11, 116, 148, 0.10);
-      --ink: #0D2230;
-      --ink-muted: #4D6B7E;
+      --board-light: #EEECE6;
+      --board-dark: #6D8291;
+      --accent: #0E6B5E;
+      --accent-soft: rgba(14, 107, 94, 0.12);
+      --ink: #14171A;
+      --ink-muted: #58626B;
       --surface: rgba(255, 255, 255, 0.80);
-      --surface-subtle: rgba(242, 249, 253, 0.82);
+      --surface-subtle: rgba(235, 238, 232, 0.85);
       --border: rgba(255, 255, 255, 0.94);
+      --board-frame-border: rgba(255, 255, 255, 0.92);
+      --shadow-main: 0 18px 40px -14px rgba(20, 23, 26, 0.20), 0 4px 12px rgba(20, 23, 26, 0.06);
+      --eval-white: #F7F6F2;
+      --eval-black: #171B20;
+    }
+
+    html[data-ui-theme="dark"] {
+      --accent: #34D399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --ink: #F3F1EA;
+      --ink-muted: #98A3B3;
+      --surface: rgba(19, 24, 32, 0.82);
+      --surface-subtle: rgba(30, 39, 52, 0.80);
+      --border: rgba(255, 255, 255, 0.12);
+      --board-frame-border: rgba(255, 255, 255, 0.16);
+      --shadow-main: 0 22px 48px -14px rgba(0, 0, 0, 0.65), 0 4px 14px rgba(0, 0, 0, 0.30);
+      --eval-white: #EAE8E1;
+      --eval-black: #0D1117;
+    }
+
+    html[data-board-theme="slate"] {
+      --board-light: #ECEEE9;
+      --board-dark: #6B8292;
+    }
+
+    html[data-board-theme="walnut"] {
+      --board-light: #F1E5D1;
+      --board-dark: #8B633C;
+    }
+
+    html[data-board-theme="emerald"] {
+      --board-light: #EEEED2;
+      --board-dark: #547F57;
+    }
+
+    html[data-board-theme="obsidian"] {
+      --board-light: #525B6B;
+      --board-dark: #282E3A;
     }
 
     html, body {
@@ -54,10 +92,72 @@
       flex: 1;
       min-width: 0;
       max-width: 400px;
-      border-radius: 20px;
+      border-radius: 22px;
       overflow: hidden;
-      border: 1px solid rgba(11, 116, 148, 0.16);
-      box-shadow: 0 14px 34px -12px rgba(13, 56, 78, 0.16), 0 2px 8px rgba(13, 56, 78, 0.05);
+      border: 1.5px solid var(--board-frame-border);
+      box-shadow: var(--shadow-main), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .material-strip {
+      width: min(432px, 100%);
+      min-height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px 2px 30px;
+      box-sizing: border-box;
+      direction: ltr;
+    }
+
+    .material-strip.is-bottom {
+      margin-top: 4px;
+    }
+
+    .material-strip.is-top {
+      margin-bottom: 4px;
+    }
+
+    .cap-pieces {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1px;
+      min-height: 20px;
+    }
+
+    .cap-piece-img {
+      width: 17px;
+      height: 17px;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.22));
+    }
+
+    .cap-side-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .cap-adv {
+      font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.73rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 980px;
+      padding: 2px 8px;
+      display: none;
+    }
+
+    .cap-adv.visible {
+      display: inline-block;
+    }
+
+    #myBoard img[class*="piece-"] {
+      filter: drop-shadow(0 2px 3px rgba(13, 34, 48, 0.22));
+      transition: transform 0.12s ease;
     }
 
     #myBoard {
@@ -145,7 +245,19 @@
 
     .selected-sq {
       box-shadow: inset 0 0 0 3px var(--accent) !important;
-      background-color: rgba(11, 116, 148, 0.22) !important;
+      background-color: rgba(11, 116, 148, 0.24) !important;
+    }
+
+    .last-move-sq {
+      box-shadow: inset 0 0 0 999px rgba(250, 204, 21, 0.24) !important;
+    }
+
+    .king-in-check {
+      background-image: radial-gradient(circle at center, rgba(239, 68, 68, 0.72) 0%, rgba(239, 68, 68, 0.32) 55%, transparent 82%) !important;
+    }
+
+    .nav-btn.is-muted {
+      opacity: 0.48;
     }
 
     .legal-dot::after {
@@ -201,14 +313,14 @@
     }
 
     .eval-white-fill {
-      background: #F4FAFD;
+      background: var(--eval-white);
       width: 100%;
       height: var(--white-pct, 50%);
       transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .eval-black-fill {
-      background: #0D2230;
+      background: var(--eval-black);
       flex: 1;
       width: 100%;
     }
@@ -220,13 +332,13 @@
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
-      background: rgba(255, 255, 255, 0.84);
+      background: var(--surface);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(11, 116, 148, 0.18);
+      border: 1px solid var(--border);
       border-radius: 980px;
       padding: 6px 16px;
-      box-shadow: 0 6px 18px -6px rgba(11, 116, 148, 0.18);
+      box-shadow: var(--shadow-main);
       direction: rtl;
       unicode-bidi: plaintext;
     }
@@ -235,14 +347,14 @@
       display: flex;
       gap: 4px;
       width: min(432px, 100%);
-      margin-top: 10px;
+      margin-top: 8px;
       padding: 5px;
-      background: rgba(255, 255, 255, 0.74);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.95);
+      background: var(--surface);
+      backdrop-filter: blur(24px) saturate(185%);
+      -webkit-backdrop-filter: blur(24px) saturate(185%);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      box-shadow: 0 10px 28px -8px rgba(13, 56, 78, 0.14), 0 2px 6px rgba(13, 56, 78, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      box-shadow: var(--shadow-main);
       box-sizing: border-box;
       direction: ltr;
     }
@@ -273,10 +385,10 @@
     }
 
     .nav-btn:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.94);
-      border-color: rgba(11, 116, 148, 0.18);
+      background: var(--surface-subtle);
+      border-color: var(--border);
       color: var(--accent);
-      box-shadow: 0 3px 10px -3px rgba(13, 56, 78, 0.16);
+      box-shadow: 0 3px 10px -3px rgba(0, 0, 0, 0.16);
     }
 
     .nav-btn:active:not(:disabled) {
@@ -291,7 +403,7 @@
     .moves-panel {
       width: min(432px, 100%);
       margin-top: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
       border-radius: 18px;
       background: var(--surface);
       backdrop-filter: blur(22px) saturate(180%);
@@ -300,7 +412,7 @@
       overflow-y: auto;
       direction: ltr;
       box-sizing: border-box;
-      box-shadow: 0 10px 28px -10px rgba(13, 56, 78, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      box-shadow: var(--shadow-main);
     }
 
     .moves-empty {
@@ -316,7 +428,7 @@
       display: grid;
       grid-template-columns: 44px 1fr 1fr;
       align-items: stretch;
-      border-bottom: 1px solid rgba(11, 116, 148, 0.07);
+      border-bottom: 1px solid var(--accent-soft);
     }
 
     .move-row:nth-child(even) {
@@ -333,8 +445,8 @@
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: var(--ink-muted);
-      background: rgba(226, 243, 250, 0.75);
-      border-right: 1px solid rgba(11, 116, 148, 0.10);
+      background: var(--surface-subtle);
+      border-right: 1px solid var(--accent-soft);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -372,9 +484,14 @@
       border-radius: 6px;
     }
 
+    html[data-ui-theme="dark"] .move-cell.active-move {
+      color: #071310;
+    }
+
     .move-cell-empty {
       padding: 7px 12px;
-      color: #CBD5E1;
+      color: var(--ink-muted);
+      opacity: 0.45;
       font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
       font-size: 0.8rem;
       user-select: none;
@@ -392,7 +509,8 @@
       .moves-panel { width: 100%; max-width: 100%; max-height: 104px; border-radius: 16px; box-sizing: border-box; }
       .nav-btn { padding: 6px 4px; font-size: 0.8rem; min-height: 40px; }
       .nav-btn-sm { flex: 0 0 40px; min-width: 40px; }
-      .eval-badge { font-size: 0.75rem; padding: 6px 14px; margin-top: 8px; background: rgba(255, 255, 255, 0.86); color: var(--accent); border-color: rgba(11, 116, 148, 0.18); box-shadow: 0 6px 18px -6px rgba(11, 116, 148, 0.18); }
+      .material-strip { padding: 2px 4px; }
+      .eval-badge { font-size: 0.75rem; padding: 6px 14px; margin-top: 8px; background: var(--surface); color: var(--accent); border-color: var(--border); box-shadow: var(--shadow-main); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -404,6 +522,10 @@
   </style>
 </head>
 <body>
+  <div class="material-strip is-top" id="capTop">
+    <div class="cap-pieces" id="capTopPieces"></div>
+    <span class="cap-adv" id="capTopAdv"></span>
+  </div>
   <div class="board-stage">
     <div class="eval-bar-wrap" id="evalBar">
       <div class="eval-black-fill"></div>
@@ -413,6 +535,10 @@
       <div id="myBoard"></div>
       <svg id="arrowOverlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
     </div>
+  </div>
+  <div class="material-strip is-bottom" id="capBottom">
+    <div class="cap-pieces" id="capBottomPieces"></div>
+    <span class="cap-adv" id="capBottomAdv"></span>
   </div>
   <div class="promo-bar" id="promoBar">
     <span>הכתרה:</span>
@@ -437,6 +563,10 @@
     </button>
     <button type="button" class="nav-btn nav-btn-sm" id="btnEnd" title="סוף משחק (End)" aria-label="סוף משחק">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l10 8-10 8V4z"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+    </button>
+    <button type="button" class="nav-btn nav-btn-sm" id="btnSound" title="הפעל / השתק צלילי מסעים" aria-label="צלילי מסעים">
+      <svg id="soundIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <svg id="soundIconOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
     </button>
   </div>
   <div class="moves-panel" id="movesPanel"></div>
@@ -481,6 +611,198 @@
     var puzzleLocked = false;
     var lastOrientationNonce = -1;
     var lastSettingsSaveNonce = -1;
+    var soundEnabled = true;
+    var audioCtx = null;
+    var lastMoveSquares = null;
+
+    function initSoundPref() {
+      var st = getPersistentStorage();
+      if (st) {
+        var saved = st.getItem('rubinstein_sound_enabled');
+        if (saved === '0') soundEnabled = false;
+      }
+      updateSoundButtonUI();
+    }
+
+    function updateSoundButtonUI() {
+      var btn = document.getElementById('btnSound');
+      var onIco = document.getElementById('soundIconOn');
+      var offIco = document.getElementById('soundIconOff');
+      if (btn) btn.classList.toggle('is-muted', !soundEnabled);
+      if (onIco) onIco.style.display = soundEnabled ? 'block' : 'none';
+      if (offIco) offIco.style.display = soundEnabled ? 'none' : 'block';
+    }
+
+    function playChessSound(kind) {
+      if (!soundEnabled) return;
+      try {
+        var AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var now = audioCtx.currentTime;
+
+        function tone(freqStart, freqEnd, dur, vol, type, offset) {
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || 'triangle';
+          osc.frequency.setValueAtTime(freqStart, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + offset + dur);
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.linearRampToValueAtTime(vol, now + offset + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + dur + 0.01);
+        }
+
+        if (kind === 'check') {
+          tone(520, 740, 0.11, 0.14, 'sine', 0);
+          tone(780, 620, 0.14, 0.10, 'triangle', 0.06);
+        } else if (kind === 'capture') {
+          tone(260, 95, 0.085, 0.22, 'triangle', 0);
+          tone(420, 180, 0.055, 0.12, 'sine', 0.025);
+        } else {
+          tone(310, 125, 0.065, 0.16, 'triangle', 0);
+        }
+      } catch (e) {}
+    }
+
+    function applyBoardStatusHighlights(moveSquares) {
+      $('#myBoard .square-55d63').removeClass('last-move-sq king-in-check');
+      if (moveSquares && moveSquares.from && moveSquares.to) {
+        $('#myBoard .square-' + moveSquares.from).addClass('last-move-sq');
+        $('#myBoard .square-' + moveSquares.to).addClass('last-move-sq');
+      }
+      if (game && typeof game.in_check === 'function' && game.in_check()) {
+        var turn = game.turn();
+        var bArr = game.board();
+        var files = 'abcdefgh';
+        for (var r = 0; r < 8; r++) {
+          for (var c = 0; c < 8; c++) {
+            var p = bArr[r][c];
+            if (p && p.type === 'k' && p.color === turn) {
+              var kSq = files[c] + String(8 - r);
+              $('#myBoard .square-' + kSq).addClass('king-in-check');
+            }
+          }
+        }
+      }
+    }
+
+    function inferMoveSquaresBetween(prevFen, nextFen) {
+      if (!prevFen || !nextFen || prevFen === nextFen) return null;
+      try {
+        var g = new Chess(prevFen);
+        var targetPos = nextFen.split(' ')[0];
+        var moves = g.moves({ verbose: true });
+        for (var i = 0; i < moves.length; i++) {
+          g.move(moves[i]);
+          if (g.fen().split(' ')[0] === targetPos) {
+            return { from: moves[i].from, to: moves[i].to };
+          }
+          g.undo();
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function applyVisualTheme(uiTheme, boardTheme) {
+      var root = document.documentElement;
+      if (uiTheme === 'dark' || uiTheme === 'light') {
+        root.setAttribute('data-ui-theme', uiTheme);
+      }
+      if (boardTheme === 'slate' || boardTheme === 'walnut' || boardTheme === 'emerald' || boardTheme === 'obsidian') {
+        root.setAttribute('data-board-theme', boardTheme);
+      }
+    }
+
+    function computeMaterialForFen(fenStr) {
+      var placement = (fenStr || START_FEN).split(' ')[0];
+      var baseCounts = { q: 1, r: 2, b: 2, n: 2, p: 8 };
+      var curW = { q: 0, r: 0, b: 0, n: 0, p: 0 };
+      var curB = { q: 0, r: 0, b: 0, n: 0, p: 0 };
+      var vals = { q: 9, r: 5, b: 3, n: 3, p: 1 };
+      for (var i = 0; i < placement.length; i++) {
+        var ch = placement[i];
+        if (ch >= 'a' && ch <= 'z' && curB.hasOwnProperty(ch)) curB[ch] += 1;
+        else if (ch >= 'A' && ch <= 'Z') {
+          var low = ch.toLowerCase();
+          if (curW.hasOwnProperty(low)) curW[low] += 1;
+        }
+      }
+      var order = ['q', 'r', 'b', 'n', 'p'];
+      var capturedBlackByWhite = [];
+      var capturedWhiteByBlack = [];
+      var wScore = 0;
+      var bScore = 0;
+      order.forEach(function(pt) {
+        wScore += curW[pt] * vals[pt];
+        bScore += curB[pt] * vals[pt];
+        var lostB = Math.max(0, baseCounts[pt] - curB[pt]);
+        var lostW = Math.max(0, baseCounts[pt] - curW[pt]);
+        for (var k = 0; k < lostB; k++) capturedBlackByWhite.push('b' + pt.toUpperCase());
+        for (var m = 0; m < lostW; m++) capturedWhiteByBlack.push('w' + pt.toUpperCase());
+      });
+      return {
+        wCaptured: capturedBlackByWhite,
+        bCaptured: capturedWhiteByBlack,
+        wDiff: wScore - bScore
+      };
+    }
+
+    function fillStrip(piecesElId, advElId, capturedArr, advVal) {
+      var pEl = document.getElementById(piecesElId);
+      var aEl = document.getElementById(advElId);
+      if (!pEl || !aEl) return;
+      pEl.innerHTML = '';
+      capturedArr.forEach(function(code) {
+        var img = document.createElement('img');
+        img.className = 'cap-piece-img';
+        img.alt = code;
+        img.src = 'https://lichess1.org/assets/piece/cburnett/' + code + '.svg';
+        pEl.appendChild(img);
+      });
+      if (advVal > 0) {
+        aEl.textContent = '+' + advVal;
+        aEl.classList.add('visible');
+      } else {
+        aEl.textContent = '';
+        aEl.classList.remove('visible');
+      }
+    }
+
+    function renderMaterialStrips() {
+      if (!game) return;
+      var m = computeMaterialForFen(game.fen());
+      var topIsBlack = (currentOrientation === 'white');
+      if (topIsBlack) {
+        fillStrip('capTopPieces', 'capTopAdv', m.bCaptured, m.wDiff < 0 ? -m.wDiff : 0);
+        fillStrip('capBottomPieces', 'capBottomAdv', m.wCaptured, m.wDiff > 0 ? m.wDiff : 0);
+      } else {
+        fillStrip('capTopPieces', 'capTopAdv', m.wCaptured, m.wDiff > 0 ? m.wDiff : 0);
+        fillStrip('capBottomPieces', 'capBottomAdv', m.bCaptured, m.wDiff < 0 ? -m.wDiff : 0);
+      }
+    }
+
+    function syncVisualHighlightsForIndex(idx) {
+      var entry = historyStack[idx];
+      if (entry && entry.from && entry.to) {
+        lastMoveSquares = { from: entry.from, to: entry.to };
+      } else if (idx > 0 && historyStack[idx - 1] && entry) {
+        var inferred = inferMoveSquaresBetween(historyStack[idx - 1].fen, entry.fen);
+        if (inferred) {
+          entry.from = inferred.from;
+          entry.to = inferred.to;
+        }
+        lastMoveSquares = inferred;
+      } else {
+        lastMoveSquares = null;
+      }
+      applyBoardStatusHighlights(lastMoveSquares);
+      renderMaterialStrips();
+    }
 
     function getPersistentStorage() {
       try {
@@ -501,19 +823,24 @@
         var gk = st.getItem('rubinstein_gemini_key') || '';
         var am = st.getItem('rubinstein_ai_mode') || '';
         var sl = st.getItem('rubinstein_skill_level') || '';
-        if (!gk && !am && !sl) return null;
+        var ut = st.getItem('rubinstein_ui_theme') || '';
+        var bt = st.getItem('rubinstein_board_theme') || '';
+        if (ut || bt) applyVisualTheme(ut || 'light', bt || 'slate');
+        if (!gk && !am && !sl && !ut && !bt) return null;
         return {
           settings_init: true,
           gemini_key: gk,
           ai_mode: am,
-          skill_level: sl
+          skill_level: sl,
+          ui_theme: ut,
+          board_theme: bt
         };
       } catch (e) {
         return null;
       }
     }
 
-    function saveSettingsToBrowser(gk, am, sl) {
+    function saveSettingsToBrowser(gk, am, sl, ut, bt) {
       var st = getPersistentStorage();
       if (!st) return;
       try {
@@ -524,6 +851,8 @@
         }
         if (am) st.setItem('rubinstein_ai_mode', am);
         if (sl) st.setItem('rubinstein_skill_level', sl);
+        if (ut) st.setItem('rubinstein_ui_theme', ut);
+        if (bt) st.setItem('rubinstein_board_theme', bt);
       } catch (e) {}
     }
 
@@ -559,18 +888,20 @@
         return;
       }
       var lines = '';
+      var isDark = document.documentElement.getAttribute('data-ui-theme') === 'dark';
+      var bestColor = isDark ? 'rgba(52, 211, 153, 0.90)' : 'rgba(14, 107, 94, 0.88)';
       if (mistakeUci && mistakeUci.length >= 4) {
         lines += buildArrowLine(mistakeUci, 'rgba(239,68,68,0.85)', 'ah-mistake');
       }
       if (bestUci && bestUci.length >= 4) {
-        lines += buildArrowLine(bestUci, 'rgba(11, 116, 148, 0.86)', 'ah-best');
+        lines += buildArrowLine(bestUci, bestColor, 'ah-best');
       }
       if (!lines) {
         svg.innerHTML = '';
         return;
       }
       svg.innerHTML = '<defs>' +
-        '<marker id="ah-best" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(11, 116, 148, 0.92)"/></marker>' +
+        '<marker id="ah-best" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="' + bestColor + '"/></marker>' +
         '<marker id="ah-mistake" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><polygon points="0 0, 4 2, 0 4" fill="rgba(239,68,68,0.88)"/></marker>' +
         '</defs>' + lines;
     }
@@ -708,6 +1039,7 @@
         clearHighlights();
         if (board) board.position(game.fen(), false);
         updateNavButtons();
+        syncVisualHighlightsForIndex(historyIndex);
         sendValueToStreamlit({
           fen: game.fen(),
           pgn: buildPgnStringUpTo(historyIndex),
@@ -717,15 +1049,22 @@
       }
     }
 
-    function pushHistoryEntry(fenStr, labelStr) {
+    function pushHistoryEntry(fenStr, labelStr, fromSq, toSq) {
       if (historyStack[historyIndex] && historyStack[historyIndex].fen === fenStr) {
         updateNavButtons();
+        syncVisualHighlightsForIndex(historyIndex);
         return;
       }
       historyStack = historyStack.slice(0, historyIndex + 1);
-      historyStack.push({ fen: fenStr, label: labelStr });
+      var entry = { fen: fenStr, label: labelStr };
+      if (fromSq && toSq) {
+        entry.from = fromSq;
+        entry.to = toSq;
+      }
+      historyStack.push(entry);
       historyIndex = historyStack.length - 1;
       updateNavButtons();
+      syncVisualHighlightsForIndex(historyIndex);
     }
 
     function isPromotionMove(fromSq, toSq) {
@@ -759,8 +1098,9 @@
       document.getElementById('promoBar').classList.remove('active');
       clearHighlights();
       if (board) board.position(game.fen(), false);
+      playChessSound(game.in_check() ? 'check' : (move.captured ? 'capture' : 'move'));
       var lbl = makeMoveLabel(beforeFen, move.san);
-      pushHistoryEntry(game.fen(), lbl);
+      pushHistoryEntry(game.fen(), lbl, move.from, move.to);
       sendValueToStreamlit({
         fen: game.fen(),
         pgn: buildPgnStringUpTo(historyIndex),
@@ -811,8 +1151,9 @@
 
       selectedSquare = null;
       clearHighlights();
+      playChessSound(game.in_check() ? 'check' : (move.captured ? 'capture' : 'move'));
       var lbl = makeMoveLabel(beforeFen, move.san);
-      pushHistoryEntry(game.fen(), lbl);
+      pushHistoryEntry(game.fen(), lbl, move.from, move.to);
       sendValueToStreamlit({
         fen: game.fen(),
         pgn: buildPgnStringUpTo(historyIndex),
@@ -838,6 +1179,18 @@
       var bar = document.getElementById('evalBar');
       if (bar) bar.style.flexDirection = (currentOrientation === 'white') ? 'column' : 'column-reverse';
       drawArrows(currentBestMove, currentMistakeMove);
+      applyBoardStatusHighlights(lastMoveSquares);
+      renderMaterialStrips();
+    });
+
+    document.getElementById("btnSound").addEventListener("click", function() {
+      soundEnabled = !soundEnabled;
+      updateSoundButtonUI();
+      var st = getPersistentStorage();
+      if (st) {
+        try { st.setItem('rubinstein_sound_enabled', soundEnabled ? '1' : '0'); } catch (e) {}
+      }
+      if (soundEnabled) playChessSound('move');
     });
 
     document.querySelectorAll('.promo-btn').forEach(function(btn) {
@@ -883,9 +1236,11 @@
     }
 
     $(document).ready(function() {
+      initSoundPref();
       board = Chessboard('myBoard', config);
       if (board) board.resize();
       updateNavButtons();
+      syncVisualHighlightsForIndex(historyIndex);
       syncHeight();
       setTimeout(function() { if (board) board.resize(); drawArrows(currentBestMove, currentMistakeMove); syncHeight(); }, 150);
       if (typeof ResizeObserver !== 'undefined') {
@@ -955,12 +1310,17 @@
       }
       if (msg.type !== "streamlit:render") return;
       var args = msg.args || {};
+      if (typeof args.ui_theme === "string" || typeof args.board_theme === "string") {
+        applyVisualTheme(args.ui_theme || "light", args.board_theme || "slate");
+      }
       if (typeof args.settings_save_nonce === "number" && args.settings_save_nonce > 0 && args.settings_save_nonce !== lastSettingsSaveNonce) {
         lastSettingsSaveNonce = args.settings_save_nonce;
         saveSettingsToBrowser(
           typeof args.saved_gemini_key === "string" ? args.saved_gemini_key : "",
           typeof args.saved_ai_mode === "string" ? args.saved_ai_mode : "",
-          typeof args.saved_skill_level === "string" ? args.saved_skill_level : ""
+          typeof args.saved_skill_level === "string" ? args.saved_skill_level : "",
+          typeof args.ui_theme === "string" ? args.ui_theme : "light",
+          typeof args.board_theme === "string" ? args.board_theme : "slate"
         );
       }
       if (typeof args.play_mode === "string") {
@@ -981,6 +1341,7 @@
           if (board) board.orientation(currentOrientation);
           var barEl = document.getElementById('evalBar');
           if (barEl) barEl.style.flexDirection = (currentOrientation === 'white') ? 'column' : 'column-reverse';
+          renderMaterialStrips();
         }
       }
       if (typeof args.white_pct === "number") {
@@ -1014,8 +1375,12 @@
             selectedSquare = null;
             clearHighlights();
             if (board) board.position(game.fen(), playMode === 'play');
+            if (playMode === 'play' && historyIndex > 0) {
+              playChessSound(game.in_check() ? 'check' : 'move');
+            }
           }
           updateNavButtons();
+          syncVisualHighlightsForIndex(historyIndex);
           syncHeight();
           return;
         } else if (typeof args.active_ply === "number" && args.active_ply >= 0 && args.active_ply < historyStack.length && args.active_ply !== historyIndex) {
@@ -1028,6 +1393,7 @@
             if (board) board.position(game.fen(), false);
           }
           updateNavButtons();
+          syncVisualHighlightsForIndex(historyIndex);
           syncHeight();
           return;
         }
@@ -1048,6 +1414,7 @@
           game = new Chess(START_FEN);
           if (board) board.position(START_FEN, false);
           updateNavButtons();
+          syncVisualHighlightsForIndex(historyIndex);
         } else {
           var synced = new Chess();
           if (synced.load(args.fen)) {
@@ -1058,6 +1425,7 @@
               historyStack = [{ fen: game.fen(), label: "עמדה" }];
               historyIndex = 0;
               updateNavButtons();
+              syncVisualHighlightsForIndex(historyIndex);
             } else {
               pushHistoryEntry(game.fen(), "Pos");
             }

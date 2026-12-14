@@ -125,9 +125,9 @@ if wk_b64:
 .st-key-play_w_btn button p {{ display: none !important; }}
 div.st-key-play_w_btn > button[kind="primary"],
 .st-key-play_w_btn div.stButton > button[kind="primary"] {{
-    background: #E2F4FA !important;
-    border: 2px solid #0B7494 !important;
-    box-shadow: 0 4px 14px -3px rgba(11, 116, 148, 0.28) !important;
+    background: var(--accent-tint) !important;
+    border: 2px solid var(--accent-primary) !important;
+    box-shadow: var(--shadow-apple-sm) !important;
 }}
 """
 if bk_b64:
@@ -146,30 +146,120 @@ if bk_b64:
 .st-key-play_b_btn button p {{ display: none !important; }}
 div.st-key-play_b_btn > button[kind="primary"],
 .st-key-play_b_btn div.stButton > button[kind="primary"] {{
-    background: #E2F4FA !important;
-    border: 2px solid #0B7494 !important;
-    box-shadow: 0 4px 14px -3px rgba(11, 116, 148, 0.28) !important;
+    background: var(--accent-tint) !important;
+    border: 2px solid var(--accent-primary) !important;
+    box-shadow: var(--shadow-apple-sm) !important;
 }}
 """
 
+if "ui_theme" not in st.session_state:
+    st.session_state.ui_theme = "light"
+if "board_theme" not in st.session_state:
+    st.session_state.board_theme = "slate"
+
+is_dark_theme = (st.session_state.ui_theme == "dark")
+
+if is_dark_theme:
+    theme_vars = """
+    --bg-canvas: #090C10;
+    --bg-surface: rgba(18, 23, 30, 0.76);
+    --bg-surface-solid: #141922;
+    --bg-subtle: rgba(30, 39, 52, 0.80);
+    --ink-primary: #F3F1EA;
+    --ink-secondary: #98A3B3;
+    --accent-primary: #34D399;
+    --accent-hover: #2BB884;
+    --accent-gold: #D4AF6A;
+    --accent-tint: rgba(52, 211, 153, 0.12);
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --dock-bg: linear-gradient(180deg, rgba(24, 30, 39, 0.84) 0%, rgba(15, 19, 26, 0.78) 100%);
+    --dock-border: rgba(255, 255, 255, 0.14);
+    --dock-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.65), 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --bubble-bg: linear-gradient(180deg, rgba(52, 211, 153, 0.22) 0%, rgba(52, 211, 153, 0.10) 100%);
+    --bubble-border: rgba(52, 211, 153, 0.36);
+    --bubble-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --bubble-drag-bg: linear-gradient(180deg, rgba(52, 211, 153, 0.30) 0%, rgba(52, 211, 153, 0.14) 100%);
+    --chat-assistant-bg: linear-gradient(180deg, rgba(24, 30, 40, 0.90) 0%, rgba(19, 24, 32, 0.84) 100%);
+    --chat-user-bg: linear-gradient(180deg, rgba(16, 62, 54, 0.86) 0%, rgba(13, 48, 43, 0.80) 100%);
+    --chat-user-border: rgba(52, 211, 153, 0.26);
+    --input-bg: rgba(14, 18, 24, 0.92);
+    --btn-sec-bg: rgba(26, 33, 44, 0.88);
+    --btn-sec-hover: rgba(34, 44, 58, 0.96);
+    --popover-bg: linear-gradient(180deg, rgba(22, 27, 35, 0.96) 0%, rgba(15, 19, 26, 0.94) 100%);
+    --shadow-apple: 0 22px 50px -16px rgba(0, 0, 0, 0.62), 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    --shadow-apple-sm: 0 4px 14px -4px rgba(0, 0, 0, 0.36), 0 1px 3px rgba(0, 0, 0, 0.20);
+    """
+    app_bg_css = """
+    color-scheme: dark;
+    background-color: #090C10 !important;
+    background-image:
+        radial-gradient(960px 620px at 84% 4%, rgba(16, 185, 129, 0.14) 0%, transparent 62%),
+        radial-gradient(840px 560px at 12% 40%, rgba(212, 175, 106, 0.08) 0%, transparent 60%),
+        radial-gradient(760px 520px at 64% 94%, rgba(14, 116, 144, 0.12) 0%, transparent 62%),
+        linear-gradient(180deg, #0B0E14 0%, #080A0E 100%) !important;
+    """
+    mobile_bg_css = """
+    background-color: #090C10 !important;
+    background-image:
+        radial-gradient(560px 420px at 85% 4%, rgba(16, 185, 129, 0.14) 0%, transparent 65%),
+        radial-gradient(480px 380px at 12% 45%, rgba(212, 175, 106, 0.08) 0%, transparent 65%),
+        linear-gradient(180deg, #0B0E14 0%, #080A0E 100%) !important;
+    """
+else:
+    theme_vars = """
+    --bg-canvas: #F4F2EC;
+    --bg-surface: rgba(255, 255, 255, 0.78);
+    --bg-surface-solid: #FFFFFF;
+    --bg-subtle: rgba(235, 238, 232, 0.85);
+    --ink-primary: #14171A;
+    --ink-secondary: #58626B;
+    --accent-primary: #0E6B5E;
+    --accent-hover: #095248;
+    --accent-gold: #A67C37;
+    --accent-tint: rgba(14, 107, 94, 0.09);
+    --border-hairline: rgba(20, 23, 26, 0.075);
+    --glass-border: rgba(255, 255, 255, 0.94);
+    --dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(246, 244, 238, 0.72) 100%);
+    --dock-border: rgba(255, 255, 255, 0.96);
+    --dock-shadow: 0 22px 46px -14px rgba(17, 24, 30, 0.18), 0 6px 16px -4px rgba(17, 24, 30, 0.07), inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(14, 107, 94, 0.06);
+    --bubble-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(236, 247, 244, 0.90) 100%);
+    --bubble-border: rgba(14, 107, 94, 0.16);
+    --bubble-shadow: 0 8px 20px -5px rgba(14, 107, 94, 0.20), 0 2px 6px rgba(17, 24, 30, 0.06), inset 0 1.5px 1px rgba(255, 255, 255, 1);
+    --bubble-drag-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(220, 244, 239, 0.62) 100%);
+    --chat-assistant-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 249, 246, 0.86) 100%);
+    --chat-user-bg: linear-gradient(180deg, rgba(232, 246, 243, 0.90) 0%, rgba(221, 241, 236, 0.82) 100%);
+    --chat-user-border: rgba(14, 107, 94, 0.18);
+    --input-bg: rgba(248, 247, 243, 0.94);
+    --btn-sec-bg: rgba(255, 255, 255, 0.90);
+    --btn-sec-hover: rgba(236, 246, 244, 0.96);
+    --popover-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(249, 248, 244, 0.93) 100%);
+    --shadow-apple: 0 20px 46px -16px rgba(20, 23, 26, 0.11), 0 2px 8px rgba(20, 23, 26, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    --shadow-apple-sm: 0 4px 14px -4px rgba(20, 23, 26, 0.08), 0 1px 3px rgba(20, 23, 26, 0.04);
+    """
+    app_bg_css = """
+    color-scheme: light;
+    background-color: #F4F2EC !important;
+    background-image:
+        radial-gradient(960px 600px at 85% 5%, rgba(14, 107, 94, 0.09) 0%, transparent 62%),
+        radial-gradient(840px 560px at 12% 38%, rgba(182, 142, 74, 0.09) 0%, transparent 60%),
+        radial-gradient(760px 520px at 66% 94%, rgba(14, 107, 94, 0.07) 0%, transparent 60%),
+        linear-gradient(180deg, #F8F7F2 0%, #EFECE4 100%) !important;
+    """
+    mobile_bg_css = """
+    background-color: #F4F2EC !important;
+    background-image:
+        radial-gradient(560px 420px at 85% 4%, rgba(14, 107, 94, 0.09) 0%, transparent 65%),
+        radial-gradient(480px 380px at 12% 45%, rgba(182, 142, 74, 0.08) 0%, transparent 65%),
+        linear-gradient(180deg, #F8F7F2 0%, #EFECE4 100%) !important;
+    """
+
 css_styles = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
 
 :root {{
-    --bg-canvas: #EFF7FB;
-    --bg-surface: rgba(255, 255, 255, 0.80);
-    --bg-surface-solid: #FFFFFF;
-    --bg-subtle: rgba(226, 243, 250, 0.82);
-    --ink-primary: #0D2230;
-    --ink-secondary: #4D6B7E;
-    --accent-primary: #0B7494;
-    --accent-hover: #085C76;
-    --accent-tint: rgba(11, 116, 148, 0.10);
-    --border-hairline: rgba(13, 34, 48, 0.07);
-    --glass-border: rgba(255, 255, 255, 0.95);
-    --shadow-apple: 0 18px 44px -14px rgba(13, 56, 78, 0.13), 0 2px 8px rgba(13, 56, 78, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.98);
-    --shadow-apple-sm: 0 4px 14px -4px rgba(13, 56, 78, 0.10), 0 1px 3px rgba(13, 56, 78, 0.04);
+{theme_vars}
 }}
 
 html, body, [class*="css"], .stApp {{
@@ -177,17 +267,21 @@ html, body, [class*="css"], .stApp {{
     color: var(--ink-primary) !important;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color-scheme: light;
 }}
 
 .stApp {{
-    background-color: #EFF7FB !important;
-    background-image:
-        radial-gradient(920px 580px at 86% 6%, rgba(173, 224, 242, 0.54) 0%, transparent 62%),
-        radial-gradient(840px 560px at 12% 38%, rgba(196, 232, 248, 0.52) 0%, transparent 60%),
-        radial-gradient(760px 520px at 66% 94%, rgba(182, 236, 232, 0.38) 0%, transparent 60%),
-        linear-gradient(180deg, #F5FBFE 0%, #E9F4FA 100%) !important;
+{app_bg_css}
     background-attachment: fixed !important;
+}}
+
+.stApp::before {{
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: {"0.035" if is_dark_theme else "0.024"};
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }}
 
 header[data-testid="stHeader"] {{
@@ -196,7 +290,7 @@ header[data-testid="stHeader"] {{
 
 .block-container {{
     padding-top: 1.1rem !important;
-    padding-bottom: 2rem !important;
+    padding-bottom: 6.8rem !important;
     padding-left: 1.75rem !important;
     padding-right: 1.75rem !important;
     max-width: 1360px !important;
@@ -251,16 +345,17 @@ header[data-testid="stHeader"] {{
 }}
 
 .studio-hero {{
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(26px) saturate(185%);
-    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    background: var(--bg-surface);
+    backdrop-filter: blur(30px) saturate(195%);
+    -webkit-backdrop-filter: blur(30px) saturate(195%);
     border: 1px solid var(--glass-border);
     border-radius: 26px;
     padding: 14px 22px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
     box-shadow: var(--shadow-apple);
     direction: rtl;
     color: var(--ink-primary);
@@ -275,7 +370,7 @@ header[data-testid="stHeader"] {{
 .studio-status-pills {{
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
 }}
 
@@ -283,12 +378,12 @@ header[data-testid="stHeader"] {{
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.77rem;
+    font-size: 0.76rem;
     font-weight: 600;
     color: var(--ink-secondary);
-    background: rgba(255, 255, 255, 0.84);
-    border: 1px solid rgba(255, 255, 255, 0.96);
-    box-shadow: 0 2px 8px -2px rgba(13, 56, 78, 0.08);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-apple-sm);
     border-radius: 980px;
     padding: 5px 12px;
     white-space: nowrap;
@@ -296,8 +391,14 @@ header[data-testid="stHeader"] {{
 
 .studio-pill-accent {{
     color: var(--accent-primary);
-    background: rgba(11, 116, 148, 0.10);
-    border-color: rgba(11, 116, 148, 0.18);
+    background: var(--accent-tint);
+    border-color: var(--chat-user-border);
+}}
+
+.studio-pill-gold {{
+    color: var(--accent-gold);
+    background: rgba(180, 131, 62, 0.11);
+    border-color: rgba(180, 131, 62, 0.24);
 }}
 
 .studio-avatar {{
@@ -305,9 +406,9 @@ header[data-testid="stHeader"] {{
     height: 48px;
     border-radius: 15px;
     object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.96);
-    background: linear-gradient(145deg, #EBF7FC 0%, #D4EEF8 100%);
-    box-shadow: 0 6px 16px -4px rgba(11, 116, 148, 0.18);
+    border: 1px solid var(--glass-border);
+    background: var(--bg-subtle);
+    box-shadow: var(--shadow-apple-sm);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -316,22 +417,22 @@ header[data-testid="stHeader"] {{
 }}
 
 .studio-title {{
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Heebo", sans-serif;
-    font-size: 1.54rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
+    font-family: "Frank Ruhl Libre", "SF Pro Display", "Heebo", serif;
+    font-size: 1.72rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--ink-primary);
-    line-height: 1.1;
+    line-height: 1.04;
 }}
 
 .title-dot {{
-    color: var(--accent-primary);
+    color: var(--accent-gold);
 }}
 
 .studio-subtitle {{
-    font-size: 0.84rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
     color: var(--ink-secondary);
     margin-top: 3px;
 }}
@@ -357,24 +458,233 @@ header[data-testid="stHeader"] {{
 }}
 
 [data-testid="stElementContainer"]:has(#mode-bar-anchor),
-.element-container:has(#mode-bar-anchor),
+.element-container:has(#mode-bar-anchor) {{
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}}
+
 [data-testid="stElementContainer"]:has(#play-bar-anchor),
 .element-container:has(#play-bar-anchor) {{
     margin-bottom: -10px !important;
 }}
 
+/* === iOS Liquid Glass Floating Bottom Tab Bar === */
 [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
 .element-container:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
+    position: fixed !important;
+    bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    z-index: 950 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    direction: rtl !important;
+    width: min(560px, calc(100vw - 24px)) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 20px) !important;
+    padding: 5px 6px !important;
+    margin: 0 !important;
+    gap: 2px !important;
+    border-radius: 999px !important;
+    background: var(--dock-bg) !important;
+    backdrop-filter: blur(34px) saturate(215%) !important;
+    -webkit-backdrop-filter: blur(34px) saturate(215%) !important;
+    border: 1px solid var(--dock-border) !important;
+    box-shadow: var(--dock-shadow) !important;
+    box-sizing: border-box !important;
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    overflow: visible !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) * {{
+    touch-action: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}}
+
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stColumn"],
+.element-container:has(#mode-bar-anchor) + div [data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > div[data-testid="stColumn"] {{
+    position: relative !important;
+    z-index: 2 !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    background-color: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+}}
+
+/* Draggable / Sliding Liquid Glass Bubble Indicator */
+.rubinstein-dock-bubble {{
+    position: absolute !important;
+    top: 5px !important;
+    bottom: 5px !important;
+    left: 0 !important;
+    right: auto !important;
+    z-index: 1 !important;
+    border-radius: 999px !important;
+    pointer-events: none !important;
+    opacity: 0;
+    background: var(--bubble-bg) !important;
+    border: 1px solid var(--bubble-border) !important;
+    box-shadow: var(--bubble-shadow) !important;
+    transform-origin: center center !important;
+    will-change: transform, width !important;
+    transition:
+        transform 0.44s cubic-bezier(0.32, 1.28, 0.44, 1),
+        width 0.36s cubic-bezier(0.32, 1.28, 0.44, 1),
+        opacity 0.20s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease !important;
+}}
+
+.rubinstein-dock-bubble.is-ready {{
+    opacity: 1;
+}}
+
+.rubinstein-dock-bubble.no-anim {{
+    transition: none !important;
+}}
+
+.rubinstein-dock-bubble.is-dragging {{
+    background: var(--bubble-drag-bg) !important;
+    backdrop-filter: blur(14px) saturate(230%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(230%) !important;
+    border: 1.5px solid var(--dock-border) !important;
+    box-shadow: var(--bubble-shadow) !important;
+    transition:
+        width 0.18s ease,
+        background 0.16s ease,
+        box-shadow 0.16s ease !important;
+}}
+
+.rubinstein-dock-bubble::after {{
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 14%;
+    right: 14%;
+    height: 36%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+}}
+
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button,
+.element-container:has(#mode-bar-anchor) + div div.stButton > button,
+[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
+.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button {{
+    min-height: 54px !important;
+    height: 54px !important;
+    width: 100% !important;
+    padding: 5px 4px !important;
+    margin: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+    color: var(--ink-secondary) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    transition: color 0.22s ease, transform 0.22s cubic-bezier(0.32, 1.25, 0.45, 1) !important;
+    cursor: grab !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn).rubinstein-dragging div.stButton > button,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn).rubinstein-dragging [data-testid="stPopover"] > button {{
+    cursor: grabbing !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button svg {{
+    display: none !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button [data-testid="stIconMaterial"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button [data-testid="stIconMaterial"] {{
+    font-size: 20px !important;
+    line-height: 1 !important;
+    color: inherit !important;
+    transition: transform 0.24s cubic-bezier(0.32, 1.25, 0.45, 1), color 0.20s ease !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button p,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button p {{
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    color: inherit !important;
+    letter-spacing: -0.01em !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button[kind="primary"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button[aria-expanded="true"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.rubinstein-dock-active,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.rubinstein-dock-hover {{
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: var(--accent-primary) !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button[kind="primary"] p,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button[aria-expanded="true"] p,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.rubinstein-dock-active p,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.rubinstein-dock-hover p {{
+    color: var(--accent-primary) !important;
+    font-weight: 700 !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.rubinstein-dock-active [data-testid="stIconMaterial"],
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) button.rubinstein-dock-hover [data-testid="stIconMaterial"] {{
+    transform: translateY(-1px) scale(1.08) !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn):not(.rubinstein-dragging) div.stButton > button:hover,
+div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn):not(.rubinstein-dragging) [data-testid="stPopover"] > button:hover {{
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: var(--ink-primary) !important;
+}}
+
+/* === Play Mode Secondary Toolbar (Top Pill) === */
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
 .element-container:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"] {{
-    background: rgba(255, 255, 255, 0.74) !important;
-    backdrop-filter: blur(26px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    background: var(--bg-surface) !important;
+    backdrop-filter: blur(26px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(190%) !important;
+    border: 1px solid var(--glass-border) !important;
     border-radius: 999px !important;
     padding: 5px !important;
     margin-bottom: 12px !important;
-    box-shadow: 0 12px 32px -10px rgba(13, 56, 78, 0.15), 0 2px 8px rgba(13, 56, 78, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+    box-shadow: var(--shadow-apple) !important;
     width: fit-content !important;
     min-width: 340px !important;
     max-width: 100% !important;
@@ -382,8 +692,6 @@ header[data-testid="stHeader"] {{
     align-items: center !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stColumn"],
-.element-container:has(#mode-bar-anchor) + div [data-testid="stColumn"],
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stColumn"],
 .element-container:has(#play-bar-anchor) + div [data-testid="stColumn"] {{
     background-color: transparent !important;
@@ -395,10 +703,6 @@ header[data-testid="stHeader"] {{
     box-shadow: none !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button,
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
-.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button,
 .element-container:has(#play-bar-anchor) + div div.stButton > button {{
     min-height: 40px !important;
@@ -412,23 +716,6 @@ header[data-testid="stHeader"] {{
     gap: 6px !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"],
-.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] {{
-    background: #0D2230 !important;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    box-shadow: 0 8px 20px -6px rgba(13, 34, 48, 0.38) !important;
-}}
-
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] p,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="primary"] p {{
-    color: #FFFFFF !important;
-}}
-
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
-.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"],
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
-.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"],
 .element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"] {{
     background: transparent !important;
@@ -437,22 +724,14 @@ header[data-testid="stHeader"] {{
     color: var(--ink-secondary) !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button:hover,
-.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button:hover,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"]:hover,
 .element-container:has(#play-bar-anchor) + div div.stButton > button[kind="secondary"]:hover {{
-    background: rgba(255, 255, 255, 0.88) !important;
-    border-color: rgba(11, 116, 148, 0.18) !important;
+    background: var(--btn-sec-hover) !important;
+    border-color: var(--border-hairline) !important;
     color: var(--ink-primary) !important;
-    box-shadow: 0 3px 10px -3px rgba(13, 56, 78, 0.16) !important;
+    box-shadow: var(--shadow-apple-sm) !important;
 }}
 
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div div.stButton > button p,
-.element-container:has(#mode-bar-anchor) + div div.stButton > button p,
-[data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button p,
-.element-container:has(#mode-bar-anchor) + div [data-testid="stPopover"] > button p,
 [data-testid="stElementContainer"]:has(#play-bar-anchor) + div div.stButton > button p,
 .element-container:has(#play-bar-anchor) + div div.stButton > button p {{
     font-size: 0.9rem !important;
@@ -486,53 +765,178 @@ header[data-testid="stHeader"] {{
     font-variant-numeric: tabular-nums;
     color: var(--accent-primary);
     background: var(--accent-tint);
-    border: 1px solid rgba(11, 116, 148, 0.16);
+    border: 1px solid var(--chat-user-border);
     padding: 4px 12px;
     border-radius: 980px;
     direction: ltr;
 }}
 
+.opening-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: 980px;
+    padding: 5px 13px;
+    margin-bottom: 10px;
+    direction: rtl;
+}}
+
+.opening-pill strong {{
+    color: var(--ink-primary);
+    font-weight: 700;
+}}
+
+.opening-pill-dot {{
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-gold);
+    flex-shrink: 0;
+}}
+
+.coach-welcome-card {{
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: 20px;
+    padding: 16px 18px;
+    margin: 6px 0 12px;
+    direction: rtl;
+    text-align: right;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, {"0.06" if is_dark_theme else "0.7"});
+}}
+
+.coach-welcome-title {{
+    font-family: "Frank Ruhl Libre", "Heebo", serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-bottom: 4px;
+}}
+
+.coach-welcome-sub {{
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+}}
+
+@keyframes rubinsteinThinkingPulse {{
+    0%, 80%, 100% {{ transform: scale(0.72); opacity: 0.38; }}
+    40% {{ transform: scale(1.15); opacity: 1; }}
+}}
+
+.coach-thinking-card {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--chat-assistant-bg);
+    border: 1px solid var(--chat-user-border);
+    border-radius: 20px;
+    padding: 13px 16px;
+    margin: 6px 0 10px;
+    direction: rtl;
+    text-align: right;
+    box-shadow: var(--shadow-apple-sm);
+}}
+
+.thinking-dots {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: var(--accent-tint);
+}}
+
+.thinking-dots span {{
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    display: inline-block;
+    animation: rubinsteinThinkingPulse 1.25s infinite ease-in-out;
+}}
+
+.thinking-dots span:nth-child(2) {{ animation-delay: 0.18s; }}
+.thinking-dots span:nth-child(3) {{ animation-delay: 0.36s; }}
+
+.thinking-title {{
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.3;
+}}
+
+.thinking-sub {{
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+    margin-top: 2px;
+}}
+
 [data-testid="stChatMessage"] {{
-    background-color: rgba(255, 255, 255, 0.86) !important;
-    border: 1px solid rgba(11, 116, 148, 0.10) !important;
-    border-radius: 20px !important;
+    background: var(--chat-assistant-bg) !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: 22px !important;
     padding: 14px 18px !important;
     margin-bottom: 10px !important;
-    box-shadow: 0 4px 14px -6px rgba(13, 56, 78, 0.08) !important;
+    box-shadow: var(--shadow-apple-sm) !important;
+}}
+
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {{
+    background: var(--chat-user-bg) !important;
+    border: 1px solid var(--chat-user-border) !important;
 }}
 
 [data-testid="stExpander"] {{
-    background: rgba(255, 255, 255, 0.76) !important;
-    border: 1px solid rgba(13, 34, 48, 0.08) !important;
-    border-radius: 18px !important;
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-hairline) !important;
+    border-radius: 20px !important;
+    box-shadow: var(--shadow-apple-sm) !important;
     overflow: hidden;
 }}
 
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p {{
+    color: var(--ink-primary) !important;
+    font-weight: 600 !important;
+}}
+
 [data-testid="stPopoverBody"] {{
-    background: rgba(255, 255, 255, 0.94) !important;
-    backdrop-filter: blur(26px) saturate(185%) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.96) !important;
-    border-radius: 22px !important;
-    box-shadow: 0 20px 44px -10px rgba(13, 56, 78, 0.20) !important;
+    background: var(--popover-bg) !important;
+    backdrop-filter: blur(34px) saturate(210%) !important;
+    -webkit-backdrop-filter: blur(34px) saturate(210%) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 26px !important;
+    box-shadow: var(--shadow-apple) !important;
+    max-height: min(74vh, 580px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    z-index: 1100 !important;
 }}
 
 [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-[data-testid="stTextInput"] input {{
-    background-color: rgba(242, 249, 253, 0.92) !important;
+[data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input {{
+    background-color: var(--input-bg) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(13, 34, 48, 0.10) !important;
+    border: 1px solid var(--border-hairline) !important;
     border-radius: 14px !important;
 }}
 
 [data-testid="stCodeBlock"] pre, pre {{
-    background-color: #F2F9FD !important;
+    background-color: var(--input-bg) !important;
     border: 1px solid var(--border-hairline) !important;
     border-radius: 14px !important;
     color: var(--ink-primary) !important;
 }}
 
-label, .stTextInput label, .stTextArea label {{
+label, .stTextInput label, .stTextArea label, .stSelectbox label {{
     direction: rtl !important;
     text-align: right !important;
     width: 100% !important;
@@ -545,8 +949,8 @@ label, .stTextInput label, .stTextArea label {{
 }}
 
 [data-testid="stFileUploaderDropzone"] {{
-    background-color: rgba(242, 249, 253, 0.88) !important;
-    border: 1px dashed rgba(11, 116, 148, 0.28) !important;
+    background-color: var(--input-bg) !important;
+    border: 1px dashed var(--chat-user-border) !important;
     border-radius: 16px !important;
     padding: 12px 14px !important;
 }}
@@ -558,19 +962,19 @@ textarea {{
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
     font-size: 0.95rem !important;
     line-height: 1.55 !important;
-    background-color: rgba(242, 249, 253, 0.92) !important;
+    background-color: var(--input-bg) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(13, 34, 48, 0.10) !important;
+    border: 1px solid var(--border-hairline) !important;
     border-radius: 18px !important;
     padding: 12px 15px !important;
-    box-shadow: inset 0 1px 2px rgba(13, 34, 48, 0.02) !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
     transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
 }}
 
 textarea:focus {{
-    background-color: #FFFFFF !important;
+    background-color: var(--bg-surface-solid) !important;
     border-color: var(--accent-primary) !important;
-    box-shadow: 0 0 0 4px rgba(11, 116, 148, 0.14) !important;
+    box-shadow: 0 0 0 4px var(--accent-tint) !important;
 }}
 
 button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, [data-testid="stExpander"] summary:focus-visible {{
@@ -583,29 +987,29 @@ button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-
 }}
 
 div.stButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, #108FB3 0%, #0A6B8A 100%) !important;
-    color: #FFFFFF !important;
-    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-hover) 100%) !important;
+    color: {"#071310" if is_dark_theme else "#FFFFFF"} !important;
+    border: 1px solid rgba(255, 255, 255, 0.20) !important;
     border-radius: 980px !important;
     width: 100% !important;
     min-height: 44px !important;
     padding: 0.65rem 1.3rem !important;
     margin-top: 8px !important;
-    box-shadow: 0 8px 22px -6px rgba(11, 116, 148, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    box-shadow: 0 8px 22px -6px rgba(14, 107, 94, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
     transition: transform 0.18s cubic-bezier(0.25, 0.1, 0.25, 1), filter 0.18s ease, box-shadow 0.18s ease !important;
 }}
 
 div.stButton > button[kind="primary"] p {{
-    color: #FFFFFF !important;
-    font-weight: 600 !important;
+    color: {"#071310" if is_dark_theme else "#FFFFFF"} !important;
+    font-weight: 700 !important;
     font-size: 0.94rem !important;
     letter-spacing: -0.01em !important;
 }}
 
 div.stButton > button[kind="primary"]:hover {{
-    filter: brightness(1.06);
+    filter: brightness(1.07);
     transform: translateY(-1px);
-    box-shadow: 0 12px 26px -6px rgba(11, 116, 148, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+    box-shadow: 0 12px 26px -6px rgba(14, 107, 94, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
 }}
 
 div.stButton > button[kind="primary"]:active {{
@@ -613,30 +1017,30 @@ div.stButton > button[kind="primary"]:active {{
 }}
 
 div.stButton > button[kind="secondary"], div.stDownloadButton > button {{
-    background-color: rgba(255, 255, 255, 0.88) !important;
+    background-color: var(--btn-sec-bg) !important;
     color: var(--ink-primary) !important;
-    border: 1px solid rgba(20, 21, 34, 0.08) !important;
+    border: 1px solid var(--border-hairline) !important;
     border-radius: 980px !important;
     width: 100% !important;
-    min-height: 44px !important;
+    min-height: 42px !important;
     height: auto !important;
-    padding: 0.55rem 0.95rem !important;
+    padding: 0.5rem 0.95rem !important;
     margin-top: 6px !important;
     box-shadow: var(--shadow-apple-sm) !important;
     transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.25, 0.1, 0.25, 1) !important;
 }}
 
 .st-key-clear_chat_icon_btn button:hover {{
-    background-color: #FEF2F2 !important;
-    border-color: rgba(220, 38, 38, 0.28) !important;
-    color: #DC2626 !important;
+    background-color: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(239, 68, 68, 0.34) !important;
+    color: #EF4444 !important;
 }}
 
 div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {{
     color: var(--ink-primary) !important;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
     font-weight: 600 !important;
-    font-size: 0.87rem !important;
+    font-size: 0.85rem !important;
     line-height: 1.35 !important;
     white-space: normal !important;
     overflow: visible !important;
@@ -646,8 +1050,8 @@ div.stButton > button[kind="secondary"] p, div.stDownloadButton > button p {{
 }}
 
 div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {{
-    background-color: rgba(229, 245, 251, 0.95) !important;
-    border-color: rgba(11, 116, 148, 0.26) !important;
+    background-color: var(--btn-sec-hover) !important;
+    border-color: var(--chat-user-border) !important;
 }}
 
 div.stButton > button[kind="secondary"]:hover p {{
@@ -658,19 +1062,47 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     transform: scale(0.98);
 }}
 
+div[data-testid="stHorizontalBlock"]:has(.st-key-qp_plan_btn) div.stButton > button {{
+    min-height: 34px !important;
+    padding: 0.35rem 0.65rem !important;
+    margin-top: 2px !important;
+    background: var(--bg-subtle) !important;
+    box-shadow: none !important;
+}}
+
+div[data-testid="stHorizontalBlock"]:has(.st-key-qp_plan_btn) div.stButton > button p {{
+    font-size: 0.77rem !important;
+    font-weight: 600 !important;
+}}
+
 .pv-row {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(242, 249, 253, 0.92);
+    background: var(--bg-surface);
     border: 1px solid var(--border-hairline);
-    border-radius: 14px;
-    padding: 8px 13px;
-    margin-bottom: 6px;
+    border-radius: 16px;
+    padding: 9px 14px;
+    margin-bottom: 7px;
     direction: ltr;
     font-family: "SF Mono", "JetBrains Mono", ui-monospace, monospace;
-    font-size: 0.78rem;
+    font-size: 0.79rem;
     gap: 10px;
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-apple-sm);
+    transition: border-color 0.16s ease, transform 0.16s ease;
+}}
+
+.pv-row:hover {{
+    border-color: var(--chat-user-border);
+}}
+
+.pv-line-text {{
+    color: var(--ink-primary);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }}
 
 .score-badge {{
@@ -690,7 +1122,7 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 
 .score-badge-top {{
     background-color: var(--accent-primary);
-    color: #FFFFFF;
+    color: {"#071310" if is_dark_theme else "#FFFFFF"};
     border-radius: 980px;
     padding: 4px 14px;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Heebo", sans-serif !important;
@@ -723,8 +1155,8 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 }}
 
 .kpi-card {{
-    background: rgba(255, 255, 255, 0.86);
-    border: 1px solid rgba(11, 116, 148, 0.14);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
     border-radius: 18px;
     padding: 12px 14px;
     box-shadow: var(--shadow-apple-sm);
@@ -747,9 +1179,9 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 }}
 
 .status-banner-ok {{
-    background: rgba(16, 185, 129, 0.12);
+    background: rgba(16, 185, 129, 0.14);
     border: 1px solid rgba(16, 185, 129, 0.35);
-    color: #065F46;
+    color: {"#6EE7B7" if is_dark_theme else "#065F46"};
     border-radius: 16px;
     padding: 12px 16px;
     margin: 8px 0 12px;
@@ -759,9 +1191,9 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 }}
 
 .status-banner-err {{
-    background: rgba(239, 68, 68, 0.10);
-    border: 1px solid rgba(239, 68, 68, 0.32);
-    color: #991B1B;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.34);
+    color: {"#FCA5A5" if is_dark_theme else "#991B1B"};
     border-radius: 16px;
     padding: 12px 16px;
     margin: 8px 0 12px;
@@ -771,8 +1203,8 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 }}
 
 .paywall-box {{
-    background: linear-gradient(135deg, rgba(11, 116, 148, 0.10) 0%, rgba(255, 255, 255, 0.92) 100%);
-    border: 1px solid rgba(11, 116, 148, 0.25);
+    background: var(--bg-subtle);
+    border: 1px solid var(--chat-user-border);
     border-radius: 18px;
     padding: 14px 16px;
     margin: 10px 0;
@@ -784,8 +1216,8 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     width: 100%;
     overflow-x: auto;
     border-radius: 18px;
-    border: 1px solid rgba(13, 34, 48, 0.08);
-    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
     margin: 10px 0 14px;
 }}
 
@@ -798,16 +1230,16 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
 }}
 
 .club-table th {{
-    background: rgba(226, 243, 250, 0.85);
+    background: var(--bg-subtle);
     color: var(--ink-primary);
     font-weight: 700;
     padding: 10px 12px;
-    border-bottom: 1px solid rgba(11, 116, 148, 0.14);
+    border-bottom: 1px solid var(--border-hairline);
 }}
 
 .club-table td {{
     padding: 10px 12px;
-    border-bottom: 1px solid rgba(13, 34, 48, 0.06);
+    border-bottom: 1px solid var(--border-hairline);
     color: var(--ink-primary);
 }}
 
@@ -826,20 +1258,37 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         height: auto !important;
     }}
     .stApp {{
-        background-color: #EFF7FB !important;
-        background-image:
-            radial-gradient(560px 420px at 85% 4%, rgba(173, 224, 242, 0.50) 0%, transparent 65%),
-            radial-gradient(480px 380px at 12% 45%, rgba(196, 232, 248, 0.46) 0%, transparent 65%),
-            linear-gradient(180deg, #F5FBFE 0%, #E9F4FA 100%) !important;
+{mobile_bg_css}
         background-attachment: scroll !important;
     }}
-    .block-container {{ padding: 0.6rem 0.75rem 2.2rem !important; }}
-    .studio-hero {{ flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px; padding: 10px 14px !important; margin-bottom: 10px !important; border-radius: 20px !important; }}
-    .studio-status-pills {{ gap: 5px; justify-content: flex-start; }}
-    .studio-pill {{ font-size: 0.7rem; padding: 3px 9px; }}
-    .studio-avatar {{ width: 38px !important; height: 38px !important; border-radius: 12px !important; }}
-    .studio-title {{ font-size: 1.15rem !important; }}
-    .studio-subtitle {{ font-size: 0.75rem !important; margin-top: 1px !important; }}
+    .block-container {{ padding: 0.5rem 0.65rem 7.4rem !important; }}
+    .studio-hero {{
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px;
+        padding: 10px 12px !important;
+        margin-bottom: 8px !important;
+        border-radius: 22px !important;
+    }}
+    .studio-brand {{ gap: 10px !important; }}
+    .studio-status-pills {{
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        gap: 6px !important;
+        justify-content: flex-start !important;
+        padding-bottom: 1px !important;
+    }}
+    .studio-status-pills::-webkit-scrollbar {{ display: none !important; }}
+    .studio-pill {{ font-size: 0.69rem; padding: 3px 9px; flex-shrink: 0; }}
+    .studio-avatar {{ width: 36px !important; height: 36px !important; border-radius: 11px !important; }}
+    .studio-title {{ font-size: 1.12rem !important; }}
+    .studio-subtitle {{ font-size: 0.72rem !important; margin-top: 1px !important; }}
+    .kpi-grid {{ grid-template-columns: repeat(2, 1fr) !important; gap: 8px !important; }}
+    .kpi-card {{ padding: 10px 12px !important; border-radius: 16px !important; }}
+    .kpi-value {{ font-size: 1.25rem !important; }}
     textarea, input, select {{ font-size: 16px !important; }}
     [data-testid="stPopoverBody"] {{
         max-width: min(92vw, 370px) !important;
@@ -891,11 +1340,8 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         max-width: 100% !important;
         display: block !important;
     }}
-    [data-testid="stElementContainer"]:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
-    .element-container:has(#mode-bar-anchor) + div [data-testid="stHorizontalBlock"],
     [data-testid="stElementContainer"]:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
     .element-container:has(#play-bar-anchor) + div [data-testid="stHorizontalBlock"],
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn),
     div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) {{
         display: flex !important;
         flex-direction: row !important;
@@ -910,7 +1356,6 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         margin-bottom: 10px !important;
         box-sizing: border-box !important;
     }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > div[data-testid="stColumn"],
     div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) > div[data-testid="stColumn"] {{
         width: auto !important;
         min-width: 0 !important;
@@ -921,31 +1366,35 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
         border: none !important;
         box-shadow: none !important;
     }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) {{
+        width: calc(100vw - 16px) !important;
+        max-width: calc(100vw - 16px) !important;
+        bottom: max(10px, env(safe-area-inset-bottom, 10px)) !important;
+        padding: 4px 5px !important;
+        gap: 1px !important;
+    }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button,
     div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button {{
-        padding: 0 4px !important;
-        min-height: 40px !important;
-        height: 40px !important;
+        padding: 4px 2px !important;
+        min-height: 52px !important;
+        height: 52px !important;
         width: 100% !important;
+        gap: 2px !important;
     }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button [data-testid="stIconMaterial"],
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > div[data-testid="stColumn"]:nth-child(5) [data-testid="stIconMaterial"] {{
-        display: none !important;
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button [data-testid="stIconMaterial"] {{
+        display: inline-flex !important;
+        font-size: 19px !important;
     }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) > div[data-testid="stColumn"]:last-child {{
-        flex: 0 0 40px !important;
-        min-width: 40px !important;
-        max-width: 40px !important;
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button p,
+    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button p {{
+        font-size: 0.64rem !important;
     }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-play_w_btn) div.stButton > button {{
         padding: 0 6px !important;
         min-height: 40px !important;
         height: 40px !important;
         width: 100% !important;
-    }}
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) div.stButton > button p,
-    div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn) [data-testid="stPopover"] > button p {{
-        font-size: 0.76rem !important;
     }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-clear_chat_icon_btn) {{
         display: flex !important;
@@ -978,7 +1427,11 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn),
     div[data-testid="stHorizontalBlock"]:has(.st-key-engine_free_btn),
-    div[data-testid="stHorizontalBlock"]:has(.st-key-save_gemini_key_btn) {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-save_gemini_key_btn),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-theme_light_btn),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btheme_slate_btn),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-qp_plan_btn),
+    div[data-testid="stHorizontalBlock"]:has(.st-key-pz_hint_btn) {{
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
@@ -986,12 +1439,23 @@ div.stButton > button[kind="secondary"]:active, div.stDownloadButton > button:ac
     }}
     div[data-testid="stHorizontalBlock"]:has(.st-key-mode_beginner_btn) > div[data-testid="stColumn"],
     div[data-testid="stHorizontalBlock"]:has(.st-key-engine_free_btn) > div[data-testid="stColumn"],
-    div[data-testid="stHorizontalBlock"]:has(.st-key-save_gemini_key_btn) > div[data-testid="stColumn"] {{
+    div[data-testid="stHorizontalBlock"]:has(.st-key-save_gemini_key_btn) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.st-key-theme_light_btn) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.st-key-btheme_slate_btn) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.st-key-qp_plan_btn) > div[data-testid="stColumn"],
+    div[data-testid="stHorizontalBlock"]:has(.st-key-pz_hint_btn) > div[data-testid="stColumn"] {{
         flex: 1 1 0 !important;
         min-width: 0 !important;
         max-width: none !important;
         width: auto !important;
         padding: 0 !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-pz_hint_btn) div.stButton > button {{
+        padding: 0.45rem 0.5rem !important;
+        min-height: 42px !important;
+    }}
+    div[data-testid="stHorizontalBlock"]:has(.st-key-pz_hint_btn) div.stButton > button p {{
+        font-size: 0.78rem !important;
     }}
     .panel-heading {{ font-size: 0.96rem; padding-bottom: 10px; margin-bottom: 12px; }}
     .pv-row {{ font-size: 0.8rem; padding: 10px 14px; margin-bottom: 10px; border-radius: 14px; }}
@@ -1713,6 +2177,61 @@ def start_new_play_game(player_color):
     if player_color == "b":
         apply_ai_move_if_needed()
 
+def detect_opening_name_he(pgn_text, fen_str):
+    try:
+        board = chess.Board(fen_str)
+    except Exception:
+        return "עמדת שחמט"
+    non_pawn_pieces = sum(
+        len(board.pieces(pt, col))
+        for col in (chess.WHITE, chess.BLACK)
+        for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)
+    )
+    if non_pawn_pieces <= 6:
+        return "שלב הסיום · טכניקה ודיוק"
+    if board.fullmove_number > 16 or non_pawn_pieces <= 10:
+        return "אמצע משחק · אסטרטגיה וטקטיקה"
+
+    norm = re.sub(r"\{[^}]*\}|\[[^\]]*\]", " ", pgn_text or "")
+    norm = re.sub(r"\d+\.+", " ", norm)
+    tokens = [t.strip() for t in norm.split() if t.strip() and t.strip() not in ("*", "1-0", "0-1", "1/2-1/2")]
+    seq = " ".join(tokens[:10])
+    opening_rules = [
+        ("e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", "הגנה סיציליאנית · ניידורף"),
+        ("e4 c5 Nf3 Nc6 Bb5", "הגנה סיציליאנית · רוסולימו"),
+        ("e4 c5 c3", "הגנה סיציליאנית · אלפין"),
+        ("e4 c5", "הגנה סיציליאנית (Sicilian)"),
+        ("e4 e5 Nf3 Nc6 Bb5", "פתיחה ספרדית (Ruy Lopez)"),
+        ("e4 e5 Nf3 Nc6 Bc4 Bc5", "פתיחה איטלקית · ג׳וקו פיאנו"),
+        ("e4 e5 Nf3 Nc6 Bc4 Nf6", "פתיחה איטלקית · הגנת שני הפרשים"),
+        ("e4 e5 Nf3 Nc6 Bc4", "פתיחה איטלקית (Italian Game)"),
+        ("e4 e5 Nf3 Nc6 d4", "פתיחה סקוטית (Scotch Game)"),
+        ("e4 e5 Nf3 Nf6", "הגנת פטרוב (Petrov)"),
+        ("e4 e5 Nc3", "פתיחת וינה (Vienna Game)"),
+        ("e4 e5 f4", "גמביט המלך (King's Gambit)"),
+        ("e4 e5", "פתיחת חייל המלך (Open Game)"),
+        ("e4 e6", "הגנה צרפתית (French Defense)"),
+        ("e4 c6", "הגנת קארו-קאן (Caro-Kann)"),
+        ("e4 d5", "הגנה סקנדינבית (Scandinavian)"),
+        ("e4 d6", "הגנת פירץ (Pirc Defense)"),
+        ("d4 d5 c4 e6", "גמביט המלכה הנדחה (QGD)"),
+        ("d4 d5 c4 c6", "הגנה סלאבית (Slav Defense)"),
+        ("d4 d5 c4 dxc4", "גמביט המלכה הנענה (QGA)"),
+        ("d4 d5 c4", "גמביט המלכה (Queen's Gambit)"),
+        ("d4 d5 Bf4", "מערך לונדון (London System)"),
+        ("d4 Nf6 c4 g6 Nc3 Bg7", "הגנה הודית של המלך (King's Indian)"),
+        ("d4 Nf6 c4 e6 Nc3 Bb4", "הגנה נימצו-הודית (Nimzo-Indian)"),
+        ("d4 Nf6 Bf4", "מערך לונדון (London System)"),
+        ("c4", "פתיחה אנגלית (English Opening)"),
+        ("Nf3", "פתיחת רטי (Réti Opening)"),
+    ]
+    for prefix, label in opening_rules:
+        if seq.startswith(prefix):
+            return label
+    if board.fen().split(" ")[0] == START_FEN.split(" ")[0]:
+        return "עמדת פתיחה · מוכן לניתוח"
+    return "פתיחת המשחק · פיתוח ומרכז"
+
 def get_game_status_he(fen, player_color):
     try:
         b = chess.Board(fen)
@@ -1751,14 +2270,18 @@ mode_labels_map = {
 mode_pill_label = mode_labels_map.get(st.session_state.game_mode, "ניתוח עמדה")
 level_pill_label = f"רמה: {st.session_state.skill_level}"
 if effective_plan == PLAN_CLUB:
-    plan_pill_label = "מועדון 🏫"
+    plan_pill_label = "מועדון"
+    plan_pill_cls = "studio-pill studio-pill-gold"
 elif effective_plan == PLAN_PRO:
-    plan_pill_label = "Pro ✨"
+    plan_pill_label = "Pro"
+    plan_pill_cls = "studio-pill studio-pill-gold"
 elif has_personal_gemini_key():
-    plan_pill_label = "מפתח אישי 🔑"
+    plan_pill_label = "מפתח אישי"
+    plan_pill_cls = "studio-pill studio-pill-gold"
 else:
     rem_free = max(0, FREE_DAILY_LIMIT - current_usage_cnt)
-    plan_pill_label = f"חינמי ({rem_free}/{FREE_DAILY_LIMIT} היום)"
+    plan_pill_label = f"חינמי · {rem_free}/{FREE_DAILY_LIMIT}"
+    plan_pill_cls = "studio-pill"
 user_pill_label = html.escape(active_user_obj.get("display_name") or "") if active_user_obj else "אורח"
 ai_pill_label = (
     "Gemini אישי"
@@ -1767,10 +2290,10 @@ ai_pill_label = (
 )
 header_html = (
     f'<div class="studio-hero">'
-    f'<div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין<span class="title-dot">.</span></div><div class="studio-subtitle">מאמן שחמט אישי · ניתוח, משחק וחידות</div></div></div>'
+    f'<div class="studio-brand">{avatar_html}<div><div class="studio-title">רובינשטיין<span class="title-dot">.</span></div><div class="studio-subtitle">ATELIER · מאמן שחמט אישי</div></div></div>'
     f'<div class="studio-status-pills">'
     f'<span class="studio-pill studio-pill-accent">{mode_pill_label}</span>'
-    f'<span class="studio-pill">{plan_pill_label}</span>'
+    f'<span class="{plan_pill_cls}">{plan_pill_label}</span>'
     f'<span class="studio-pill">{user_pill_label}</span>'
     f'<span class="studio-pill">{level_pill_label} · {ai_pill_label}</span>'
     f'</div>'
@@ -1779,7 +2302,7 @@ header_html = (
 st.markdown(header_html, unsafe_allow_html=True)
 
 st.markdown('<div id="mode-bar-anchor"></div>', unsafe_allow_html=True)
-mode_col_1, mode_col_2, mode_col_3, mode_col_4, mode_col_acc, mode_col_set = st.columns([1, 1, 1, 1, 1, 0.52], gap="small")
+mode_col_1, mode_col_2, mode_col_3, mode_col_4, mode_col_acc, mode_col_set = st.columns(6, gap="small")
 with mode_col_1:
     if st.button(
         "ניתוח",
@@ -1927,7 +2450,53 @@ with mode_col_acc:
                 st.session_state.paywall_hit = False
                 st.rerun()
 with mode_col_set:
-    with st.popover("", icon=":material/settings:", help="הגדרות מנוע ורמה", use_container_width=True):
+    with st.popover("הגדרות", icon=":material/settings:", help="עיצוב, מנוע ורמה", use_container_width=True):
+        st.caption("מצב תצוגה")
+        tc1, tc2 = st.columns(2, gap="small")
+        with tc1:
+            if st.button(
+                "אטלייה בהיר",
+                key="theme_light_btn",
+                type="primary" if st.session_state.ui_theme == "light" else "secondary",
+                use_container_width=True,
+            ):
+                if st.session_state.ui_theme != "light":
+                    st.session_state.ui_theme = "light"
+                    st.session_state.settings_save_nonce += 1
+                    st.rerun()
+        with tc2:
+            if st.button(
+                "אובסידיאן כהה",
+                key="theme_dark_btn",
+                type="primary" if st.session_state.ui_theme == "dark" else "secondary",
+                use_container_width=True,
+            ):
+                if st.session_state.ui_theme != "dark":
+                    st.session_state.ui_theme = "dark"
+                    st.session_state.settings_save_nonce += 1
+                    st.rerun()
+
+        st.caption("עיצוב הלוח")
+        bt1, bt2, bt3, bt4 = st.columns(4, gap="small")
+        for col_w, b_id, b_lbl in [
+            (bt1, "slate", "צפחה"),
+            (bt2, "walnut", "אגוז"),
+            (bt3, "emerald", "טורניר"),
+            (bt4, "obsidian", "לילה"),
+        ]:
+            with col_w:
+                if st.button(
+                    b_lbl,
+                    key=f"btheme_{b_id}_btn",
+                    type="primary" if st.session_state.board_theme == b_id else "secondary",
+                    use_container_width=True,
+                ):
+                    if st.session_state.board_theme != b_id:
+                        st.session_state.board_theme = b_id
+                        st.session_state.settings_save_nonce += 1
+                        st.rerun()
+
+        st.divider()
         st.caption("רמת ניתוח")
         sc1, sc2 = st.columns(2, gap="small")
         with sc1:
@@ -2099,6 +2668,7 @@ def execute_ai_coach_request(
     formatted_pvs_list=None,
     is_followup=False,
     extra_context="",
+    thinking_slot=None,
 ):
     if not check_server_rate_limit():
         st.warning("יותר מדי בקשות בדקה האחרונה. נסה שוב בעוד מספר שניות.")
@@ -2121,8 +2691,25 @@ def execute_ai_coach_request(
         "fen": st.session_state.current_fen,
     })
 
-    status_placeholder = st.empty()
-    with st.spinner("המאמן בודק את הכלים על הלוח ומגבש תשובה..."):
+    slot = thinking_slot if thinking_slot is not None else st.empty()
+    with slot.container():
+        with st.chat_message("user"):
+            st.write(display_q)
+        st.markdown(
+            """
+            <div class="coach-thinking-card" role="status" aria-live="polite">
+                <div class="thinking-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div>
+                    <div class="thinking-title">המאמן רובינשטיין חושב ומנתח את העמדה...</div>
+                    <div class="thinking-sub">בודק איומים, קווי מנוע ותוכנית משחק</div>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        status_placeholder = st.empty()
+
+    if True:
         board_inventory = describe_board_explicitly(st.session_state.current_fen)
         engine_summary = (
             "\n".join([f"- ציון {sc}: `{line}`" for sc, line, _ in (formatted_pvs_list or [])])
@@ -2180,6 +2767,7 @@ def execute_ai_coach_request(
             gemini_key = personal_key or system_key
             if not gemini_key:
                 status_placeholder.empty()
+                slot.empty()
                 if get_secret("GEMINI_API_KEY") and not can_use_system_gemini():
                     msg = "מנוע Gemini המובנה זמין במנוי Pro/מועדון. הדבק מפתח Gemini אישי חינמי בהגדרות (⚙️) או עבור למנוע החינמי."
                 else:
@@ -2237,6 +2825,7 @@ def execute_ai_coach_request(
                 if success or invalid_key_err:
                     break
             status_placeholder.empty()
+            slot.empty()
             if invalid_key_err:
                 st.session_state.chat_messages.append({
                     "role": "assistant",
@@ -2253,6 +2842,7 @@ def execute_ai_coach_request(
 
         free_reply = call_free_ai_engine(system_prompt, user_payload, status_placeholder)
         status_placeholder.empty()
+        slot.empty()
         if free_reply:
             st.session_state.chat_messages.append({
                 "role": "assistant",
@@ -2266,7 +2856,7 @@ def execute_ai_coach_request(
         })
         return False
 
-def render_platform_importer(key_prefix="main", expanded=False):
+def render_platform_importer(key_prefix="main", expanded=False, thinking_slot=None):
     with st.expander("🌐 יבוא מ-Chess.com / Lichess ודו״ח טעויות שבועי", expanded=expanded):
         p_col1, p_col2 = st.columns([0.9, 1.4], gap="small")
         with p_col1:
@@ -2421,6 +3011,7 @@ def render_platform_importer(key_prefix="main", expanded=False):
                     "כתוב דו״ח אימון שבועי אישי בעברית הכולל: (1) 3 החולשות המרכזיות שעלו מהמשחקים, (2) תרגיל יומי ממוקד לתיקון הטעות החוזרת, ו-(3) המלצה מה לשפר בפתיחות ובמבט טקטי.",
                     formatted_pvs_list=[],
                     extra_context=f"תוצאות שבועיות: {rep['wins']} ניצחונות, {rep['losses']} הפסדים, {rep['draws']} תיקו.\nתבניות חוזרות: {motifs_txt}\nטעויות מובילות:\n{blunders_txt}\nפתיחות:\n{op_summary}",
+                    thinking_slot=thinking_slot,
                 )
                 if ok:
                     st.rerun()
@@ -2706,11 +3297,13 @@ else:
             saved_gemini_key=st.session_state.user_gemini_api_key,
             saved_ai_mode=st.session_state.ai_engine_mode,
             saved_skill_level=st.session_state.skill_level,
+            ui_theme=st.session_state.ui_theme,
+            board_theme=st.session_state.board_theme,
             hide_eval=is_puzzle_mode and not st.session_state.puzzle_solved,
             puzzle_locked=is_puzzle_mode and st.session_state.puzzle_solved,
             reset_history=reset_history_flag,
             key=dynamic_board_key,
-            height=500,
+            height=540,
         )
 
         if isinstance(board_state, dict) and board_state.get("settings_init"):
@@ -2719,6 +3312,8 @@ else:
                 restored_key = clean_api_key(board_state.get("gemini_key", ""))
                 restored_mode = board_state.get("ai_mode", "")
                 restored_skill = board_state.get("skill_level", "")
+                restored_ui_theme = board_state.get("ui_theme", "")
+                restored_board_theme = board_state.get("board_theme", "")
                 changed_from_storage = False
                 if restored_key and restored_key != st.session_state.user_gemini_api_key:
                     st.session_state.user_gemini_api_key = restored_key
@@ -2732,6 +3327,12 @@ else:
                         changed_from_storage = True
                 if restored_skill in ("מתחיל", "מתקדם") and restored_skill != st.session_state.skill_level:
                     st.session_state.skill_level = restored_skill
+                    changed_from_storage = True
+                if restored_ui_theme in ("light", "dark") and restored_ui_theme != st.session_state.ui_theme:
+                    st.session_state.ui_theme = restored_ui_theme
+                    changed_from_storage = True
+                if restored_board_theme in ("slate", "walnut", "emerald", "obsidian") and restored_board_theme != st.session_state.board_theme:
+                    st.session_state.board_theme = restored_board_theme
                     changed_from_storage = True
                 if changed_from_storage:
                     st.rerun()
@@ -2813,7 +3414,7 @@ else:
             due_items = [m for m in bank_items if not m.get("mastered") and (m.get("next_review_date", today_str) <= today_str)]
             mastered_cnt = sum(1 for m in bank_items if m.get("mastered"))
             st.markdown(
-                f'<div class="panel-heading"><span>🧩 בנק טעויות ותרגול יומי</span><span class="panel-meta">להיום: {len(due_items)} · נשלטו: {mastered_cnt}</span></div>',
+                f'<div class="panel-heading"><span>בנק טעויות ותרגול יומי</span><span class="panel-meta">להיום: {len(due_items)} · נשלטו: {mastered_cnt}</span></div>',
                 unsafe_allow_html=True,
             )
 
@@ -2864,7 +3465,9 @@ else:
                             load_puzzle_into_board(next_item)
                             st.rerun()
 
-                if st.button("🤖 הסבר AI למה זה המסע הנכון", key="pz_ai_explain_btn", use_container_width=True):
+                pz_explain_clicked = st.button("🤖 הסבר AI למה זה המסע הנכון", key="pz_ai_explain_btn", use_container_width=True)
+                puzzle_thinking_slot = st.empty()
+                if pz_explain_clicked:
                     best_san = active_puzzle.get("best_san", "")
                     mistake_u = active_puzzle.get("mistake_uci", "")
                     st.session_state.current_fen = active_puzzle.get("fen_before") or active_puzzle.get("fen") or st.session_state.current_fen
@@ -2873,6 +3476,7 @@ else:
                         "הסבר לתלמיד בבהירות ובקצרה: (1) למה המסע השגוי מזיק, (2) למה המסע המומלץ פותר את הבעיה או מעניק יתרון, ו-(3) מה העיקרון הטקטי שכדאי לזכור.",
                         formatted_pvs_list=[],
                         extra_context=f"המסע המומלץ: {best_san} ({active_puzzle.get('best_uci', '')}). הטעות המקורית ב-UCI: {mistake_u}. נושא: {active_puzzle.get('motif', '')}.",
+                        thinking_slot=puzzle_thinking_slot,
                     )
                     if ok:
                         st.rerun()
@@ -2912,11 +3516,13 @@ else:
                 """, unsafe_allow_html=True)
             else:
                 depth_val = eval_data.get("depth", "LIVE") if eval_data else "AI"
+                opening_label = detect_opening_name_he(st.session_state.full_pgn or st.session_state.current_pgn, st.session_state.current_fen)
                 st.markdown(f"""
                 <div class="panel-heading">
                     <span>קווי מנוע מובילים</span>
                     <span class="panel-meta">Stockfish · Depth {depth_val}</span>
                 </div>
+                <div class="opening-pill"><span class="opening-pill-dot"></span><span>פתיחה / שלב: <strong>{html.escape(opening_label)}</strong></span></div>
                 """, unsafe_allow_html=True)
 
                 if is_beginner:
@@ -2926,13 +3532,13 @@ else:
                     </div>
                     """, unsafe_allow_html=True)
                     if formatted_pvs:
-                        with st.expander("הצג קווי מנוע טכניים (Stockfish)", expanded=False):
+                        with st.expander("קווי מנוע טכניים (Stockfish)", expanded=False):
                             for sc_str, san_line, is_top in formatted_pvs:
                                 tag_cls = "score-badge-top" if is_top else "score-badge"
                                 st.markdown(f"""
                                 <div class="pv-row">
                                     <span class="{tag_cls}">{sc_str}</span>
-                                    <span style="color:#11161F;">{san_line}</span>
+                                    <span class="pv-line-text">{san_line}</span>
                                 </div>
                                 """, unsafe_allow_html=True)
                 else:
@@ -2942,14 +3548,14 @@ else:
                             st.markdown(f"""
                             <div class="pv-row">
                                 <span class="{tag_cls}">{sc_str}</span>
-                                <span style="color:#11161F;">{san_line}</span>
+                                <span class="pv-line-text">{san_line}</span>
                             </div>
                             """, unsafe_allow_html=True)
                     else:
                         st.markdown("""
                         <div class="pv-row">
                             <span class="score-badge">Ready</span>
-                            <span style="color:#5B6678;">העמדה מסונכרנת — שאל את המאמן למטה</span>
+                            <span class="pv-line-text" style="opacity:0.72;">העמדה מסונכרנת — שאל את המאמן למטה</span>
                         </div>
                         """, unsafe_allow_html=True)
 
@@ -2971,6 +3577,29 @@ else:
                     else:
                         with st.chat_message("assistant"):
                             st.markdown(msg["content"])
+            elif not is_play_mode:
+                st.markdown("""
+                <div class="coach-welcome-card">
+                    <div class="coach-welcome-title">אטלייה האימון מוכן</div>
+                    <div class="coach-welcome-sub">בצע מסעים על הלוח, טען משחק מ-Chess.com או Lichess, או בחר פעולת ניתוח מהירה למטה כדי לקבל תובנות מדויקות של רב-אמן.</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            coach_thinking_slot = st.empty()
+
+            quick_chip_prompt = ""
+            if not is_play_mode:
+                qp1, qp2, qp3 = st.columns(3, gap="small")
+                with qp1:
+                    if st.button("תוכנית משחק", key="qp_plan_btn", use_container_width=True):
+                        quick_chip_prompt = "מה התוכנית האסטרטגית המדויקת ביותר מכאן עבור הצד שבתורו?"
+                with qp2:
+                    if st.button("איומים וטקטיקה", key="qp_tactics_btn", use_container_width=True):
+                        quick_chip_prompt = "אילו איומים טקטיים, מלכודות או הקרבות קיימים בעמדה זו?"
+                with qp3:
+                    if st.button("מבנה רגלים", key="qp_pawns_btn", use_container_width=True):
+                        quick_chip_prompt = "נתח את מבנה הרגלים, המשבצות החלשות ואיך לנצל אותן."
+
             prompt_widget_key = f"user_chat_input_{st.session_state.prompt_box_nonce}"
             user_question = st.text_area(
                 "שאל את המאמן:",
@@ -2990,7 +3619,7 @@ else:
                     st.session_state.chat_messages = []
                     st.rerun()
 
-            with st.expander("📂 טעינת משחק (FEN / PGN)", expanded=False):
+            with st.expander("טעינת משחק (FEN / PGN)", expanded=False):
                 if st.button("טען משחק לדוגמה עם טעות גסה", key="load_sample_blunder_btn", use_container_width=True):
                     parsed_fen, parsed_pgn, err_msg = parse_position_input(SAMPLE_BLUNDER_PGN)
                     if parsed_fen:
@@ -3066,9 +3695,9 @@ else:
             if st.session_state.fen_error_msg:
                 st.error(st.session_state.fen_error_msg)
 
-            render_platform_importer("analysis", expanded=False)
+            render_platform_importer("analysis", expanded=False, thinking_slot=coach_thinking_slot)
 
-            with st.expander("♟️ מאמן פתיחות אישי", expanded=False):
+            with st.expander("מאמן פתיחות אישי", expanded=False):
                 op_style = st.selectbox(
                     "סגנון רצוי:",
                     ["מאוזן וברור", "התקפי וטקטי", "סולידי ואסטרטגי"],
@@ -3097,10 +3726,11 @@ else:
                         "ענה כמאמן פתיחות אישי בעברית. המלץ על 1-2 פתיחות מדויקות, הצג את 4-6 המסעים הראשונים בכתיב אלגברי בתוך backticks, הסבר את הרעיון המרכזי, והתרע מפני מלכודת נפוצה אחת.",
                         formatted_pvs_list=formatted_pvs,
                         extra_context=f"סגנון מועדף: {op_style}\nהיסטוריית הפתיחות של השחקן:\n{op_hist}",
+                        thinking_slot=coach_thinking_slot,
                     )
                     st.rerun()
 
-            with st.expander("💾 משחקים שמורים ובנק טעויות", expanded=False):
+            with st.expander("משחקים שמורים ובנק טעויות", expanded=False):
                 pgn_to_save = st.session_state.full_pgn or st.session_state.current_pgn
                 if pgn_to_save:
                     st.code(pgn_to_save, language=None)
@@ -3167,8 +3797,8 @@ else:
                             load_puzzle_into_board(chosen_m)
                             st.rerun()
 
-            if send_btn or blunder_btn:
-                clean_q = user_question.strip()[:MAX_QUESTION_CHARS] if user_question else ""
+            if send_btn or blunder_btn or quick_chip_prompt:
+                clean_q = quick_chip_prompt or (user_question.strip()[:MAX_QUESTION_CHARS] if user_question else "")
                 recent_hist = st.session_state.chat_messages[-8:]
                 is_followup = len(recent_hist) > 0 and bool(clean_q) and not blunder_btn
                 if blunder_btn:
@@ -3210,6 +3840,7 @@ else:
                     task_instructions,
                     formatted_pvs_list=formatted_pvs,
                     is_followup=is_followup,
+                    thinking_slot=coach_thinking_slot,
                 )
                 if ok:
                     st.session_state.prompt_box_nonce += 1
@@ -3275,6 +3906,393 @@ components.html("""
       }
     });
   }
+
+  // === iOS Liquid Glass Draggable Bottom Tab Bar ===
+  const win = window.parent;
+  if (typeof win.__rubinsteinDockCleanup === 'function') {
+    try { win.__rubinsteinDockCleanup(); } catch (err) {}
+  }
+  const cleanupFns = [];
+  win.__rubinsteinDockCleanup = function() {
+    while (cleanupFns.length) {
+      const fn = cleanupFns.pop();
+      try { fn(); } catch (err) {}
+    }
+  };
+
+  function getDock() {
+    return doc.querySelector('div[data-testid="stHorizontalBlock"]:has(.st-key-gm_analysis_btn)');
+  }
+  function getDockButtons(dock) {
+    return Array.from(dock.querySelectorAll(':scope > div[data-testid="stColumn"] button'));
+  }
+  function getActiveIndex(buttons) {
+    for (let i = 0; i < buttons.length; i++) {
+      if (buttons[i].getAttribute('aria-expanded') === 'true') return i;
+    }
+    for (let i = 0; i < buttons.length; i++) {
+      const kind = buttons[i].getAttribute('kind') || '';
+      const tid = buttons[i].getAttribute('data-testid') || '';
+      if (kind === 'primary' || tid.includes('primary')) return i;
+    }
+    return 0;
+  }
+  function measureBtn(dock, btn) {
+    const dr = dock.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    return { left: br.left - dr.left, width: br.width, dockWidth: dr.width, dockLeft: dr.left };
+  }
+  function applyActiveClasses(buttons, activeIdx, hoverIdx) {
+    buttons.forEach(function(b, i) {
+      b.classList.toggle('rubinstein-dock-active', i === activeIdx && hoverIdx === -1);
+      b.classList.toggle('rubinstein-dock-hover', i === hoverIdx);
+    });
+  }
+  function positionBubble(dock, bubble, btn, idx, animate) {
+    if (!btn || !bubble) return;
+    const m = measureBtn(dock, btn);
+    if (m.width <= 0) return;
+    if (!animate) bubble.classList.add('no-anim');
+    bubble.style.width = m.width.toFixed(1) + 'px';
+    bubble.style.transform = 'translate3d(' + m.left.toFixed(1) + 'px, 0, 0)';
+    bubble.classList.add('is-ready');
+    if (!animate) {
+      void bubble.offsetWidth;
+      bubble.classList.remove('no-anim');
+    }
+    win.__rubinsteinDockState = { left: m.left, width: m.width, idx: idx };
+  }
+
+  function setupDock() {
+    const dock = getDock();
+    if (!dock) return;
+    const buttons = getDockButtons(dock);
+    if (!buttons.length) return;
+
+    let bubble = dock.querySelector(':scope > .rubinstein-dock-bubble');
+    const isFresh = !bubble;
+    if (isFresh) {
+      bubble = doc.createElement('div');
+      bubble.className = 'rubinstein-dock-bubble';
+      dock.insertBefore(bubble, dock.firstChild);
+    }
+
+    const activeIdx = getActiveIndex(buttons);
+    if (!dock.classList.contains('rubinstein-dragging') && dock.dataset.rubinsteinTouching !== '1') {
+      applyActiveClasses(buttons, activeIdx, -1);
+      if (isFresh && win.__rubinsteinDockState && win.__rubinsteinDockState.width > 0) {
+        const prev = win.__rubinsteinDockState;
+        bubble.classList.add('no-anim');
+        bubble.style.width = prev.width.toFixed(1) + 'px';
+        bubble.style.transform = 'translate3d(' + prev.left.toFixed(1) + 'px, 0, 0)';
+        bubble.classList.add('is-ready');
+        void bubble.offsetWidth;
+        bubble.classList.remove('no-anim');
+        win.requestAnimationFrame(function() {
+          positionBubble(dock, bubble, buttons[activeIdx], activeIdx, true);
+        });
+      } else {
+        positionBubble(dock, bubble, buttons[activeIdx], activeIdx, !isFresh);
+      }
+    }
+
+    if (dock.dataset.rubinsteinDockBound === '1') return;
+    dock.dataset.rubinsteinDockBound = '1';
+
+    let pointerActive = false;
+    let activeInputMode = null; // 'touch' | 'mouse'
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let lastX = 0;
+    let pointerId = null;
+    let touchId = null;
+    let hoveredIdx = -1;
+    let startActiveIdx = 0;
+    let startTargetBtn = null;
+    let suppressClickUntil = 0;
+    let syntheticClick = false;
+
+    function findClosestIndex(clientX, btns) {
+      let best = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < btns.length; i++) {
+        const r = btns[i].getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const d = Math.abs(clientX - cx);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      }
+      return best;
+    }
+
+    function beginInteraction(mode, clientX, clientY, id, targetEl) {
+      const curDock = getDock() || dock;
+      const btns = getDockButtons(curDock);
+      if (!btns.length) return;
+      pointerActive = true;
+      activeInputMode = mode;
+      dragging = false;
+      startX = clientX;
+      startY = clientY;
+      lastX = clientX;
+      startTargetBtn = (targetEl && targetEl.closest) ? targetEl.closest('button') : null;
+      if (mode === 'touch') {
+        touchId = id;
+        pointerId = null;
+        curDock.dataset.rubinsteinTouching = '1';
+      } else {
+        pointerId = id;
+        touchId = null;
+      }
+      startActiveIdx = getActiveIndex(btns);
+      hoveredIdx = startActiveIdx;
+    }
+
+    function moveInteraction(clientX, clientY, rawEvent) {
+      if (!pointerActive) return;
+      const curDock = getDock();
+      if (!curDock) return;
+      const btns = getDockButtons(curDock);
+      const bbl = curDock.querySelector(':scope > .rubinstein-dock-bubble');
+      if (!btns.length || !bbl) return;
+
+      if (activeInputMode === 'touch' && rawEvent && rawEvent.cancelable) {
+        rawEvent.preventDefault();
+      }
+
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      if (!dragging && (Math.abs(dx) > 4 || (activeInputMode === 'touch' && (Math.abs(dx) > 3 || Math.abs(dy) > 10)))) {
+        dragging = true;
+        curDock.classList.add('rubinstein-dragging');
+        bbl.classList.add('is-dragging');
+      }
+      if (!dragging) return;
+
+      if (rawEvent && rawEvent.cancelable) {
+        rawEvent.preventDefault();
+      }
+
+      const dr = curDock.getBoundingClientRect();
+      const closest = findClosestIndex(clientX, btns);
+      const targetRect = btns[closest].getBoundingClientRect();
+      const bblW = targetRect.width;
+
+      let rawX = (clientX - dr.left) - (bblW / 2);
+      const minX = 5;
+      const maxX = dr.width - 5 - bblW;
+      let clampedX = rawX;
+      if (rawX < minX) clampedX = minX + (rawX - minX) * 0.18;
+      else if (rawX > maxX) clampedX = maxX + (rawX - maxX) * 0.18;
+
+      const vx = clientX - lastX;
+      lastX = clientX;
+      const stretchX = 1.07 + Math.min(Math.abs(vx) * 0.009, 0.12);
+      const stretchY = 1.14 - Math.min(Math.abs(vx) * 0.003, 0.04);
+
+      bbl.style.width = bblW.toFixed(1) + 'px';
+      bbl.style.transform = 'translate3d(' + clampedX.toFixed(1) + 'px, 0, 0) scale(' + stretchX.toFixed(3) + ', ' + stretchY.toFixed(3) + ')';
+
+      if (closest !== hoveredIdx) {
+        hoveredIdx = closest;
+        applyActiveClasses(btns, startActiveIdx, hoveredIdx);
+        if (win.navigator && typeof win.navigator.vibrate === 'function') {
+          try { win.navigator.vibrate(5); } catch (err) {}
+        }
+      }
+    }
+
+    function triggerButtonSync(btn) {
+      if (!btn) return;
+      syntheticClick = true;
+      try { btn.click(); } finally { syntheticClick = false; }
+    }
+
+    function endInteraction(rawEvent) {
+      if (!pointerActive) return;
+      const wasDragging = dragging;
+      const wasTouch = activeInputMode === 'touch';
+      const tapBtnFallback = startTargetBtn;
+      pointerActive = false;
+      activeInputMode = null;
+      pointerId = null;
+      touchId = null;
+      dragging = false;
+      startTargetBtn = null;
+
+      const curDock = getDock() || dock;
+      if (curDock) delete curDock.dataset.rubinsteinTouching;
+
+      if (!wasDragging) {
+        if (wasTouch) {
+          if (rawEvent && rawEvent.cancelable) rawEvent.preventDefault();
+          const btns = curDock ? getDockButtons(curDock) : [];
+          const tapIdx = (tapBtnFallback && btns.indexOf(tapBtnFallback) !== -1)
+            ? btns.indexOf(tapBtnFallback)
+            : (btns.length ? findClosestIndex(lastX, btns) : -1);
+          const tapBtn = tapIdx >= 0 ? btns[tapIdx] : tapBtnFallback;
+          if (tapBtn && curDock) {
+            const bbl = curDock.querySelector(':scope > .rubinstein-dock-bubble');
+            applyActiveClasses(btns, tapIdx, -1);
+            positionBubble(curDock, bbl, tapBtn, tapIdx, true);
+            suppressClickUntil = Date.now() + 450;
+            triggerButtonSync(tapBtn);
+          }
+        }
+        return;
+      }
+
+      if (rawEvent && rawEvent.cancelable && wasTouch) {
+        rawEvent.preventDefault();
+      }
+      if (!curDock) return;
+
+      const btns = getDockButtons(curDock);
+      const bbl = curDock.querySelector(':scope > .rubinstein-dock-bubble');
+      curDock.classList.remove('rubinstein-dragging');
+      if (bbl) bbl.classList.remove('is-dragging');
+
+      const targetIdx = (hoveredIdx >= 0 && hoveredIdx < btns.length) ? hoveredIdx : startActiveIdx;
+      const targetBtn = btns[targetIdx];
+      applyActiveClasses(btns, targetIdx, -1);
+      if (targetBtn && bbl) {
+        positionBubble(curDock, bbl, targetBtn, targetIdx, true);
+      }
+
+      suppressClickUntil = Date.now() + 450;
+      const isPopoverBtn = targetBtn && targetBtn.closest('[data-testid="stPopover"]');
+      if (targetBtn && (targetIdx !== startActiveIdx || isPopoverBtn)) {
+        if (wasTouch) {
+          triggerButtonSync(targetBtn);
+        } else {
+          setTimeout(function() { triggerButtonSync(targetBtn); }, 20);
+        }
+      }
+    }
+
+    function onDockClick(e) {
+      if (syntheticClick) return;
+      if (Date.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      const btns = getDockButtons(dock);
+      const idx = btns.indexOf(btn);
+      if (idx !== -1) {
+        const bbl = dock.querySelector(':scope > .rubinstein-dock-bubble');
+        applyActiveClasses(btns, idx, -1);
+        positionBubble(dock, bbl, btn, idx, true);
+      }
+    }
+
+    // Touch events (iOS Safari / Android mobile — passive: false + preventDefault on touchstart prevents Safari from hijacking or cancelling drags)
+    function findTouchById(touchList, id) {
+      for (let i = 0; i < touchList.length; i++) {
+        if (touchList[i].identifier === id) return touchList[i];
+      }
+      return null;
+    }
+
+    function onTouchStart(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (e.cancelable) e.preventDefault();
+      const t = e.touches[0];
+      beginInteraction('touch', t.clientX, t.clientY, t.identifier, e.target);
+    }
+
+    function onTouchMove(e) {
+      if (!pointerActive || activeInputMode !== 'touch') return;
+      const t = findTouchById(e.touches, touchId) || e.touches[0];
+      if (!t) return;
+      moveInteraction(t.clientX, t.clientY, e);
+    }
+
+    function onTouchEnd(e) {
+      if (!pointerActive || activeInputMode !== 'touch') return;
+      const t = findTouchById(e.changedTouches, touchId);
+      if (touchId !== null && !t && e.touches && e.touches.length > 0) return;
+      endInteraction(e);
+    }
+
+    // Mouse pointer events (desktop)
+    function onPointerDown(e) {
+      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      beginInteraction('mouse', e.clientX, e.clientY, e.pointerId, e.target);
+    }
+
+    function onPointerMove(e) {
+      if (!pointerActive || activeInputMode !== 'mouse') return;
+      if (pointerId !== null && e.pointerId !== pointerId) return;
+      moveInteraction(e.clientX, e.clientY, e);
+    }
+
+    function onPointerEnd(e) {
+      if (!pointerActive || activeInputMode !== 'mouse') return;
+      if (pointerId !== null && e.pointerId !== pointerId) return;
+      endInteraction(e);
+    }
+
+    dock.addEventListener('click', onDockClick, true);
+    dock.addEventListener('touchstart', onTouchStart, { passive: false, capture: true });
+    dock.addEventListener('touchmove', onTouchMove, { passive: false, capture: true });
+    dock.addEventListener('touchend', onTouchEnd, { passive: false, capture: true });
+    dock.addEventListener('touchcancel', onTouchEnd, { passive: false, capture: true });
+    doc.addEventListener('touchmove', onTouchMove, { passive: false });
+    doc.addEventListener('touchend', onTouchEnd, { passive: false });
+    doc.addEventListener('touchcancel', onTouchEnd, { passive: false });
+    dock.addEventListener('pointerdown', onPointerDown);
+    win.addEventListener('pointermove', onPointerMove, { passive: true });
+    win.addEventListener('pointerup', onPointerEnd);
+    win.addEventListener('pointercancel', onPointerEnd);
+    cleanupFns.push(function() {
+      dock.removeEventListener('click', onDockClick, true);
+      dock.removeEventListener('touchstart', onTouchStart, true);
+      dock.removeEventListener('touchmove', onTouchMove, true);
+      dock.removeEventListener('touchend', onTouchEnd, true);
+      dock.removeEventListener('touchcancel', onTouchEnd, true);
+      doc.removeEventListener('touchmove', onTouchMove);
+      doc.removeEventListener('touchend', onTouchEnd);
+      doc.removeEventListener('touchcancel', onTouchEnd);
+      dock.removeEventListener('pointerdown', onPointerDown);
+      delete dock.dataset.rubinsteinDockBound;
+      delete dock.dataset.rubinsteinTouching;
+      win.removeEventListener('pointermove', onPointerMove);
+      win.removeEventListener('pointerup', onPointerEnd);
+      win.removeEventListener('pointercancel', onPointerEnd);
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(function() {
+        const curDock = getDock();
+        if (!curDock || curDock.classList.contains('rubinstein-dragging')) return;
+        const btns = getDockButtons(curDock);
+        const bbl = curDock.querySelector(':scope > .rubinstein-dock-bubble');
+        const idx = getActiveIndex(btns);
+        positionBubble(curDock, bbl, btns[idx], idx, false);
+      });
+      ro.observe(dock);
+      cleanupFns.push(function() { ro.disconnect(); });
+    }
+  }
+
+  let dockRaf = 0;
+  function scheduleDockSync() {
+    if (dockRaf) return;
+    dockRaf = win.requestAnimationFrame(function() {
+      dockRaf = 0;
+      setupDock();
+    });
+  }
+  scheduleDockSync();
+  const dockObs = new MutationObserver(scheduleDockSync);
+  dockObs.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'kind', 'class'] });
+  cleanupFns.push(function() { dockObs.disconnect(); });
 })();
 </script>
 """, height=0)
